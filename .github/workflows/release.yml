@@ -8,10 +8,12 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
-    name: Build & Publish Signed Release APKs
+    name: Build, Audit & Publish Signed Release APKs
     runs-on: ubuntu-latest
 
     steps:
@@ -27,8 +29,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Make scripts executable
+        run: chmod +x gradlew scripts/verify_offline_apk.sh
+
+      - name: Dependency & Tracker Audit
+        run: |
+          DEPS="$(./gradlew :app:dependencies --configuration releaseRuntimeClasspath --console=plain)"
+          BANNED_REGEX="firebase-analytics|crashlytics|play-services-ads|com\.google\.mlkit|okhttp|retrofit|appsflyer|mixpanel"
+          if echo "$DEPS" | grep -iE "$BANNED_REGEX"; then
+            echo "ERROR: Banned tracker or network dependency detected in releaseRuntimeClasspath!" >&2
+            exit 1
+          fi
+          echo "PASS: Zero banned tracker/network dependencies in releaseRuntimeClasspath."
 
       - name: Decode release keystore
         env:
@@ -46,13 +58,22 @@ jobs:
           VERSION_TAG="${GITHUB_REF_NAME:-v1.0.0}"
           ./gradlew testDebugUnitTest assembleRelease -PversionName="${VERSION_TAG#v}"
 
-      - name: Stage release artifacts and SHA256SUMS
+      - name: Stage release artifacts and run Offline APK Privacy Audit
         run: |
           VERSION_TAG="${GITHUB_REF_NAME:-v1.0.0}"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk "dist/SandeshKosh-${VERSION_TAG}-arm64-v8a.apk"
-          cp app/build/outputs/apk/release/app-universal-release.apk "dist/SandeshKosh-${VERSION_TAG}-universal.apk"
+          ARM64_APK="dist/SandeshKosh-${VERSION_TAG}-arm64-v8a.apk"
+          UNIV_APK="dist/SandeshKosh-${VERSION_TAG}-universal.apk"
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk "$ARM64_APK"
+          cp app/build/outputs/apk/release/app-universal-release.apk "$UNIV_APK"
+          ./scripts/verify_offline_apk.sh "$ARM64_APK" dist
+          ./scripts/verify_offline_apk.sh "$UNIV_APK" dist
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+
+      - name: Attest Release APK Build Provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'dist/*.apk'
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -60,6 +81,14 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: dist/*
+          body: |
+            ### 100% Offline & Zero-Internet Verification
+            - **Zero Network Permissions:** Audited with `aapt2 dump permissions` (`dist/PERMISSIONS.txt` attached — `INTERNET` and `ACCESS_NETWORK_STATE` are stripped).
+            - **Zero Trackers/Analytics:** Verified clean `releaseRuntimeClasspath` dependency tree.
+            - **Cryptographic Build Provenance:** Verify APKs against this repository with:
+              ```bash
+              gh attestation verify SandeshKosh-${{ github.ref_name }}-arm64-v8a.apk --owner harkare-sarang
+              ```
 
       - name: Clean up temporary keystore
         if: always()

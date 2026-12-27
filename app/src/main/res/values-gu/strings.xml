@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d બ્લૉક</string>
     <string name="settings_privacy_policy">ગોપનીયતા નીતિ અને ઑફલાઇન ગેરંટી</string>
     <string name="settings_privacy_policy_sub">પરવાનગીઓ, લોકલ DB અને નેટવર્ક માહિતી</string>
-    <string name="settings_privacy_dialog_body">1. 100% ઑન-ડિવાઇસ પ્રોસેસિંગ: બધા SMS, OTP, ખાતા અને વ્યવહારો માત્ર તમારા ફોનમાં જ રહે છે.\n\n2. કોઈ જાહેરાત કે ક્લાઉડ અપલોડ નહીં.\n\n3. માત્ર તમારી મંજૂરીથી: .skvault બૅકઅપ અને ML Kit અનુવાદ પૅક ડાઉનલોડ.</string>
+    <string name="settings_privacy_dialog_body">1. શૂન્ય-ઇન્ટરનેટ APK: સંદેશકોશ કોઈપણ નેટવર્ક પરવાનગી માંગતું નથી (APK માં INTERNET નથી).\n\n2. 100% ઑન-ડિવાઇસ પ્રોસેસિંગ: બધા SMS, OTP, ખાતા અને વ્યવહારો માત્ર તમારા ફોનમાં જ રહે છે.\n\n3. કોઈ જાહેરાત કે ક્લાઉડ અપલોડ નહીં.</string>
     <string name="settings_section_messaging">મેસેજિંગ</string>
     <string name="settings_default_sim">ડિફૉલ્ટ SIM પસંદગી</string>
     <string name="settings_per_cat_notif">શ્રેણી મુજબ સૂચનાઓ</string>

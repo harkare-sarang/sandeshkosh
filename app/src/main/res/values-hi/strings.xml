@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d ब्लॉक</string>
     <string name="settings_privacy_policy">गोपनीयता नीति और ऑफ़लाइन गारंटी</string>
     <string name="settings_privacy_policy_sub">अनुमतियाँ, स्थानीय डेटाबेस और नेटवर्क विवरण</string>
-    <string name="settings_privacy_dialog_body">1. 100% ऑन-डिवाइस प्रोसेसिंग: सभी SMS, OTP, खाते, लेन-देन और रिमाइंडर केवल इसी डिवाइस में रहते हैं।\n\n2. कोई विज्ञापन या क्लाउड अपलोड नहीं: संदेशकोश कभी भी आपका डेटा इंटरनेट पर नहीं भेजता।\n\n3. अपवाद केवल आपकी अनुमति से: .skvault एन्क्रिप्टेड बैकअप और ML Kit अनुवाद भाषा पैक डाउनलोड।</string>
+    <string name="settings_privacy_dialog_body">1. शून्य-इंटरनेट APK: संदेशकोश किसी भी नेटवर्क अनुमति का अनुरोध नहीं करता (APK में INTERNET और ACCESS_NETWORK_STATE शामिल नहीं हैं)।\n\n2. 100% ऑन-डिवाइस प्रोसेसिंग: सभी SMS, OTP, खाते, लेन-देन और रिमाइंडर केवल इसी डिवाइस में रहते हैं।\n\n3. कोई विज्ञापन या क्लाउड अपलोड नहीं: संदेशकोश कभी भी आपका डेटा इंटरनेट पर नहीं भेज सकता।</string>
     <string name="settings_section_messaging">संदेश सेवा</string>
     <string name="settings_default_sim">डिफ़ॉल्ट SIM प्राथमिकता</string>
     <string name="settings_per_cat_notif">श्रेणी के अनुसार सूचनाएं</string>

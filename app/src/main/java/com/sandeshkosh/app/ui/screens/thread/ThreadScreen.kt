@@ -40,8 +40,6 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -65,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
-import com.sandeshkosh.app.data.ml.SupportedTargetLanguage
 import com.sandeshkosh.app.domain.model.SimSlot
 import com.sandeshkosh.app.domain.model.SmsCategory
 import com.sandeshkosh.app.domain.model.SmsDeliveryStatus
@@ -216,20 +213,6 @@ fun ThreadScreen(
                                         onClick = {
                                             showMenu = false
                                             viewModel.reclassifySender(category)
-                                        },
-                                    )
-                                }
-                                SupportedTargetLanguage.entries.forEach { lang ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.thread_translate_target, lang.displayName),
-                                                color = palette.onSurface,
-                                            )
-                                        },
-                                        onClick = {
-                                            showMenu = false
-                                            viewModel.selectTargetLanguage(lang)
                                         },
                                     )
                                 }
@@ -393,9 +376,6 @@ fun ThreadScreen(
                                 val message = item.message
                                 MessageBubble(
                                     message = message,
-                                    targetLanguage = uiState.targetLanguage,
-                                    translationState = uiState.translations[message.id],
-                                    onTranslateClick = { viewModel.translateMessage(message) },
                                     onCancelScheduled = { viewModel.cancelScheduledMessage(message.id) },
                                 )
                             }
@@ -655,9 +635,6 @@ fun ThreadScreen(
 @Composable
 private fun MessageBubble(
     message: SmsMessage,
-    targetLanguage: SupportedTargetLanguage,
-    translationState: MessageTranslationState?,
-    onTranslateClick: () -> Unit,
     onCancelScheduled: () -> Unit,
 ) {
     val palette = LocalMattePalette.current
@@ -690,55 +667,6 @@ private fun MessageBubble(
                 color = palette.onSurface,
             )
 
-            when (translationState) {
-                is MessageTranslationState.Loading -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = palette.primary,
-                        )
-                        Text(
-                            text = stringResource(R.string.thread_translating),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.primary,
-                        )
-                    }
-                }
-                is MessageTranslationState.Translated -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(palette.accentContainer)
-                            .padding(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.thread_translated_label, translationState.language.displayName),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.onAccentContainer,
-                        )
-                        Text(
-                            text = translationState.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.onSurface,
-                        )
-                    }
-                }
-                is MessageTranslationState.Error -> {
-                    Text(
-                        text = translationState.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.warning,
-                    )
-                }
-                null -> Unit
-            }
-
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -767,31 +695,6 @@ private fun MessageBubble(
                             SmsDeliveryStatus.SCHEDULED -> palette.primary
                             else -> palette.onSurfaceMuted
                         },
-                    )
-                }
-            }
-
-            if (message.isIncoming && translationState !is MessageTranslationState.Translated) {
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(palette.surfaceElevated)
-                        .border(1.dp, palette.border, CircleShape)
-                        .clickable(onClick = onTranslateClick)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Translate,
-                        contentDescription = null,
-                        tint = palette.primary,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.thread_translate_to, targetLanguage.displayName),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.onSurface,
                     )
                 }
             }

@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d blocked</string>
     <string name="settings_privacy_policy">Privacy Policy &amp; Offline Guarantee</string>
     <string name="settings_privacy_policy_sub">Permissions, local DB &amp; network disclosure</string>
-    <string name="settings_privacy_dialog_body">1. 100% On-Device Processing: All SMS messages, OTPs, account masks, INR transactions, reminders, and search indexes remain strictly inside local storage (sandeshkosh_db).\n\n2. Zero Telemetry or Cloud Upload: SandeshKosh contains zero ads and never transmits raw SMS or financial records over the network.\n\n3. Explicit User Exceptions Only: AES-256-GCM .skvault backup export and on-device ML Kit translation pack download when initiated by you.</string>
+    <string name="settings_privacy_dialog_body">1. Strict Zero-Internet APK: SandeshKosh declares zero network permissions (INTERNET and ACCESS_NETWORK_STATE are not requested in the APK).\n\n2. 100% On-Device Processing: All SMS messages, OTPs, account masks, INR transactions, reminders, and search indexes remain strictly inside local storage (sandeshkosh_db).\n\n3. Zero Telemetry or Cloud Upload: SandeshKosh contains zero ads, analytics, or crash trackers and cannot transmit your data over the network.</string>
     <string name="settings_section_messaging">MESSAGING</string>
     <string name="settings_default_sim">Default SIM Preference</string>
     <string name="settings_per_cat_notif">Per-Category Notifications</string>

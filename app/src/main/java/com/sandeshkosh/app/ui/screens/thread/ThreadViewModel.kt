@@ -3,8 +3,6 @@ package com.sandeshkosh.app.ui.screens.thread
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sandeshkosh.app.data.ml.OnDeviceTranslator
-import com.sandeshkosh.app.data.ml.SupportedTargetLanguage
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.data.repository.TelephonySmsRepository
 import com.sandeshkosh.app.domain.model.ActiveSimInfo
@@ -23,20 +21,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-sealed interface MessageTranslationState {
-    data object Loading : MessageTranslationState
-    data class Translated(val text: String, val language: SupportedTargetLanguage) : MessageTranslationState
-    data class Error(val message: String) : MessageTranslationState
-}
-
 data class ThreadUiState(
     val thread: SmsThread? = null,
     val recipientAddress: String = "",
     val messages: List<SmsMessage> = emptyList(),
     val pinnedOtpMessage: SmsMessage? = null,
     val quickReplies: List<String> = emptyList(),
-    val translations: Map<Long, MessageTranslationState> = emptyMap(),
-    val targetLanguage: SupportedTargetLanguage = SupportedTargetLanguage.MARATHI,
     val draftText: String = "",
     val activeSims: List<ActiveSimInfo> = emptyList(),
     val selectedSubscriptionId: Int = -1,
@@ -51,7 +41,6 @@ class ThreadViewModel @Inject constructor(
     private val smsRepository: TelephonySmsRepository,
     private val simInfoProvider: SimInfoProvider,
     private val preferences: UserPreferencesDataStore,
-    private val translator: OnDeviceTranslator,
 ) : ViewModel() {
 
     private val threadId: Long = savedStateHandle.get<Long>("threadId") ?: -1L
@@ -65,26 +54,6 @@ class ThreadViewModel @Inject constructor(
     private val statusBanner = MutableStateFlow<String?>(null)
     private val errorMessage = MutableStateFlow<String?>(null)
     private val activeSims = MutableStateFlow(simInfoProvider.getActiveSims())
-    private val translations = MutableStateFlow<Map<Long, MessageTranslationState>>(emptyMap())
-    private val targetLanguage = MutableStateFlow(SupportedTargetLanguage.MARATHI)
-
-    init {
-        viewModelScope.launch {
-            preferences.appLanguageTag.collect { tag ->
-                val aligned = when (tag.lowercase().take(2)) {
-                    "hi" -> SupportedTargetLanguage.HINDI
-                    "mr" -> SupportedTargetLanguage.MARATHI
-                    "gu" -> SupportedTargetLanguage.GUJARATI
-                    "ta" -> SupportedTargetLanguage.TAMIL
-                    "kn" -> SupportedTargetLanguage.KANNADA
-                    else -> null
-                }
-                if (aligned != null) {
-                    targetLanguage.value = aligned
-                }
-            }
-        }
-    }
 
     val uiState: StateFlow<ThreadUiState> = combine(
         smsRepository.observeThread(threadId),
@@ -95,8 +64,6 @@ class ThreadViewModel @Inject constructor(
         activeSims,
         isSending,
         errorMessage,
-        translations,
-        targetLanguage,
         statusBanner,
     ) { values ->
         val thread = values[0] as SmsThread?
@@ -109,10 +76,7 @@ class ThreadViewModel @Inject constructor(
         val sims = values[5] as List<ActiveSimInfo>
         val sending = values[6] as Boolean
         val error = values[7] as String?
-        @Suppress("UNCHECKED_CAST")
-        val translationMap = values[8] as Map<Long, MessageTranslationState>
-        val lang = values[9] as SupportedTargetLanguage
-        val banner = values[10] as String?
+        val banner = values[8] as String?
 
         val latestOtp = messages.lastOrNull { it.isIncoming && !it.detectedOtp.isNullOrBlank() }
         val quickReplies = computeQuickReplies(thread, latestOtp != null)
@@ -123,8 +87,6 @@ class ThreadViewModel @Inject constructor(
             messages = messages,
             pinnedOtpMessage = latestOtp,
             quickReplies = quickReplies,
-            translations = translationMap,
-            targetLanguage = lang,
             draftText = draft,
             activeSims = sims,
             selectedSubscriptionId = subId,
@@ -181,28 +143,6 @@ class ThreadViewModel @Inject constructor(
         selectedSubId.value = subscriptionId
         viewModelScope.launch {
             preferences.setPreferredSimSubId(subscriptionId)
-        }
-    }
-
-    fun selectTargetLanguage(language: SupportedTargetLanguage) {
-        targetLanguage.value = language
-    }
-
-    fun translateMessage(message: SmsMessage) {
-        val lang = targetLanguage.value
-        translations.update { it + (message.id to MessageTranslationState.Loading) }
-        viewModelScope.launch {
-            val result = translator.translateFromEnglish(message.body, lang)
-            translations.update { current ->
-                current + (message.id to result.fold(
-                    onSuccess = { MessageTranslationState.Translated(it, lang) },
-                    onFailure = {
-                        val msg = "Unable to translate to ${lang.displayName}. Connect to internet once to download the ${lang.displayName} language pack."
-                        statusBanner.value = msg
-                        MessageTranslationState.Error(msg)
-                    },
-                ))
-            }
         }
     }
 

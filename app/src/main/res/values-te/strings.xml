@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d బ్లాక్ చేయబడినవి</string>
     <string name="settings_privacy_policy">గోప్యతా విధానం &amp; ఆఫ్‌లైన్ హామీ</string>
     <string name="settings_privacy_policy_sub">అనుమతులు, లోకల్ DB &amp; నెట్‌వర్క్ వివరాలు</string>
-    <string name="settings_privacy_dialog_body">1. 100% ఆన్-డివైజ్ ప్రాసెసింగ్: మీ SMS, OTPలు, ఖాతాలు అన్నీ మీ ఫోన్‌లోనే ఉంటాయి.\n\n2. ప్రకటనలు లేదా క్లౌడ్ అప్‌లోడ్ లేవు.\n\n3. మీ అనుమతితో మాత్రమే: .skvault బ్యాకప్ మరియు ML Kit భాష డౌన్‌లోడ్.</string>
+    <string name="settings_privacy_dialog_body">1. జీరో-ఇంటర్నెట్ APK: SandeshKosh ఎటువంటి నెట్‌వర్క్ అనుమతిని అడగదు (INTERNET APK లో లేదు).\n\n2. 100% ఆన్-డివైజ్ ప్రాసెసింగ్: మీ SMS, OTPలు, ఖాతాలు అన్నీ మీ ఫోన్‌లోనే ఉంటాయి.\n\n3. ప్రకటనలు లేదా క్లౌడ్ అప్‌లోడ్ లేవు.</string>
     <string name="settings_section_messaging">సందేశాలు</string>
     <string name="settings_default_sim">డిఫాల్ట్ SIM ప్రాధాన్యత</string>
     <string name="settings_per_cat_notif">వర్గాల వారీ నోటిఫికేషన్లు</string>

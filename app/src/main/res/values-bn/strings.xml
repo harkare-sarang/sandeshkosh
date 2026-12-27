@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d জন ব্লক</string>
     <string name="settings_privacy_policy">গোপনীয়তা নীতি ও অফলাইন গ্যারান্টি</string>
     <string name="settings_privacy_policy_sub">অনুমতি, লোকাল DB ও নেটওয়ার্ক তথ্য</string>
-    <string name="settings_privacy_dialog_body">1. 100% অন-ডিভাইস প্রসেসিং: সব SMS, OTP ও আর্থিক তথ্য কেবল আপনার ফোনেই থাকে।\n\n2. কোনো বিজ্ঞাপন বা ক্লাউড আপলোড নেই।\n\n3. শুধু আপনার অনুমতিতে: .skvault ব্যাকআপ এবং ML Kit ভাষা ডাউনলোড।</string>
+    <string name="settings_privacy_dialog_body">1. শূন্য-ইন্টারনেট APK: সন্দেশকোষ কোনো নেটওয়ার্ক অনুমতি চায় না (APK-তে INTERNET নেই)।\n\n2. 100% অন-ডিভাইস প্রসেসিং: সব SMS, OTP ও আর্থিক তথ্য কেবল আপনার ফোনেই থাকে।\n\n3. কোনো বিজ্ঞাপন বা ক্লাউড আপলোড নেই।</string>
     <string name="settings_section_messaging">মেসেজিং</string>
     <string name="settings_default_sim">ডিফল্ট SIM পছন্দ</string>
     <string name="settings_per_cat_notif">বিভাগ অনুযায়ী বিজ্ঞপ্তি</string>

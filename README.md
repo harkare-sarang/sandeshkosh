@@ -1,9 +1,11 @@
 # SandeshKosh (संदेशकोश)
 
-**SandeshKosh (संदेशकोश)** is a 100% offline, on-device Android SMS Organizer built with Kotlin, Jetpack Compose, Room, and Hilt. Your SMS messages, OTPs, bank balances, and reminders never leave your phone.
+[![Offline Privacy Audit](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/privacy-audit.yml/badge.svg)](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/privacy-audit.yml)
+
+**SandeshKosh (संदेशकोश)** is a 100% offline, zero-internet Android SMS Organizer built with Kotlin, Jetpack Compose, Room, and Hilt. Your SMS messages, OTPs, bank balances, and reminders never leave your phone.
 
 ## Key Features
-- **100% Offline & Private:** Zero cloud sync, zero ads, zero telemetry. Only user-triggered `.skvault` AES-256-GCM encrypted backups or explicit ML Kit on-device language pack downloads touch the network.
+- **Strict Zero-Internet APK:** Declares zero network permissions (`INTERNET` and `ACCESS_NETWORK_STATE` are stripped at manifest merge time). Zero ads, zero telemetry, zero cloud uploads.
 - **Smart DLT Categorization:** Automatically organizes messages into **Personal**, **Transactions**, **Promotions**, and **Starred** using Indian TRAI DLT sender rules.
 - **Instant OTP Cards & Minimal Notifications:** 1-tap **Copy OTP**, **Mark Read**, and **Delete** directly from notifications or the thread header.
 - **Deduplicated Bill & Travel Reminders:** Consolidates duplicate alerts across BBPS aggregators (Airtel, Amazon Pay, Tata Neu, CRED) into a single reminder card and auto-marks bills paid on confirmation SMS.
@@ -34,3 +36,40 @@ Get the latest signed release directly from GitHub Releases:
 You can receive automatic update notifications directly from GitHub Releases using **[Obtainium](https://obtainium.imranr.dev/)**:
 - Add App → Source URL: `https://github.com/harkare-sarang/sandeshkosh`
 - Obtainium will automatically track new `v*.*.*` releases and verify the signing key on updates.
+
+---
+
+## 100% Offline Proof — Verify It Yourself
+
+You don't have to take our word for it — verify that SandeshKosh has zero network access using any of the 4 methods below:
+
+1. **Check on Your Phone (No Tools Needed):**
+   Open **Settings → Apps → SandeshKosh → Permissions → ⋮ → All permissions** and verify **"Have full network access"** is completely absent, and **Mobile data & Wi-Fi** stays permanently at **0 B**.
+2. **Airplane Mode Test:**
+   Enable Airplane Mode — Inbox, OTP extraction, Finance Passbook, Reminders, Search, and all 10 Indian UI languages work identically.
+3. **Inspect the APK Permissions Yourself:**
+   ```bash
+   aapt2 dump permissions SandeshKosh-<version>-arm64-v8a.apk
+   ```
+   Expected `PERMISSIONS.txt` output:
+   ```text
+   package: com.sandeshkosh.app
+   uses-permission: name='android.permission.READ_SMS'
+   uses-permission: name='android.permission.SEND_SMS'
+   uses-permission: name='android.permission.RECEIVE_SMS'
+   uses-permission: name='android.permission.RECEIVE_MMS'
+   uses-permission: name='android.permission.READ_PHONE_STATE'
+   uses-permission: name='android.permission.READ_CONTACTS'
+   uses-permission: name='android.permission.POST_NOTIFICATIONS'
+   uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+   uses-permission: name='android.permission.USE_BIOMETRIC'
+   uses-permission: name='android.permission.USE_FINGERPRINT'
+   uses-permission: name='android.permission.WAKE_LOCK'
+   uses-permission: name='android.permission.FOREGROUND_SERVICE'
+   permission: com.sandeshkosh.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+   uses-permission: name='com.sandeshkosh.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+   ```
+4. **Verify Cryptographic Build Provenance (GitHub Attestation):**
+   ```bash
+   gh attestation verify SandeshKosh-<version>-arm64-v8a.apk --owner harkare-sarang
+   ```

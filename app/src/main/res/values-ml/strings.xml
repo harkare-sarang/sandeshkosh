@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d ബ്ലോക്ക് ചെയ്തു</string>
     <string name="settings_privacy_policy">സ്വകാര്യതാ നയവും ഓഫ്‌ലൈൻ ഉറപ്പും</string>
     <string name="settings_privacy_policy_sub">അനുമതികൾ, ലോക്കൽ DB &amp; നെറ്റ്‌വർക്ക് വിവരങ്ങൾ</string>
-    <string name="settings_privacy_dialog_body">1. 100% ഓൺ-ഡിവൈസ് പ്രോസസ്സിംഗ്: എല്ലാ SMS, OTP, അക്കൗണ്ട് വിവരങ്ങളും നിങ്ങളുടെ ഫോണിൽ തന്നെ സൂക്ഷിക്കുന്നു.\n\n2. പരസ്യങ്ങളോ ക്ലൗഡ് അപ്‌ലോഡോ ഇല്ല.\n\n3. നിങ്ങളുടെ അനുമതിയോടെ മാത്രം: .skvault ബാക്കപ്പും ML Kit ഭാഷാ ഡൗൺലോഡും.</string>
+    <string name="settings_privacy_dialog_body">1. സീറോ-ഇന്റർനെറ്റ് APK: SandeshKosh നെറ്റ്‌വർക്ക് അനുമതികളൊന്നും ആവശ്യപ്പെടുന്നില്ല (INTERNET APK-ൽ ഇല്ല).\n\n2. 100% ഓൺ-ഡിവൈസ് പ്രോസസ്സിംഗ്: എല്ലാ SMS, OTP, അക്കൗണ്ട് വിവരങ്ങളും നിങ്ങളുടെ ഫോണിൽ തന്നെ സൂക്ഷിക്കുന്നു.\n\n3. പരസ്യങ്ങളോ ക്ലൗഡ് അപ്‌ലോഡോ ഇല്ല.</string>
     <string name="settings_section_messaging">സന്ദേശമയയ്ക്കൽ</string>
     <string name="settings_default_sim">ഡിഫോൾട്ട് SIM മുൻഗണന</string>
     <string name="settings_per_cat_notif">വിഭാഗം തിരിച്ചുള്ള അറിയിപ്പുകൾ</string>

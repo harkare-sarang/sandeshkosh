@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d ಬ್ಲಾಕ್ ಆಗಿದೆ</string>
     <string name="settings_privacy_policy">ಗೌಪ್ಯತಾ ನೀತಿ ಮತ್ತು ಆಫ್‌ಲೈನ್ ಖಾತರಿ</string>
     <string name="settings_privacy_policy_sub">ಅನುಮತಿಗಳು, ಸ್ಥಳೀಯ DB ಮತ್ತು ನೆಟ್‌ವರ್ಕ್ ಮಾಹಿতি</string>
-    <string name="settings_privacy_dialog_body">1. 100% ಆನ್-ಡಿವೈಸ್ ಪ್ರಕ್ರಿಯೆ: ಎಲ್ಲಾ SMS, OTP ಮತ್ತು ಖಾತೆ ವಿವರಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.\n\n2. ಜಾಹೀರಾತು ಅಥವಾ ಕ್ಲೌಡ್ ಅಪ್‌ಲೋಡ್ ಇಲ್ಲ.\n\n3. ನಿಮ್ಮ ಅನುಮತಿಯಿಂದ ಮಾತ್ರ: .skvault ಬ್ಯಾಕಪ್ ಮತ್ತು ML Kit ಭಾಷಾ ಡೌನ್‌ಲೋಡ್.</string>
+    <string name="settings_privacy_dialog_body">1. ಶೂನ್ಯ-ಇಂಟರ್ನೆಟ್ APK: SandeshKosh ಯಾವುದೇ ನೆಟ್‌ವರ್ಕ್ ಅನುಮತಿಯನ್ನು ಕೇಳುವುದಿಲ್ಲ (INTERNET APK ಯಲ್ಲಿ ಇಲ್ಲ).\n\n2. 100% ಆನ್-ಡಿವೈಸ್ ಪ್ರಕ್ರಿಯೆ: ಎಲ್ಲಾ SMS, OTP ಮತ್ತು ಖಾತೆ ವಿವರಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.\n\n3. ಜಾಹೀರಾತು ಅಥವಾ ಕ್ಲೌಡ್ ಅಪ್‌ಲೋಡ್ ಇಲ್ಲ.</string>
     <string name="settings_section_messaging">ಸಂದೇಶ ಸೇವೆ</string>
     <string name="settings_default_sim">ಡೀಫಾಲ್ಟ್ SIM ಆಯ್ಕೆ</string>
     <string name="settings_per_cat_notif">ವರ್ಗವಾರು ಅಧಿಸೂಚನೆಗಳು</string>

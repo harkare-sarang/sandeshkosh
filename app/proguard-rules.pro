@@ -29,10 +29,6 @@
 # Keep Material3 DatePicker overloads from R8 stripping
 -keep class androidx.compose.material3.DatePickerKt { *; }
 
-# ML Kit On-Device Translation & Play Services Tasks (prevent R8 stripping JNI/reflection classes)
--keep class com.google.mlkit.** { *; }
--keep class com.google.android.gms.tasks.** { *; }
--dontwarn com.google.mlkit.**
--dontwarn com.google.android.gms.**
+# Ignore benign R8 warnings from Coroutines
 -dontwarn javax.annotation.**
 -dontwarn org.codehaus.mojo.**

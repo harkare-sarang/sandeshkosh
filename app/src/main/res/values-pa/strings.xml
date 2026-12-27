@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d ਬਲਾਕ ਕੀਤੇ</string>
     <string name="settings_privacy_policy">ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਅਤੇ ਆਫ਼ਲਾਈਨ ਗਾਰੰਟੀ</string>
     <string name="settings_privacy_policy_sub">ਇਜਾਜ਼ਤਾਂ, ਲੋਕਲ DB ਅਤੇ ਨੈੱਟਵਰਕ ਜਾਣਕਾਰੀ</string>
-    <string name="settings_privacy_dialog_body">1. 100% ਆਨ-ਡਿਵਾਈਸ ਪ੍ਰੋਸੈਸਿੰਗ: ਸਾਰੇ SMS, OTP ਅਤੇ ਖਾਤੇ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੇ ਹਨ।\n\n2. ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਜਾਂ ਕਲਾਊਡ ਅੱਪਲੋਡ ਨਹੀਂ।\n\n3. ਸਿਰਫ਼ ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਨਾਲ: .skvault ਬੈਕਅੱਪ ਅਤੇ ML Kit ਭਾਸ਼ਾ ਡਾਊਨਲੋਡ।</string>
+    <string name="settings_privacy_dialog_body">1. ਜ਼ੀਰੋ-ਇੰਟਰਨੈੱਟ APK: ਸੰਦੇਸ਼ਕੋਸ਼ ਕੋਈ ਨੈੱਟਵਰਕ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮੰਗਦਾ (APK ਵਿੱਚ INTERNET ਨਹੀਂ ਹੈ)।\n\n2. 100% ਆਨ-ਡਿਵਾਈਸ ਪ੍ਰੋਸੈਸਿੰਗ: ਸਾਰੇ SMS, OTP ਅਤੇ ਖਾਤੇ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਹੀ ਰਹਿੰਦੇ ਹਨ।\n\n3. ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਜਾਂ ਕਲਾਊਡ ਅੱਪਲੋਡ ਨਹੀਂ।</string>
     <string name="settings_section_messaging">ਮੈਸੇਜਿੰਗ</string>
     <string name="settings_default_sim">ਡਿਫਾਲਟ SIM ਤਰਜੀਹ</string>
     <string name="settings_per_cat_notif">ਸ਼੍ਰੇਣੀ ਅਨੁਸਾਰ ਸੂਚਨਾਵਾਂ</string>

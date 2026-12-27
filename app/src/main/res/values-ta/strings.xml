@@ -221,7 +221,7 @@
     <string name="settings_blocked_senders_count">%1$d தடுக்கப்பட்டன</string>
     <string name="settings_privacy_policy">தனியுரிமைக் கொள்கை &amp; ஆஃப்லைன் உத்தரவாதம்</string>
     <string name="settings_privacy_policy_sub">அனுமதிகள், உள்ளூர் DB &amp; நெட்வொர்க் தகவல்</string>
-    <string name="settings_privacy_dialog_body">1. 100% சாதனத்தில் செயலாக்கம்: அனைத்து SMS, OTP, கணக்குகள் மற்றும் நினைவூட்டல்கள் உங்கள் சாதனத்திலேயே பாதுகாப்பாக இருக்கும்.\n\n2. விளம்பரங்கள் அல்லது கிளவுட் பதிவேற்றம் இல்லை.\n\n3. உங்கள் அனுமதியுடன் மட்டுமே: .skvault காப்புப்பிரதி மற்றும் ML Kit மொழிப் பதிவிறக்கம்.</string>
+    <string name="settings_privacy_dialog_body">1. இணையமில்லா APK: SandeshKosh எந்த நெட்வொர்க் அனுமதியையும் கோரவில்லை (INTERNET அனுமதி APK-இல் இல்லை).\n\n2. 100% சாதனத்தில் செயலாக்கம்: அனைத்து SMS, OTP, கணக்குகள் மற்றும் நினைவூட்டல்கள் உங்கள் சாதனத்திலேயே இருக்கும்.\n\n3. விளம்பரங்கள் அல்லது கிளவுட் பதிவேற்றம் இல்லை.</string>
     <string name="settings_section_messaging">செய்தியிடல்</string>
     <string name="settings_default_sim">இயல்புநிலை SIM விருப்பம்</string>
     <string name="settings_per_cat_notif">வகை வாரியான அறிவிப்புகள்</string>
