@@ -38,6 +38,8 @@ data class ReminderEntity(
     val isDirectBillerSource: Boolean = false,
     val paidTimestampMillis: Long? = null,
     val paymentConfirmationSmsId: Long? = null,
+    val paidAmount: Double = 0.0,
+    val paidAt: Long? = null,
 ) {
     fun linkedSmsCount(): Int {
         val parts = sourceSmsIds.split(",").filter { it.isNotBlank() }

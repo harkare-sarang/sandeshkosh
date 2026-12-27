@@ -1,5 +1,7 @@
 package com.sandeshkosh.app.domain.parser
 
+import com.sandeshkosh.app.data.parser.SmsIntent
+import com.sandeshkosh.app.data.parser.SmsIntentClassifier
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.InputStream
@@ -30,6 +32,8 @@ data class ParsedTransaction(
     val availableBalancePaise: Long?,
     val referenceId: String?,
     val spendCategory: String,
+    val isBillSettlement: Boolean = false,
+    val isInternalTransfer: Boolean = false,
 ) {
     fun dedupKey(): String? {
         val ref = referenceId?.takeIf { it.isNotBlank() } ?: return null
@@ -67,18 +71,23 @@ class FinanceParser(
 
     fun parse(sender: String, body: String): ParsedTransaction? {
         if (body.isBlank()) return null
+        val intentResult = SmsIntentClassifier.classify(sender, body)
+        if (intentResult.intent !in setOf(
+                SmsIntent.LEDGER_DEBIT,
+                SmsIntent.LEDGER_CREDIT,
+                SmsIntent.REFUND_REVERSAL,
+            )
+        ) {
+            return null
+        }
+
         val lowerBody = body.lowercase()
         if (ignoredKeywords.any { lowerBody.contains(it) }) return null
 
-        val isDebit = debitKeywords.any { lowerBody.contains(it) }
-        val isCredit = creditKeywords.any { lowerBody.contains(it) }
-        if (!isDebit && !isCredit) return null
-
-        val direction = when {
-            isCredit && !isDebit -> TransactionDirection.CREDIT
-            isDebit && !isCredit -> TransactionDirection.DEBIT
-            lowerBody.indexOfFirstAny(creditKeywords) < lowerBody.indexOfFirstAny(debitKeywords) -> TransactionDirection.CREDIT
-            else -> TransactionDirection.DEBIT
+        val direction = when (intentResult.intent) {
+            SmsIntent.LEDGER_CREDIT, SmsIntent.REFUND_REVERSAL -> TransactionDirection.CREDIT
+            SmsIntent.LEDGER_DEBIT -> TransactionDirection.DEBIT
+            else -> return null
         }
 
         val amountMatcher = amountPattern.matcher(body)
@@ -144,6 +153,8 @@ class FinanceParser(
             availableBalancePaise = availableBalancePaise,
             referenceId = referenceId,
             spendCategory = spendCategory,
+            isBillSettlement = intentResult.isBillSettlement,
+            isInternalTransfer = intentResult.isInternalTransfer,
         )
     }
 

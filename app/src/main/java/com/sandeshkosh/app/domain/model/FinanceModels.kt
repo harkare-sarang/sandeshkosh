@@ -223,8 +223,8 @@ object FinanceLedgerEngine {
             MonthlyLedgerGroup(
                 monthYearKey = monthKey,
                 headerLabel = MessageDateTimeFormatter.formatMonthYearHeader(firstTs, timeZone, locale),
-                totalDebitedPaise = items.filter { it.direction == "DEBIT" }.sumOf { it.amountPaise },
-                totalCreditedPaise = items.filter { it.direction == "CREDIT" }.sumOf { it.amountPaise },
+                totalDebitedPaise = items.filter { it.direction == "DEBIT" && !it.isBillSettlement && !it.isInternalTransfer }.sumOf { it.amountPaise },
+                totalCreditedPaise = items.filter { it.direction == "CREDIT" && !it.isInternalTransfer }.sumOf { it.amountPaise },
                 transactions = items,
             )
         }

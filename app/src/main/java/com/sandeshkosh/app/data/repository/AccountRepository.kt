@@ -83,6 +83,8 @@ class AccountRepository @Inject constructor(
                     dedupKey = tx.dedupKey() ?: "MSG:${msg.id}",
                     spendCategory = tx.spendCategory,
                     timestamp = msg.timestamp,
+                    isBillSettlement = tx.isBillSettlement,
+                    isInternalTransfer = tx.isInternalTransfer,
                 )
             }
         }

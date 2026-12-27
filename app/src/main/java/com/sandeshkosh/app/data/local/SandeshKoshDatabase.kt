@@ -30,7 +30,7 @@ import com.sandeshkosh.app.data.local.entity.SmsThreadEntity
         OfferEntity::class,
         CustomRuleEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)

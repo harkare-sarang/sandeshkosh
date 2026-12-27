@@ -42,6 +42,16 @@ object DatabaseModule {
         }
     }
 
+    private val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE reminders ADD COLUMN paidAmount REAL NOT NULL DEFAULT 0.0")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN paidAt INTEGER")
+            db.execSQL("UPDATE reminders SET paidAt = paidTimestampMillis WHERE paidTimestampMillis IS NOT NULL")
+            db.execSQL("ALTER TABLE financial_transactions ADD COLUMN isBillSettlement INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE financial_transactions ADD COLUMN isInternalTransfer INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): SandeshKoshDatabase =
@@ -50,7 +60,7 @@ object DatabaseModule {
             SandeshKoshDatabase::class.java,
             SandeshKoshDatabase.DATABASE_NAME,
         )
-            .addMigrations(MIGRATION_4_5)
+            .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

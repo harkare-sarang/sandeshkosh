@@ -1,5 +1,7 @@
 package com.sandeshkosh.app.domain.model
 
+import com.sandeshkosh.app.data.parser.SmsIntent
+import com.sandeshkosh.app.data.parser.SmsIntentClassifier
 import com.sandeshkosh.app.domain.parser.FinanceParser
 import com.sandeshkosh.app.domain.parser.OtpParser
 import com.sandeshkosh.app.domain.parser.ParsedTransaction
@@ -8,6 +10,10 @@ import com.sandeshkosh.app.domain.parser.TransactionDirection
 enum class NotificationRoute {
     OTP,
     TRANSACTION,
+    BILL_PAID,
+    BILL_DUE,
+    PRE_DEBIT,
+    FAILED,
     PERSONAL,
     PROMOTION,
 }
@@ -24,6 +30,7 @@ data class MinimalNotificationContent(
     val expandedBody: String,
     val otpCode: String? = null,
     val transactionTone: TransactionTone? = null,
+    val reconciledSubtitle: String? = null,
     val hasCopyOtpAction: Boolean = false,
     val hasMarkReadAction: Boolean = true,
     val hasDeleteAction: Boolean = false,
@@ -63,7 +70,69 @@ object NotificationFormatter {
             )
         }
 
-        // 2. TRANSACTION (Debit, Credit, or Refund)
+        // 2. INTENT-FIRST BILL / PRE-DEBIT / FAILED ROUTING (Never misclassified as +Credit)
+        val intentResult = SmsIntentClassifier.classify(address, body)
+        val resolvedSenderForIntent = resolveSenderName(displayName, address, null)
+        val plainAmount = intentResult.amountPaise?.let {
+            formatInrFromPaise(paise = it, includePlusSign = false, isDebit = false)
+        }
+        when (intentResult.intent) {
+            SmsIntent.BILL_PAYMENT_CONFIRMATION -> {
+                val billerLabel = intentResult.canonicalBiller ?: resolvedSenderForIntent
+                return MinimalNotificationContent(
+                    route = NotificationRoute.BILL_PAID,
+                    senderName = billerLabel,
+                    collapsedHeadline = if (plainAmount != null) "Bill Paid • $plainAmount" else "Bill Paid",
+                    expandedBody = body,
+                    reconciledSubtitle = "$billerLabel • Reminder marked paid",
+                    hasCopyOtpAction = false,
+                    hasMarkReadAction = true,
+                    hasDeleteAction = true,
+                    hasInlineReplyAction = false,
+                )
+            }
+            SmsIntent.BILL_GENERATED_OR_DUE -> {
+                val billerLabel = intentResult.canonicalBiller ?: resolvedSenderForIntent
+                return MinimalNotificationContent(
+                    route = NotificationRoute.BILL_DUE,
+                    senderName = billerLabel,
+                    collapsedHeadline = if (plainAmount != null) "Bill Due • $plainAmount" else "Bill Due",
+                    expandedBody = body,
+                    hasCopyOtpAction = false,
+                    hasMarkReadAction = true,
+                    hasDeleteAction = false,
+                    hasInlineReplyAction = false,
+                )
+            }
+            SmsIntent.PRE_DEBIT_REMINDER -> {
+                val billerLabel = intentResult.canonicalBiller ?: resolvedSenderForIntent
+                return MinimalNotificationContent(
+                    route = NotificationRoute.PRE_DEBIT,
+                    senderName = billerLabel,
+                    collapsedHeadline = if (plainAmount != null) "Auto-Debit • $plainAmount" else "Auto-Debit",
+                    expandedBody = body,
+                    hasCopyOtpAction = false,
+                    hasMarkReadAction = true,
+                    hasDeleteAction = false,
+                    hasInlineReplyAction = false,
+                )
+            }
+            SmsIntent.TRANSACTION_FAILED -> {
+                return MinimalNotificationContent(
+                    route = NotificationRoute.FAILED,
+                    senderName = resolvedSenderForIntent,
+                    collapsedHeadline = if (plainAmount != null) "Failed • $plainAmount" else "Transaction Failed",
+                    expandedBody = body,
+                    hasCopyOtpAction = false,
+                    hasMarkReadAction = true,
+                    hasDeleteAction = false,
+                    hasInlineReplyAction = false,
+                )
+            }
+            else -> Unit
+        }
+
+        // 3. TRANSACTION (Debit, Credit, or Refund)
         val tx = preParsedTransaction ?: financeParser?.parse(address, body)
         if (tx != null) {
             val isDebit = tx.direction == TransactionDirection.DEBIT

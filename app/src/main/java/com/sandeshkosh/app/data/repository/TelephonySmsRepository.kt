@@ -35,6 +35,9 @@ import com.sandeshkosh.app.data.local.entity.ReminderEntity
 import com.sandeshkosh.app.data.local.entity.SenderOverrideEntity
 import com.sandeshkosh.app.data.local.entity.SmsMessageEntity
 import com.sandeshkosh.app.data.local.entity.SmsThreadEntity
+import com.sandeshkosh.app.data.parser.BillReconciliationEngine
+import com.sandeshkosh.app.data.parser.SmsIntent
+import com.sandeshkosh.app.data.parser.SmsIntentClassifier
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.data.worker.ScheduledSmsWorker
 import com.sandeshkosh.app.domain.model.SearchFilterChip
@@ -1140,6 +1143,8 @@ class TelephonySmsRepository @Inject constructor(
                         dedupKey = tx.dedupKey() ?: "MSG:$msgId",
                         spendCategory = tx.spendCategory,
                         timestamp = msg.timestamp,
+                        isBillSettlement = tx.isBillSettlement,
+                        isInternalTransfer = tx.isInternalTransfer,
                     )
                 )
             }
@@ -1175,7 +1180,33 @@ class TelephonySmsRepository @Inject constructor(
         val triples = allActive.map { msg ->
             Triple(msg.id, threads[msg.threadId]?.displayName ?: msg.address, msg)
         }
+        val rebuiltTxns = allActive.mapNotNull { msg ->
+            financeParser.parse(msg.address, msg.body)?.let { tx ->
+                FinancialTransactionEntity(
+                    sourceMessageId = msg.id,
+                    threadId = msg.threadId,
+                    bankName = tx.bankName,
+                    accountMask = tx.accountMask,
+                    accountType = tx.accountType.name,
+                    amountPaise = tx.amountPaise,
+                    direction = tx.direction.name,
+                    merchantOrCounterparty = tx.merchantOrCounterparty,
+                    paymentChannel = tx.paymentChannel,
+                    availableBalancePaise = tx.availableBalancePaise,
+                    referenceId = tx.referenceId,
+                    dedupKey = tx.dedupKey() ?: "MSG:${msg.id}",
+                    spendCategory = tx.spendCategory,
+                    timestamp = msg.timestamp,
+                    isBillSettlement = tx.isBillSettlement,
+                    isInternalTransfer = tx.isInternalTransfer,
+                )
+            }
+        }
         database.withTransaction {
+            financialTransactionDao.deleteAll()
+            if (rebuiltTxns.isNotEmpty()) {
+                financialTransactionDao.insertIgnore(rebuiltTxns)
+            }
             reminderDao.deleteAutoExtractedReminders()
             processRemindersForMessages(triples, rules)
         }
@@ -1188,12 +1219,70 @@ class TelephonySmsRepository @Inject constructor(
         customRules: List<CustomRuleEntity>,
     ) {
         if (messagesWithIds.isEmpty()) return
-        val upcomingStates = reminderDao.getUpcomingBillRemindersOnce()
+        val openReminderEntities = reminderDao.getUpcomingBillRemindersOnce().toMutableList()
+        val upcomingStates = openReminderEntities
             .map { it.toBillState() }
             .toMutableList()
         val sortedMessages = messagesWithIds.sortedBy { it.third.timestamp }
 
         for ((msgId, brandName, msg) in sortedMessages) {
+            val intentResult = SmsIntentClassifier.classify(msg.address, msg.body)
+            if (intentResult.intent == SmsIntent.PRE_DEBIT_REMINDER) {
+                val billerName = intentResult.canonicalBiller ?: intentResult.senderInfo.canonicalName
+                val dateLabel = SimpleDateFormat("dd MMM", Locale.ENGLISH).format(Date(msg.timestamp))
+                val preDebitEntity = ReminderEntity(
+                    sourceMessageId = msgId,
+                    threadId = msg.threadId,
+                    reminderType = "BILL",
+                    title = "$billerName Auto-Debit",
+                    subtitle = msg.body.take(140),
+                    dueDateText = dateLabel,
+                    dueTimestamp = msg.timestamp,
+                    amountPaise = intentResult.amountPaise,
+                    canonicalKey = "PRE_DEBIT:${billerName.uppercase()}:${msg.timestamp / (24L * 3600L * 1000L)}:${intentResult.amountPaise ?: 0L}",
+                    actualBillerName = billerName,
+                    accountIdentifier = intentResult.accountMask,
+                    dueDateMillis = msg.timestamp,
+                    status = "UPCOMING",
+                    sourceSmsIds = msgId.toString(),
+                )
+                val insertedId = reminderDao.insertIgnoreSingle(preDebitEntity)
+                if (insertedId > 0L) {
+                    val saved = preDebitEntity.copy(id = insertedId)
+                    openReminderEntities.add(saved)
+                    upcomingStates.add(saved.toBillState())
+                }
+                continue
+            }
+
+            if (intentResult.intent == SmsIntent.BILL_PAYMENT_CONFIRMATION ||
+                (intentResult.intent == SmsIntent.LEDGER_DEBIT && intentResult.isBillSettlement)
+            ) {
+                val outcome = BillReconciliationEngine.reconcile(
+                    openReminders = openReminderEntities,
+                    canonicalBiller = intentResult.canonicalBiller ?: intentResult.senderInfo.canonicalName,
+                    incomingAmountPaise = intentResult.amountPaise,
+                    accountMask = intentResult.accountMask,
+                    paymentSmsId = msgId,
+                    paymentTimestampMillis = msg.timestamp,
+                )
+                if (outcome != null) {
+                    reminderDao.updateReminder(outcome.updatedReminder)
+                    val idx = openReminderEntities.indexOfFirst { it.id == outcome.updatedReminder.id }
+                    if (idx >= 0) {
+                        if (outcome.updatedReminder.status == "PAID") {
+                            openReminderEntities.removeAt(idx)
+                            upcomingStates.removeAt(idx)
+                            cancelReminderNotification(outcome.updatedReminder.id)
+                        } else {
+                            openReminderEntities[idx] = outcome.updatedReminder
+                            upcomingStates[idx] = outcome.updatedReminder.toBillState()
+                        }
+                    }
+                    continue
+                }
+            }
+
             when (val decision = billReminderPipeline.evaluate(
                 smsId = msgId,
                 threadId = msg.threadId,
@@ -1206,31 +1295,43 @@ class TelephonySmsRepository @Inject constructor(
                     if (matchIdx != null) {
                         val merged = ReminderDeduplicator.mergeCandidate(upcomingStates[matchIdx], decision.candidate)
                         upcomingStates[matchIdx] = merged
-                        reminderDao.updateReminder(merged.toEntity())
+                        val entity = merged.toEntity()
+                        openReminderEntities[matchIdx] = entity
+                        reminderDao.updateReminder(entity)
                     } else {
                         val newState = ReminderDeduplicator.fromNewCandidate(decision.candidate)
-                        val insertedId = reminderDao.insertIgnoreSingle(newState.toEntity(primarySourceMsgId = msgId))
+                        val entityToInsert = newState.toEntity(primarySourceMsgId = msgId)
+                        val insertedId = reminderDao.insertIgnoreSingle(entityToInsert)
                         if (insertedId > 0L) {
-                            upcomingStates.add(newState.copy(id = insertedId))
+                            val savedState = newState.copy(id = insertedId)
+                            upcomingStates.add(savedState)
+                            openReminderEntities.add(entityToInsert.copy(id = insertedId))
                         }
                     }
                 }
 
                 is PipelineDecision.ReconcilePayment -> {
-                    val matchIdx = ReminderDeduplicator.findMatchForPayment(
-                        biller = decision.biller,
-                        amountPaise = decision.amountPaise,
-                        accountIdentifier = decision.accountIdentifier,
-                        existingList = upcomingStates,
+                    val outcome = BillReconciliationEngine.reconcile(
+                        openReminders = openReminderEntities,
+                        canonicalBiller = decision.biller?.actualBillerName ?: decision.biller?.canonicalBillerCode,
+                        incomingAmountPaise = decision.amountPaise,
+                        accountMask = decision.accountIdentifier,
+                        paymentSmsId = decision.paymentSmsId,
+                        paymentTimestampMillis = decision.paymentTimestampMillis,
                     )
-                    if (matchIdx != null) {
-                        val paidState = upcomingStates[matchIdx].copy(
-                            status = ReminderStatus.PAID,
-                            paidTimestampMillis = decision.paymentTimestampMillis,
-                            paymentConfirmationSmsId = decision.paymentSmsId,
-                        )
-                        upcomingStates[matchIdx] = paidState
-                        reminderDao.updateReminder(paidState.toEntity())
+                    if (outcome != null) {
+                        reminderDao.updateReminder(outcome.updatedReminder)
+                        val idx = openReminderEntities.indexOfFirst { it.id == outcome.updatedReminder.id }
+                        if (idx >= 0) {
+                            if (outcome.updatedReminder.status == "PAID") {
+                                openReminderEntities.removeAt(idx)
+                                upcomingStates.removeAt(idx)
+                                cancelReminderNotification(outcome.updatedReminder.id)
+                            } else {
+                                openReminderEntities[idx] = outcome.updatedReminder
+                                upcomingStates[idx] = outcome.updatedReminder.toBillState()
+                            }
+                        }
                     }
                 }
 
@@ -1336,9 +1437,14 @@ class TelephonySmsRepository @Inject constructor(
         paymentConfirmationSmsId = paymentConfirmationSmsId,
     )
 
+    private fun cancelReminderNotification(reminderId: Long) {
+        val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        manager.cancel((reminderId % Int.MAX_VALUE).toInt())
+    }
+
     companion object {
         private const val TAG = "TelephonySmsRepository"
         private const val OTP_EXPIRY_MS = 10 * 60 * 1000L
-        const val CURRENT_REMINDER_ENGINE_VERSION = 2
+        const val CURRENT_REMINDER_ENGINE_VERSION = 3
     }
 }

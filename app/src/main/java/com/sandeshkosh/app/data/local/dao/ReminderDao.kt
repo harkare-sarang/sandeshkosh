@@ -16,7 +16,7 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE isCompleted = 1 ORDER BY dueTimestamp DESC")
     fun observePast(): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminders WHERE reminderType = 'BILL' AND status IN ('UPCOMING', 'OVERDUE')")
+    @Query("SELECT * FROM reminders WHERE reminderType = 'BILL' AND status IN ('UPCOMING', 'OVERDUE', 'PARTIALLY_PAID')")
     suspend fun getUpcomingBillRemindersOnce(): List<ReminderEntity>
 
     @Query("SELECT * FROM reminders")

@@ -111,7 +111,11 @@ class SmsNotificationHelper @Inject constructor(
         val isRouteEnabled = runBlocking {
             when (presentation.route) {
                 NotificationRoute.OTP,
-                NotificationRoute.TRANSACTION -> preferences.notifTxEnabled.first()
+                NotificationRoute.TRANSACTION,
+                NotificationRoute.BILL_PAID,
+                NotificationRoute.BILL_DUE,
+                NotificationRoute.PRE_DEBIT,
+                NotificationRoute.FAILED -> preferences.notifTxEnabled.first()
                 NotificationRoute.PERSONAL -> preferences.notifPersonalEnabled.first()
                 NotificationRoute.PROMOTION -> preferences.notifPromoEnabled.first()
             }
@@ -120,7 +124,11 @@ class SmsNotificationHelper @Inject constructor(
 
         val channelId = when (presentation.route) {
             NotificationRoute.OTP,
-            NotificationRoute.TRANSACTION -> CHANNEL_TRANSACTIONS_OTP
+            NotificationRoute.TRANSACTION,
+            NotificationRoute.BILL_PAID,
+            NotificationRoute.BILL_DUE,
+            NotificationRoute.PRE_DEBIT,
+            NotificationRoute.FAILED -> CHANNEL_TRANSACTIONS_OTP
             NotificationRoute.PERSONAL -> CHANNEL_PERSONAL
             NotificationRoute.PROMOTION -> CHANNEL_PROMOTIONS
         }
@@ -151,6 +159,18 @@ class SmsNotificationHelper @Inject constructor(
         when (presentation.route) {
             NotificationRoute.OTP -> applyMinimalOtpViews(builder, presentation)
             NotificationRoute.TRANSACTION -> applyMinimalTransactionViews(builder, presentation)
+            NotificationRoute.BILL_PAID,
+            NotificationRoute.BILL_DUE,
+            NotificationRoute.PRE_DEBIT,
+            NotificationRoute.FAILED -> {
+                builder
+                    .setContentTitle(presentation.senderName)
+                    .setContentText(presentation.collapsedHeadline)
+                    .apply {
+                        presentation.reconciledSubtitle?.let { setSubText(it) }
+                    }
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(presentation.expandedBody))
+            }
             NotificationRoute.PERSONAL,
             NotificationRoute.PROMOTION -> {
                 builder

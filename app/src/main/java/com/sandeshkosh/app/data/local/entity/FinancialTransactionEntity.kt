@@ -29,4 +29,6 @@ data class FinancialTransactionEntity(
     val dedupKey: String,
     val spendCategory: String,
     val timestamp: Long,
+    val isBillSettlement: Boolean = false,
+    val isInternalTransfer: Boolean = false,
 )

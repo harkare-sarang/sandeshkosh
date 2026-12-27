@@ -75,7 +75,10 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.sandeshkosh.app.R
+import com.sandeshkosh.app.data.parser.SmsIntent
+import com.sandeshkosh.app.data.parser.SmsIntentClassifier
 import com.sandeshkosh.app.domain.model.SmsCategory
+import com.sandeshkosh.app.domain.model.formatInrFromPaise
 import com.sandeshkosh.app.domain.model.SmsThread
 import com.sandeshkosh.app.domain.model.SwipeAction
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
@@ -664,9 +667,9 @@ fun InboxScreen(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = null,
                                 tint = palette.danger,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                     )
                 }
             }
@@ -773,6 +776,29 @@ private fun ThreadMatteRow(
                     )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val intentBadge = remember(thread.address, thread.snippet, thread.category) {
+                            if (thread.category == SmsCategory.PERSONAL) null
+                            else buildIntentRowBadge(thread.address, thread.snippet)
+                        }
+                        if (intentBadge != null) {
+                            val badgeColor = when (intentBadge.tone) {
+                                IntentBadgeTone.DEBIT -> palette.danger
+                                IntentBadgeTone.CREDIT -> palette.success
+                                IntentBadgeTone.COPPER -> palette.primary
+                                IntentBadgeTone.MUTED -> palette.onSurfaceMuted
+                            }
+                            Text(
+                                text = intentBadge.label,
+                                style = SandeshMonoType.small.copy(fontWeight = FontWeight.SemiBold),
+                                color = badgeColor,
+                                modifier = Modifier
+                                    .padding(start = 6.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(badgeColor.copy(alpha = 0.12f))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                                maxLines = 1,
+                            )
+                        }
                         if (isUnread) {
                             Box(
                                 modifier = Modifier
@@ -857,5 +883,59 @@ private fun ThreadAvatar(
                 modifier = Modifier.size(20.dp),
             )
         }
+    }
+}
+
+private enum class IntentBadgeTone {
+    DEBIT,
+    CREDIT,
+    COPPER,
+    MUTED,
+}
+
+private data class IntentRowBadge(
+    val label: String,
+    val tone: IntentBadgeTone,
+)
+
+private fun buildIntentRowBadge(address: String, snippet: String): IntentRowBadge? {
+    val result = SmsIntentClassifier.classify(address, snippet)
+    val plainAmount = result.amountPaise?.let {
+        formatInrFromPaise(paise = it, includePlusSign = false, isDebit = false)
+    }
+    return when (result.intent) {
+        SmsIntent.LEDGER_DEBIT -> result.amountPaise?.let {
+            IntentRowBadge(
+                label = formatInrFromPaise(paise = it, includePlusSign = false, isDebit = true),
+                tone = IntentBadgeTone.DEBIT,
+            )
+        }
+        SmsIntent.LEDGER_CREDIT, SmsIntent.REFUND_REVERSAL -> result.amountPaise?.let {
+            IntentRowBadge(
+                label = formatInrFromPaise(paise = it, includePlusSign = true, isDebit = false),
+                tone = IntentBadgeTone.CREDIT,
+            )
+        }
+        SmsIntent.BILL_PAYMENT_CONFIRMATION -> IntentRowBadge(
+            label = if (plainAmount != null) "Bill Paid • $plainAmount" else "Bill Paid",
+            tone = IntentBadgeTone.COPPER,
+        )
+        SmsIntent.BILL_GENERATED_OR_DUE -> IntentRowBadge(
+            label = if (plainAmount != null) "Bill Due • $plainAmount" else "Bill Due",
+            tone = IntentBadgeTone.COPPER,
+        )
+        SmsIntent.PRE_DEBIT_REMINDER -> IntentRowBadge(
+            label = if (plainAmount != null) "Auto-Debit • $plainAmount" else "Auto-Debit",
+            tone = IntentBadgeTone.MUTED,
+        )
+        SmsIntent.TRANSACTION_FAILED -> IntentRowBadge(
+            label = if (plainAmount != null) "Failed • $plainAmount" else "Failed",
+            tone = IntentBadgeTone.MUTED,
+        )
+        SmsIntent.OTP_AUTH -> IntentRowBadge(
+            label = "OTP",
+            tone = IntentBadgeTone.COPPER,
+        )
+        else -> null
     }
 }
