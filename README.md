@@ -1,0 +1,36 @@
+# SandeshKosh (संदेशकोश)
+
+**SandeshKosh (संदेशकोश)** is a 100% offline, on-device Android SMS Organizer built with Kotlin, Jetpack Compose, Room, and Hilt. Your SMS messages, OTPs, bank balances, and reminders never leave your phone.
+
+## Key Features
+- **100% Offline & Private:** Zero cloud sync, zero ads, zero telemetry. Only user-triggered `.skvault` AES-256-GCM encrypted backups or explicit ML Kit on-device language pack downloads touch the network.
+- **Smart DLT Categorization:** Automatically organizes messages into **Personal**, **Transactions**, **Promotions**, and **Starred** using Indian TRAI DLT sender rules.
+- **Instant OTP Cards & Minimal Notifications:** 1-tap **Copy OTP**, **Mark Read**, and **Delete** directly from notifications or the thread header.
+- **Deduplicated Bill & Travel Reminders:** Consolidates duplicate alerts across BBPS aggregators (Airtel, Amazon Pay, Tata Neu, CRED) into a single reminder card and auto-marks bills paid on confirmation SMS.
+- **Fingerprint-Gated Finance Passbook:** Auto-discovers Accounts (including EPFO), Credit Cards, Debit Cards, and Wallets with masked `*****` balances by default and per-account Month/Year transaction ledgers.
+- **Customizable Swipe Gestures:** Configure Left and Right inbox swipe actions (`Mark Read/Unread`, `Delete`, `Archive`, `Star/Unstar`, `Pin/Unpin`, `Block`) with 5-second Undo.
+- **10 Indian Languages + Zero-Glare Matte UI:** Supports English, हिन्दी, मराठी, ગુજરાતી, தமிழ், తెలుగు, ಕನ್ನಡ, বাংলা, മലയാളം, and ਪੰਜਾਬੀ with System, Matte Dark, Matte Light, and AMOLED themes.
+
+---
+
+## Download Latest APK
+
+Get the latest signed release directly from GitHub Releases:
+
+👉 **[Download Latest Release](https://github.com/harkare-sarang/sandeshkosh/releases/latest)**
+
+- **`SandeshKosh-v*-arm64-v8a.apk`** *(Recommended)* — Smaller (~10 MB) build for all modern 64-bit Android phones.
+- **`SandeshKosh-v*-universal.apk`** — Larger fallback build if you are unsure of your device architecture.
+- **`SHA256SUMS.txt`** — Checksums to verify APK integrity.
+
+### 3-Step Installation Guide
+1. Download `SandeshKosh-v*-arm64-v8a.apk` (or `universal.apk`) from the **[Latest Release](https://github.com/harkare-sarang/sandeshkosh/releases/latest)** page on your Android phone.
+2. Tap the downloaded `.apk` file and allow **"Install unknown apps"** for your browser/file manager if prompted.
+3. Open **SandeshKosh** and set it as your **Default SMS App** to enable real-time SMS organization and cleanup.
+
+> **Android 13+ Note (Restricted Settings):** If Android blocks SMS permissions for a browser-downloaded APK, open **Settings → Apps → SandeshKosh → ⋮ (top-right menu) → Allow restricted settings**, then return to SandeshKosh and grant SMS permissions.
+
+### Automatic Updates with Obtainium
+You can receive automatic update notifications directly from GitHub Releases using **[Obtainium](https://obtainium.imranr.dev/)**:
+- Add App → Source URL: `https://github.com/harkare-sarang/sandeshkosh`
+- Obtainium will automatically track new `v*.*.*` releases and verify the signing key on updates.

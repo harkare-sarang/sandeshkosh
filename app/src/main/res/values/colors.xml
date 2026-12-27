@@ -1,0 +1,12 @@
+<resources>
+    <color name="obsidian_canvas">#0B0F1A</color>
+    <color name="ic_launcher_background">#FF8601</color>
+    <color name="brand_orange">#F97316</color>
+
+    <!-- Minimal Notification Adaptive Colors (Light Notification Shade) -->
+    <color name="notif_debit_amount">#D32F2F</color>
+    <color name="notif_credit_amount">#1B8E3E</color>
+    <color name="notif_otp_code">#111827</color>
+    <color name="notif_sender_text">#4B5563</color>
+    <color name="notif_body_text">#374151</color>
+</resources>

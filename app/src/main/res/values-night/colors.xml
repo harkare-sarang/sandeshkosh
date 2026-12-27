@@ -1,0 +1,8 @@
+<resources>
+    <!-- Minimal Notification Adaptive Colors (Dark Notification Shade) -->
+    <color name="notif_debit_amount">#FF6B6B</color>
+    <color name="notif_credit_amount">#34D399</color>
+    <color name="notif_otp_code">#F8FAFC</color>
+    <color name="notif_sender_text">#94A3B8</color>
+    <color name="notif_body_text">#CBD5E1</color>
+</resources>

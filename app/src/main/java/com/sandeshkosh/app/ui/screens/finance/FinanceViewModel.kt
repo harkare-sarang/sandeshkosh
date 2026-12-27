@@ -1,0 +1,105 @@
+package com.sandeshkosh.app.ui.screens.finance
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
+import com.sandeshkosh.app.data.repository.AccountRepository
+import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceSection
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class FinanceOverviewUiState(
+    val isBalanceRevealed: Boolean = false,
+    val requireFingerprintForBalances: Boolean = true,
+    val sections: Map<FinanceSection, List<DiscoveredFinanceAccount>> = emptyMap(),
+    val hiddenAccounts: List<DiscoveredFinanceAccount> = emptyList(),
+    val isRescanning: Boolean = false,
+    val statusMessage: String? = null,
+) {
+    val hasAnyAccounts: Boolean
+        get() = sections.values.any { it.isNotEmpty() }
+}
+
+@HiltViewModel
+class FinanceViewModel @Inject constructor(
+    private val accountRepository: AccountRepository,
+    private val preferences: UserPreferencesDataStore,
+) : ViewModel() {
+
+    // Always OFF on cold start and reset on ON_STOP for privacy
+    private val isBalanceRevealed = MutableStateFlow(false)
+    private val isRescanning = MutableStateFlow(false)
+    private val statusMessage = MutableStateFlow<String?>(null)
+
+    val uiState: StateFlow<FinanceOverviewUiState> = combine(
+        accountRepository.observeDiscoveredSections(),
+        accountRepository.observeHiddenAccountCards(),
+        preferences.biometricFinanceLock,
+        isBalanceRevealed,
+        isRescanning,
+        statusMessage,
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val sections = values[0] as Map<FinanceSection, List<DiscoveredFinanceAccount>>
+        @Suppress("UNCHECKED_CAST")
+        val hidden = values[1] as List<DiscoveredFinanceAccount>
+        val requireBio = values[2] as Boolean
+        val revealed = values[3] as Boolean
+        val rescanning = values[4] as Boolean
+        val status = values[5] as String?
+
+        FinanceOverviewUiState(
+            isBalanceRevealed = revealed,
+            requireFingerprintForBalances = requireBio,
+            sections = sections,
+            hiddenAccounts = hidden,
+            isRescanning = rescanning,
+            statusMessage = status,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = FinanceOverviewUiState(),
+    )
+
+    fun setBalanceRevealed(revealed: Boolean) {
+        isBalanceRevealed.value = revealed
+    }
+
+    fun hideBalancesOnStop() {
+        isBalanceRevealed.value = false
+    }
+
+    fun hideAccount(accountKey: String) {
+        viewModelScope.launch {
+            accountRepository.hideAccount(accountKey)
+        }
+    }
+
+    fun unhideAccount(accountKey: String) {
+        viewModelScope.launch {
+            accountRepository.unhideAccount(accountKey)
+        }
+    }
+
+    fun rescanFinancialSms() {
+        if (isRescanning.value) return
+        viewModelScope.launch {
+            isRescanning.value = true
+            val count = accountRepository.rescanFinancialSms()
+            isRescanning.value = false
+            statusMessage.value = "Synced $count financial transactions"
+        }
+    }
+
+    fun clearStatusMessage() {
+        statusMessage.value = null
+    }
+}

@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered orange speech-bubble emblem sized strictly within Android 12+ splash circular mask (66dp safe zone) -->
+    <path
+        android:pathData="M37,34 H71 A8,8 0 0 1 79,42 V61 A8,8 0 0 1 71,69 H47 L38.5,76.2 A1.6,1.6 0 0 1 36,74.9 V68.9 A8,8 0 0 1 29,61 V42 A8,8 0 0 1 37,34 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="34"
+                android:endX="54"
+                android:endY="76.5"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFF9433" />
+                <item android:offset="0.55" android:color="#FFF97316" />
+                <item android:offset="1.0" android:color="#FFFC5103" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Specular frosted rim -->
+    <path
+        android:strokeWidth="1.2"
+        android:strokeColor="#99FFFFFF"
+        android:fillColor="#00000000"
+        android:pathData="M37,34.6 H71 A7.4,7.4 0 0 1 78.4,42 V61 A7.4,7.4 0 0 1 71,68.4 H46.8 L38.7,75.3 A1.0,1.0 0 0 1 36.6,74.6 V68.4 A7.4,7.4 0 0 1 29.6,61 V42 A7.4,7.4 0 0 1 37,34.6 Z" />
+    <!-- Top frosted pill -->
+    <path
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M39,43.5 H57 A2.6,2.6 0 0 1 59.6,46.1 A2.6,2.6 0 0 1 57,48.7 H39 A2.6,2.6 0 0 1 36.4,46.1 A2.6,2.6 0 0 1 39,43.5 Z" />
+    <!-- Bottom frosted pill -->
+    <path
+        android:fillColor="#CCFFFFFF"
+        android:pathData="M39,53.3 H68 A2.6,2.6 0 0 1 70.6,55.9 A2.6,2.6 0 0 1 68,58.5 H39 A2.6,2.6 0 0 1 36.4,55.9 A2.6,2.6 0 0 1 39,53.3 Z" />
+</vector>

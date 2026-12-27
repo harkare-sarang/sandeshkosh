@@ -1,0 +1,136 @@
+{
+  "version": 2,
+  "billKeywords": [
+    "bill",
+    "total due",
+    "min due",
+    "amount due",
+    "due on",
+    "due by",
+    "due date",
+    "statement",
+    "electricity",
+    "power bill",
+    "broadband",
+    "postpaid",
+    "piped gas",
+    "gas bill",
+    "water bill",
+    "premium due",
+    "emi due"
+  ],
+  "billExclusionRegexes": [
+    "(?i)\\brefund(ed|s)?\\b",
+    "(?i)\\b(payment|bill\\s+payment)\\b.{0,45}\\b(completed|successful|successfully|received|credited|processed|done|paid)\\b",
+    "(?i)\\bthank\\s+you\\s+for\\s+(your\\s+)?payment\\b",
+    "(?i)\\b(bill|statement|amount)\\b.{0,25}\\b(has\\s+been\\s+paid|is\\s+paid|paid\\s+successfully)\\b",
+    "(?i)\\bcredited\\s+to(?:wards)?\\s+your\\s+(?:credit\\s+)?card\\b"
+  ],
+  "utilityCategories": [
+    {
+      "code": "ELECTRICITY",
+      "label": "Electricity",
+      "keywords": [
+        "electricity", "power bill", "elec bill", "energy bill", "discom",
+        "msedcl", "mahadiscom", "mahavitaran", "bescom", "tata power",
+        "adani electricity", "bses", "torrent power", "cesc", "uppcl",
+        "pspcl", "kseb", "tneb", "tsspdcl", "apspdcl", "wbsedcl",
+        "dgvcl", "mgvcl", "ugvcl", "pgvcl", "nbpdcl", "sbpdcl", "jvvnl", "avvnl"
+      ]
+    },
+    {
+      "code": "GAS",
+      "label": "Gas",
+      "keywords": ["piped gas", "gas bill", "mahanagar gas", "adani gas", "gujarat gas", "indraprastha gas", "igl", "mgl"]
+    },
+    {
+      "code": "WATER",
+      "label": "Water",
+      "keywords": ["water bill", "jal board", "bwssb", "mcgm water"]
+    },
+    {
+      "code": "BROADBAND",
+      "label": "Broadband",
+      "keywords": ["broadband", "jiofiber", "xstream fiber", "act fibernet", "hathway", "wifi bill"]
+    },
+    {
+      "code": "POSTPAID",
+      "label": "Postpaid",
+      "keywords": ["postpaid", "mobile bill"]
+    },
+    {
+      "code": "DTH",
+      "label": "DTH",
+      "keywords": ["dth", "tata play", "tatasky", "dish tv", "d2h", "sun direct"]
+    },
+    {
+      "code": "CREDIT_CARD",
+      "label": "Credit Card",
+      "keywords": ["credit card", "total due", "min due", "card statement"]
+    },
+    {
+      "code": "INSURANCE",
+      "label": "Insurance",
+      "keywords": ["insurance", "premium due", "lic policy"]
+    },
+    {
+      "code": "LOAN_EMI",
+      "label": "Loan EMI",
+      "keywords": ["emi due", "loan emi", "installment due"]
+    }
+  ],
+  "billerAliases": [
+    { "code": "MSEDCL", "label": "MSEDCL", "keywords": ["msedcl", "mahadiscom", "mahavitaran"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "BESCOM", "label": "BESCOM", "keywords": ["bescom"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "TATA_POWER", "label": "Tata Power", "keywords": ["tata power"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "ADANI_ELEC", "label": "Adani Electricity", "keywords": ["adani electricity"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "BSES", "label": "BSES", "keywords": ["bses"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "TORRENT_POWER", "label": "Torrent Power", "keywords": ["torrent power"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "CESC", "label": "CESC", "keywords": ["cesc"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "UPPCL", "label": "UPPCL", "keywords": ["uppcl"], "allowedUtilities": ["ELECTRICITY"] },
+    { "code": "IGL", "label": "IGL", "keywords": ["indraprastha gas", "igl"], "allowedUtilities": ["GAS"] },
+    { "code": "MGL", "label": "MGL", "keywords": ["mahanagar gas", "mgl"], "allowedUtilities": ["GAS"] },
+    { "code": "ADANI_GAS", "label": "Adani Gas", "keywords": ["adani gas"], "allowedUtilities": ["GAS"] },
+    { "code": "AIRTEL", "label": "Airtel", "keywords": ["airtel postpaid", "airtel xstream", "airtel dth", "airtel digital tv", "airtel"], "allowedUtilities": ["POSTPAID", "BROADBAND", "DTH"] },
+    { "code": "JIO", "label": "Jio", "keywords": ["jio postpaid", "jiofiber", "jio fiber", "jio"], "allowedUtilities": ["POSTPAID", "BROADBAND", "DTH"] },
+    { "code": "VI", "label": "Vi", "keywords": ["vi postpaid", "vodafone idea"], "allowedUtilities": ["POSTPAID"] },
+    { "code": "BSNL", "label": "BSNL", "keywords": ["bsnl"], "allowedUtilities": ["POSTPAID", "BROADBAND"] },
+    { "code": "ACT", "label": "ACT Fibernet", "keywords": ["act fibernet"], "allowedUtilities": ["BROADBAND"] },
+    { "code": "HATHWAY", "label": "Hathway", "keywords": ["hathway"], "allowedUtilities": ["BROADBAND", "DTH"] },
+    { "code": "TATA_PLAY", "label": "Tata Play", "keywords": ["tata play", "tatasky"], "allowedUtilities": ["DTH"] },
+    { "code": "HDFC", "label": "HDFC", "keywords": ["hdfc"], "allowedUtilities": ["CREDIT_CARD", "INSURANCE", "LOAN_EMI"] },
+    { "code": "ICICI", "label": "ICICI", "keywords": ["icici"], "allowedUtilities": ["CREDIT_CARD", "INSURANCE", "LOAN_EMI"] },
+    { "code": "SBI", "label": "SBI", "keywords": ["sbi card", "sbi"], "allowedUtilities": ["CREDIT_CARD", "INSURANCE", "LOAN_EMI"] },
+    { "code": "AXIS", "label": "Axis Bank", "keywords": ["axis bank", "axis"], "allowedUtilities": ["CREDIT_CARD", "INSURANCE", "LOAN_EMI"] },
+    { "code": "KOTAK", "label": "Kotak", "keywords": ["kotak"], "allowedUtilities": ["CREDIT_CARD", "INSURANCE", "LOAN_EMI"] },
+    { "code": "AMEX", "label": "Amex", "keywords": ["amex", "american express"], "allowedUtilities": ["CREDIT_CARD"] },
+    { "code": "LIC", "label": "LIC", "keywords": ["lic"], "allowedUtilities": ["INSURANCE"] }
+  ],
+  "trainPnrRegex": "(?i)(?:pnr\\s*[:\\-#]?\\s*)(\\d{10})\\b",
+  "trainNumberRegex": "(?i)(?:trn|train)\\s*[:\\-#]?\\s*(\\d{4,5})\\b",
+  "flightPnrRegex": "(?i)\\b(?:pnr|booking\\s*ref)\\s*[:\\-#]?\\s*([A-Z0-9]{6})\\b",
+  "flightCodeRegex": "\\b(6E|AI|UK|QP|SG|IX)[-\\s]?(\\d{3,4})\\b",
+  "deliveryKeywords": [
+    "out for delivery",
+    "arriving today",
+    "delivery otp",
+    "will be delivered",
+    "dispatched",
+    "awb"
+  ],
+  "trackingCodeRegex": "(?i)(?:awb|tracking\\s*(?:id|no)|order\\s*(?:id|no)?)\\s*[:\\-#]?\\s*([A-Z0-9]{8,18})\\b",
+  "amountRegex": "(?i)(?:total\\s+due|min\\s+due|bill\\s+of|amount\\s+due|due)?\\s*[:\\-]?\\s*(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
+  "dueDateRegex": "(?i)(?:due\\s+(?:on|by|date)|pay\\s+by|last\\s+date|doj|by)\\s*[:\\-]?\\s*(\\d{1,2}[-/\\s](?:\\d{1,2}|[A-Za-z]{3,9})(?:[-/\\s]\\d{2,4})?)",
+  "offerKeywords": [
+    "off",
+    "discount",
+    "coupon",
+    "use code",
+    "promo code",
+    "cashback",
+    "buy 1 get 1",
+    "bogo",
+    "sale"
+  ],
+  "couponCodeRegex": "(?i)(?:use\\s+code|promo\\s+code|coupon\\s+code|code)\\s*[:\\-]?\\s*([A-Z0-9]{4,16})\\b"
+}

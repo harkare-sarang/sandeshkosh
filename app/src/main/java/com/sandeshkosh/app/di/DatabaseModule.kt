@@ -1,0 +1,77 @@
+package com.sandeshkosh.app.di
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.sandeshkosh.app.data.local.SandeshKoshDatabase
+import com.sandeshkosh.app.data.local.dao.CustomRuleDao
+import com.sandeshkosh.app.data.local.dao.FinancialTransactionDao
+import com.sandeshkosh.app.data.local.dao.OfferDao
+import com.sandeshkosh.app.data.local.dao.ReminderDao
+import com.sandeshkosh.app.data.local.dao.SenderOverrideDao
+import com.sandeshkosh.app.data.local.dao.SmsMessageDao
+import com.sandeshkosh.app.data.local.dao.SmsThreadDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    private val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE reminders ADD COLUMN canonicalKey TEXT")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN billerCategory TEXT")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN actualBillerName TEXT")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN accountIdentifier TEXT")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN minimumDuePaise INTEGER")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN dueDateMillis INTEGER")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN status TEXT NOT NULL DEFAULT 'UPCOMING'")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN sourceSmsIds TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN viaAggregators TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN isDirectBillerSource INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN paidTimestampMillis INTEGER")
+            db.execSQL("ALTER TABLE reminders ADD COLUMN paymentConfirmationSmsId INTEGER")
+            db.execSQL("UPDATE reminders SET status = 'PAID' WHERE isCompleted = 1")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_reminders_canonicalKey ON reminders(canonicalKey)")
+        }
+    }
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): SandeshKoshDatabase =
+        Room.databaseBuilder(
+            context,
+            SandeshKoshDatabase::class.java,
+            SandeshKoshDatabase.DATABASE_NAME,
+        )
+            .addMigrations(MIGRATION_4_5)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    @Provides
+    fun provideSmsThreadDao(db: SandeshKoshDatabase): SmsThreadDao = db.smsThreadDao()
+
+    @Provides
+    fun provideSmsMessageDao(db: SandeshKoshDatabase): SmsMessageDao = db.smsMessageDao()
+
+    @Provides
+    fun provideSenderOverrideDao(db: SandeshKoshDatabase): SenderOverrideDao = db.senderOverrideDao()
+
+    @Provides
+    fun provideFinancialTransactionDao(db: SandeshKoshDatabase): FinancialTransactionDao = db.financialTransactionDao()
+
+    @Provides
+    fun provideReminderDao(db: SandeshKoshDatabase): ReminderDao = db.reminderDao()
+
+    @Provides
+    fun provideOfferDao(db: SandeshKoshDatabase): OfferDao = db.offerDao()
+
+    @Provides
+    fun provideCustomRuleDao(db: SandeshKoshDatabase): CustomRuleDao = db.customRuleDao()
+}

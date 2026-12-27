@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "aggregators": [
+    {
+      "code": "AMAZON_PAY",
+      "displayName": "Amazon Pay",
+      "senderKeywords": ["AMZPAY", "AZPAY", "AMAZON"],
+      "bodyKeywords": ["amazon pay", "on amazon"]
+    },
+    {
+      "code": "TATA_NEU",
+      "displayName": "Tata Neu",
+      "senderKeywords": ["TATANU", "TATANE"],
+      "bodyKeywords": ["tata neu", "neucoins"]
+    },
+    {
+      "code": "AIRTEL_THANKS",
+      "displayName": "Airtel",
+      "senderKeywords": ["AIRTEL", "AIRBNK", "AIRPAY"],
+      "bodyKeywords": ["airtel thanks", "airtel payments bank"]
+    },
+    {
+      "code": "PHONEPE",
+      "displayName": "PhonePe",
+      "senderKeywords": ["PHONPE", "PHONEP"],
+      "bodyKeywords": ["phonepe"]
+    },
+    {
+      "code": "PAYTM",
+      "displayName": "Paytm",
+      "senderKeywords": ["PAYTM", "PYTM"],
+      "bodyKeywords": ["paytm"]
+    },
+    {
+      "code": "GPAY",
+      "displayName": "Google Pay",
+      "senderKeywords": ["GPAY", "GOOGLE"],
+      "bodyKeywords": ["google pay", "gpay"]
+    },
+    {
+      "code": "CRED",
+      "displayName": "CRED",
+      "senderKeywords": ["CRED", "CREDIN"],
+      "bodyKeywords": ["via cred", "on cred", "cred pay"]
+    },
+    {
+      "code": "MOBIKWIK",
+      "displayName": "Mobikwik",
+      "senderKeywords": ["MBKWIK", "MOBIKW"],
+      "bodyKeywords": ["mobikwik"]
+    },
+    {
+      "code": "FREECHARGE",
+      "displayName": "Freecharge",
+      "senderKeywords": ["FCHRG", "FREECH"],
+      "bodyKeywords": ["freecharge"]
+    },
+    {
+      "code": "JIOPAY",
+      "displayName": "JioPay",
+      "senderKeywords": ["JIOPAY"],
+      "bodyKeywords": ["jiopay", "myjio"]
+    },
+    {
+      "code": "BBPS",
+      "displayName": "BBPS",
+      "senderKeywords": ["BBPS", "BILLDK"],
+      "bodyKeywords": ["bharat billpay", "bbps", "billdesk"]
+    }
+  ],
+  "utilityCategories": [
+    {
+      "category": "ELECTRICITY",
+      "displayLabel": "Electricity Bill",
+      "keywords": [
+        "electricity", "power bill", "elec bill", "energy bill", "discom",
+        "ca number", "consumer no", "consumer number",
+        "msedcl", "mahavitaran", "mahadiscom", "bescom", "tata power",
+        "adani electricity", "bses", "cesc", "tneb", "tangedco", "uppcl",
+        "pspcl", "dgvcl", "mgvcl", "pgvcl", "ugvcl", "kseb", "tsspdcl",
+        "apspdcl", "wbsedcl", "torrent power", "nbpdcl", "sbpdcl"
+      ]
+    },
+    {
+      "category": "CREDIT_CARD",
+      "displayLabel": "Credit Card Bill",
+      "keywords": [
+        "credit card", "card statement", "total due", "minimum due", "min due"
+      ]
+    },
+    {
+      "category": "GAS",
+      "displayLabel": "Gas Bill",
+      "keywords": ["piped gas", "gas bill", "mngl", "mahanagar gas", "igl", "adani gas", "gujarat gas", "indraprastha gas"]
+    },
+    {
+      "category": "WATER",
+      "displayLabel": "Water Bill",
+      "keywords": ["water bill", "jal board", "bwssb", "mcgm water"]
+    },
+    {
+      "category": "BROADBAND",
+      "displayLabel": "Broadband Bill",
+      "keywords": [
+        "broadband", "airtel xstream", "airtel fiber", "airtel black",
+        "jiofiber", "jio fiber", "tata play fiber", "act fibernet", "hathway", "wifi bill"
+      ]
+    },
+    {
+      "category": "POSTPAID_MOBILE",
+      "displayLabel": "Postpaid Bill",
+      "keywords": ["postpaid", "mobile bill"]
+    },
+    {
+      "category": "DTH",
+      "displayLabel": "DTH Bill",
+      "keywords": ["dth", "tata play", "tatasky", "dish tv", "d2h", "sun direct", "digital tv"]
+    },
+    {
+      "category": "INSURANCE",
+      "displayLabel": "Insurance Premium",
+      "keywords": ["insurance", "premium due", "lic", "policy due"]
+    },
+    {
+      "category": "LOAN_EMI",
+      "displayLabel": "Loan EMI",
+      "keywords": ["emi due", "loan emi", "installment due"]
+    }
+  ],
+  "billers": [
+    { "code": "MSEDCL", "displayName": "MSEDCL Electricity Bill", "shortName": "MSEDCL", "category": "ELECTRICITY", "senderTokens": ["MSEDCL", "MAHAVI"], "bodyAliases": ["msedcl", "mahavitaran", "mahadiscom"] },
+    { "code": "BESCOM", "displayName": "BESCOM Electricity Bill", "shortName": "BESCOM", "category": "ELECTRICITY", "senderTokens": ["BESCOM"], "bodyAliases": ["bescom"] },
+    { "code": "TATA_POWER", "displayName": "Tata Power Electricity Bill", "shortName": "Tata Power", "category": "ELECTRICITY", "senderTokens": ["TATAPW"], "bodyAliases": ["tata power"] },
+    { "code": "ADANI_ELEC", "displayName": "Adani Electricity Bill", "shortName": "Adani Electricity", "category": "ELECTRICITY", "senderTokens": ["ADANIE"], "bodyAliases": ["adani electricity"] },
+    { "code": "BSES", "displayName": "BSES Electricity Bill", "shortName": "BSES", "category": "ELECTRICITY", "senderTokens": ["BSESRP", "BSESYP", "BSES"], "bodyAliases": ["bses rajdhani", "bses yamuna", "bses"] },
+    { "code": "CESC", "displayName": "CESC Electricity Bill", "shortName": "CESC", "category": "ELECTRICITY", "senderTokens": ["CESC"], "bodyAliases": ["cesc"] },
+    { "code": "TNEB", "displayName": "TNEB Electricity Bill", "shortName": "TNEB", "category": "ELECTRICITY", "senderTokens": ["TNEB", "TANGED"], "bodyAliases": ["tneb", "tangedco"] },
+    { "code": "UPPCL", "displayName": "UPPCL Electricity Bill", "shortName": "UPPCL", "category": "ELECTRICITY", "senderTokens": ["UPPCL"], "bodyAliases": ["uppcl"] },
+    { "code": "PSPCL", "displayName": "PSPCL Electricity Bill", "shortName": "PSPCL", "category": "ELECTRICITY", "senderTokens": ["PSPCL"], "bodyAliases": ["pspcl"] },
+    { "code": "DGVCL", "displayName": "DGVCL Electricity Bill", "shortName": "DGVCL", "category": "ELECTRICITY", "senderTokens": ["DGVCL"], "bodyAliases": ["dgvcl"] },
+    { "code": "MGVCL", "displayName": "MGVCL Electricity Bill", "shortName": "MGVCL", "category": "ELECTRICITY", "senderTokens": ["MGVCL"], "bodyAliases": ["mgvcl"] },
+    { "code": "PGVCL", "displayName": "PGVCL Electricity Bill", "shortName": "PGVCL", "category": "ELECTRICITY", "senderTokens": ["PGVCL"], "bodyAliases": ["pgvcl"] },
+    { "code": "UGVCL", "displayName": "UGVCL Electricity Bill", "shortName": "UGVCL", "category": "ELECTRICITY", "senderTokens": ["UGVCL"], "bodyAliases": ["ugvcl"] },
+    { "code": "TORRENT_POWER", "displayName": "Torrent Power Electricity Bill", "shortName": "Torrent Power", "category": "ELECTRICITY", "senderTokens": ["TORRNT"], "bodyAliases": ["torrent power"] },
+
+    { "code": "HDFC", "displayName": "HDFC Credit Card Bill", "shortName": "HDFC", "category": "CREDIT_CARD", "senderTokens": ["HDFCBK", "HDFCCC", "HDFC"], "bodyAliases": ["hdfc credit card", "hdfc bank credit card", "hdfc card", "hdfc"] },
+    { "code": "ICICI", "displayName": "ICICI Credit Card Bill", "shortName": "ICICI", "category": "CREDIT_CARD", "senderTokens": ["ICICIB", "ICICI"], "bodyAliases": ["icici credit card", "icici bank credit card", "icici card", "icici"] },
+    { "code": "SBI", "displayName": "SBI Credit Card Bill", "shortName": "SBI", "category": "CREDIT_CARD", "senderTokens": ["SBICRD", "SBIINB", "SBI"], "bodyAliases": ["sbi card", "sbi credit card", "sbi"] },
+    { "code": "AXIS", "displayName": "Axis Bank Credit Card Bill", "shortName": "Axis Bank", "category": "CREDIT_CARD", "senderTokens": ["AXISBK", "AXIS"], "bodyAliases": ["axis bank credit card", "axis credit card", "axis card", "axis bank", "axis"] },
+    { "code": "KOTAK", "displayName": "Kotak Credit Card Bill", "shortName": "Kotak", "category": "CREDIT_CARD", "senderTokens": ["KOTAKB", "KOTAK"], "bodyAliases": ["kotak credit card", "kotak bank", "kotak card", "kotak"] },
+    { "code": "AMEX", "displayName": "Amex Credit Card Bill", "shortName": "Amex", "category": "CREDIT_CARD", "senderTokens": ["AMEX"], "bodyAliases": ["american express", "amex"] },
+    { "code": "IDFC", "displayName": "IDFC First Credit Card Bill", "shortName": "IDFC First", "category": "CREDIT_CARD", "senderTokens": ["IDFCFB", "IDFC"], "bodyAliases": ["idfc first", "idfc"] },
+    { "code": "INDUSIND", "displayName": "IndusInd Credit Card Bill", "shortName": "IndusInd", "category": "CREDIT_CARD", "senderTokens": ["INDUSB"], "bodyAliases": ["indusind"] },
+    { "code": "RBL", "displayName": "RBL Credit Card Bill", "shortName": "RBL", "category": "CREDIT_CARD", "senderTokens": ["RBLBNK", "RBLCRD"], "bodyAliases": ["rbl bank", "rbl card"] },
+    { "code": "YES_BANK", "displayName": "YES Bank Credit Card Bill", "shortName": "YES Bank", "category": "CREDIT_CARD", "senderTokens": ["YESBNK"], "bodyAliases": ["yes bank"] },
+    { "code": "HSBC", "displayName": "HSBC Credit Card Bill", "shortName": "HSBC", "category": "CREDIT_CARD", "senderTokens": ["HSBCIN", "HSBC"], "bodyAliases": ["hsbc"] },
+    { "code": "SC", "displayName": "Standard Chartered Credit Card Bill", "shortName": "Standard Chartered", "category": "CREDIT_CARD", "senderTokens": ["SCBANK"], "bodyAliases": ["standard chartered"] },
+
+    { "code": "AIRTEL_BLACK", "displayName": "Airtel Black Bill", "shortName": "Airtel Black", "category": "BROADBAND", "isDualRoleTelecom": true, "senderTokens": ["AIRTEL"], "bodyAliases": ["airtel black"] },
+    { "code": "AIRTEL_XSTREAM", "displayName": "Airtel Xstream Fiber Bill", "shortName": "Airtel Xstream", "category": "BROADBAND", "isDualRoleTelecom": true, "senderTokens": ["AIRTEL"], "bodyAliases": ["airtel xstream", "airtel fiber"] },
+    { "code": "AIRTEL_POSTPAID", "displayName": "Airtel Postpaid Bill", "shortName": "Airtel Postpaid", "category": "POSTPAID_MOBILE", "isDualRoleTelecom": true, "senderTokens": ["AIRTEL"], "bodyAliases": ["airtel postpaid", "airtel mobile bill", "airtel"] },
+    { "code": "JIOFIBER", "displayName": "JioFiber Broadband Bill", "shortName": "JioFiber", "category": "BROADBAND", "isDualRoleTelecom": true, "senderTokens": ["JIOINF", "JIO"], "bodyAliases": ["jiofiber", "jio fiber"] },
+    { "code": "JIO_POSTPAID", "displayName": "Jio Postpaid Bill", "shortName": "Jio Postpaid", "category": "POSTPAID_MOBILE", "isDualRoleTelecom": true, "senderTokens": ["JIOINF", "JIO"], "bodyAliases": ["jio postpaid", "jio mobile", "jio"] },
+    { "code": "VI_POSTPAID", "displayName": "Vi Postpaid Bill", "shortName": "Vi Postpaid", "category": "POSTPAID_MOBILE", "isDualRoleTelecom": true, "senderTokens": ["VODAFN", "VICARE"], "bodyAliases": ["vi postpaid", "vodafone idea"] },
+    { "code": "BSNL", "displayName": "BSNL Broadband Bill", "shortName": "BSNL", "category": "BROADBAND", "isDualRoleTelecom": true, "senderTokens": ["BSNL"], "bodyAliases": ["bsnl broadband", "bsnl fiber", "bsnl"] },
+    { "code": "TATA_PLAY_FIBER", "displayName": "Tata Play Fiber Bill", "shortName": "Tata Play Fiber", "category": "BROADBAND", "senderTokens": ["TATAPL"], "bodyAliases": ["tata play fiber"] },
+    { "code": "ACT_FIBERNET", "displayName": "ACT Fibernet Broadband Bill", "shortName": "ACT Fibernet", "category": "BROADBAND", "senderTokens": ["ACTGRP", "ACTFIB"], "bodyAliases": ["act fibernet"] },
+    { "code": "HATHWAY", "displayName": "Hathway Broadband Bill", "shortName": "Hathway", "category": "BROADBAND", "senderTokens": ["HATHWY"], "bodyAliases": ["hathway"] },
+
+    { "code": "MNGL", "displayName": "MNGL Gas Bill", "shortName": "MNGL", "category": "GAS", "senderTokens": ["MNGL"], "bodyAliases": ["mngl"] },
+    { "code": "MGL", "displayName": "MGL Gas Bill", "shortName": "MGL", "category": "GAS", "senderTokens": ["MGLGAS"], "bodyAliases": ["mahanagar gas", "mgl"] },
+    { "code": "IGL", "displayName": "IGL Gas Bill", "shortName": "IGL", "category": "GAS", "senderTokens": ["IGLGAS"], "bodyAliases": ["indraprastha gas", "igl"] },
+    { "code": "ADANI_GAS", "displayName": "Adani Gas Bill", "shortName": "Adani Gas", "category": "GAS", "senderTokens": ["ADANIG"], "bodyAliases": ["adani gas"] },
+
+    { "code": "BWSSB", "displayName": "BWSSB Water Bill", "shortName": "BWSSB", "category": "WATER", "senderTokens": ["BWSSB"], "bodyAliases": ["bwssb"] },
+    { "code": "DJB", "displayName": "Delhi Jal Board Water Bill", "shortName": "DJB", "category": "WATER", "senderTokens": ["DJB"], "bodyAliases": ["delhi jal board", "jal board"] },
+
+    { "code": "LIC", "displayName": "LIC Insurance Premium", "shortName": "LIC", "category": "INSURANCE", "senderTokens": ["LICIND"], "bodyAliases": ["lic", "life insurance"] },
+    { "code": "TATA_PLAY", "displayName": "Tata Play DTH Bill", "shortName": "Tata Play", "category": "DTH", "senderTokens": ["TATAPL", "TATASK"], "bodyAliases": ["tata play", "tatasky"] }
+  ]
+}

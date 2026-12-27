@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Single-color speech bubble silhouette with two horizontal pill cutouts (Android 13+ monochrome) -->
+    <!-- Sized within the 66dp circular adaptive safe zone around (54, 54) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M37,34 H71 A8,8 0 0 1 79,42 V61 A8,8 0 0 1 71,69 H47 L38.5,76.2 A1.6,1.6 0 0 1 36,74.9 V68.9 A8,8 0 0 1 29,61 V42 A8,8 0 0 1 37,34 Z
+        M39,43.5 H57 A2.6,2.6 0 0 1 59.6,46.1 A2.6,2.6 0 0 1 57,48.7 H39 A2.6,2.6 0 0 1 36.4,46.1 A2.6,2.6 0 0 1 39,43.5 Z
+        M39,53.3 H68 A2.6,2.6 0 0 1 70.6,55.9 A2.6,2.6 0 0 1 68,58.5 H39 A2.6,2.6 0 0 1 36.4,55.9 A2.6,2.6 0 0 1 39,53.3 Z" />
+</vector>

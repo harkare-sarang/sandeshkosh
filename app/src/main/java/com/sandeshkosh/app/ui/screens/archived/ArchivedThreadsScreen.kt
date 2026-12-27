@@ -1,0 +1,140 @@
+package com.sandeshkosh.app.ui.screens.archived
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.sandeshkosh.app.R
+import com.sandeshkosh.app.data.repository.TelephonySmsRepository
+import com.sandeshkosh.app.domain.model.SmsThread
+import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
+import com.sandeshkosh.app.ui.components.matte.MatteCard
+import com.sandeshkosh.app.ui.components.matte.MattePill
+import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
+import com.sandeshkosh.app.ui.theme.LocalMattePalette
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ArchivedThreadsViewModel @Inject constructor(
+    private val smsRepository: TelephonySmsRepository,
+) : ViewModel() {
+
+    val archivedThreads: StateFlow<List<SmsThread>> =
+        smsRepository.observeArchivedThreads()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList(),
+            )
+
+    fun unarchive(threadId: Long) {
+        viewModelScope.launch {
+            smsRepository.setThreadsArchived(listOf(threadId), archived = false)
+        }
+    }
+}
+
+@Composable
+fun ArchivedThreadsScreen(
+    onBackClick: () -> Unit,
+    onThreadClick: (SmsThread) -> Unit,
+    viewModel: ArchivedThreadsViewModel = hiltViewModel(),
+) {
+    val archived by viewModel.archivedThreads.collectAsStateWithLifecycle()
+    val palette = LocalMattePalette.current
+
+    MatteScreenContainer {
+        Column(modifier = Modifier.fillMaxSize()) {
+            MatteBackTopBar(
+                title = stringResource(R.string.archived_title),
+                subtitle = stringResource(R.string.archived_count, archived.size),
+                onBackClick = onBackClick,
+            )
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (archived.isEmpty()) {
+                    item {
+                        MatteCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = stringResource(R.string.archived_empty_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = palette.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.archived_empty_sub),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.onSurfaceMuted,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(archived, key = { it.threadId }) { thread ->
+                        MatteCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { onThreadClick(thread) },
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    Text(
+                                        text = thread.displayName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = palette.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = thread.snippet,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = palette.onSurfaceMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                MattePill(
+                                    text = stringResource(R.string.archived_unarchive),
+                                    selected = true,
+                                    onClick = { viewModel.unarchive(thread.threadId) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

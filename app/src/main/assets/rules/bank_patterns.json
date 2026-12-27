@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "ignoredKeywords": [
+    "otp is",
+    "is your otp",
+    "one time password",
+    "verification code",
+    "pre-approved",
+    "apply now",
+    "eligible for",
+    "loan upto",
+    "loan up to",
+    "will be debited",
+    "due on",
+    "total due",
+    "min due",
+    "statement generated",
+    "statement for",
+    "failed",
+    "declined",
+    "unsuccessful"
+  ],
+  "debitKeywords": [
+    "debited",
+    "spent",
+    "paid",
+    "withdrawn",
+    "used for",
+    "deducted",
+    "sent to",
+    "purchase of"
+  ],
+  "creditKeywords": [
+    "credited",
+    "received",
+    "deposited",
+    "refund",
+    "cashback credited",
+    "reversed",
+    "contribution"
+  ],
+  "amountRegex": "(?i)(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
+  "accountMaskRegex": "(?i)(?:a/c|acct|account|card|uan|pf\\s*no\\.?)\\s*(?:no\\.?\\s*)?(?:ending\\s+(?:with|in)?\\s*|x+|\\*+|••|\\d{4,10})?\\s*(\\d{4})\\b",
+  "balanceRegex": "(?i)(?:avl\\.?\\s*bal(?:ance)?|avail\\.?\\s*bal(?:ance)?|bal(?:ance)?)\\s*[:\\-]?\\s*(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
+  "referenceRegex": "(?i)(?:ref(?:\\s*no\\.?)?|utr|rrn|txn\\s*(?:id|no)|upi\\s*ref)[:\\s#\\-]*([A-Z0-9]{8,20})\\b",
+  "merchantRegexes": [
+    "(?i)(?:to\\s+vpa\\s+)([a-zA-Z0-9._-]+@[a-zA-Z0-9]+)",
+    "(?i)(?:to|at|towards|from)\\s+([A-Za-z0-9 &._'-]{2,32}?)(?=\\s+(?:on|via|ref|avl|bal|\\(|\\.|$))",
+    "(?i)(?:vpa\\s+)([a-zA-Z0-9._-]+)"
+  ],
+  "spendCategoryKeywords": {
+    "Food": ["swiggy", "zomato", "blinkit", "zepto", "blue tokai", "starbucks", "dominos", "mcdonald", "kfc", "restaurant", "cafe", "bakery"],
+    "Utilities": ["msedcl", "bescom", "tata power", "adani", "electricity", "water", "gas", "broadband", "jio", "airtel", "vi ", "recharge", "billpay"],
+    "Shopping": ["amazon", "flipkart", "myntra", "ajio", "nykaa", "dmart", "reliance", "croma", "mall"],
+    "Travel": ["irctc", "indigo", "air india", "vistara", "uber", "ola", "rapido", "fastag", "metro", "makemytrip", "goibibo", "redbus"]
+  },
+  "bankSenderPrefixes": {
+    "EPFO": "EPFO",
+    "HDFC": "HDFC Bank",
+    "SBI": "SBI",
+    "ICICI": "ICICI Bank",
+    "AXIS": "Axis Bank",
+    "KOTAK": "Kotak Bank",
+    "IDBI": "IDBI Bank",
+    "CENTRAL": "Central Bank of India",
+    "CBIN": "Central Bank of India",
+    "INDUS": "IndusInd Bank",
+    "YESB": "Yes Bank",
+    "IDFC": "IDFC First Bank",
+    "BOB": "Bank of Baroda",
+    "PNB": "PNB",
+    "FED": "Federal Bank",
+    "CITI": "Citibank",
+    "AMEX": "American Express",
+    "AMZPAY": "Amazon Pay",
+    "AZPAY": "Amazon Pay",
+    "PAYTM": "Paytm Payments Bank",
+    "GPAY": "Google Pay",
+    "PHONEP": "PhonePe",
+    "MOBIKW": "Mobikwik"
+  }
+}
