@@ -154,8 +154,9 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
 
-    // Security
+    // Security & Offline AI Edge Inference
     implementation(libs.androidx.biometric)
+    implementation(libs.litertlm.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

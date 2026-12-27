@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -69,6 +70,7 @@ import java.util.Locale
 @Composable
 fun RemindersScreen(
     onOpenThread: (threadId: Long) -> Unit,
+    onOpenAskAi: () -> Unit = {},
     viewModel: RemindersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -97,6 +99,19 @@ fun RemindersScreen(
                             color = palette.onSurface,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MattePill(
+                                text = stringResource(R.string.ai_ask_pill),
+                                selected = true,
+                                onClick = onOpenAskAi,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = palette.onAccentContainer,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                },
+                            )
                             ReminderTab.entries.forEach { tab ->
                                 val label = when (tab) {
                                     ReminderTab.UPCOMING -> stringResource(R.string.reminders_tab_upcoming)

@@ -29,6 +29,14 @@
 # Keep Material3 DatePicker overloads from R8 stripping
 -keep class androidx.compose.material3.DatePickerKt { *; }
 
+# Google AI Edge LiteRT-LM & Room SQLite ToolSet reflection/JNI
+-keep class com.google.ai.edge.litertlm.** { *; }
+-dontwarn com.google.ai.edge.litertlm.**
+-keepclassmembers class com.sandeshkosh.app.data.ai.FinanceToolSet {
+    @com.google.ai.edge.litertlm.Tool <methods>;
+}
+-keepattributes *Annotation*,Signature,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
+
 # Ignore benign R8 warnings from Coroutines
 -dontwarn javax.annotation.**
 -dontwarn org.codehaus.mojo.**

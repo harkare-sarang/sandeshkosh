@@ -53,4 +53,10 @@ sealed interface SandeshRoute {
     data class AccountTransactions(
         val accountKey: String = "",
     ) : SandeshRoute
+
+    @Serializable
+    data object AskAi : SandeshRoute
+
+    @Serializable
+    data object OfflineModels : SandeshRoute
 }

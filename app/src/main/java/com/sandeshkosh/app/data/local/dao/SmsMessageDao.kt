@@ -107,6 +107,30 @@ interface SmsMessageDao {
     @Query("SELECT * FROM sms_messages WHERE id = :id LIMIT 1")
     suspend fun getMessageById(id: Long): SmsMessageEntity?
 
+    @Query(
+        """
+        SELECT m.id, m.threadId, m.address, t.displayName, m.body, m.timestamp, m.simSlot, m.category,
+               (m.isStarred OR t.isStarred) AS isStarred
+        FROM sms_messages AS m
+        INNER JOIN sms_threads AS t ON m.threadId = t.threadId
+        WHERE m.isDeletedLocally = 0
+          AND t.isBlocked = 0
+          AND (:keyword = '' OR LOWER(m.body) LIKE '%' || LOWER(:keyword) || '%' OR LOWER(m.address) LIKE '%' || LOWER(:keyword) || '%' OR LOWER(t.displayName) LIKE '%' || LOWER(:keyword) || '%')
+          AND (:sender = '' OR LOWER(m.address) LIKE '%' || LOWER(:sender) || '%' OR LOWER(t.displayName) LIKE '%' || LOWER(:sender) || '%')
+          AND (:startMillis = 0 OR m.timestamp >= :startMillis)
+          AND (:endMillis = 0 OR m.timestamp <= :endMillis)
+        ORDER BY m.timestamp DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun searchMessagesOnce(
+        keyword: String,
+        sender: String,
+        startMillis: Long,
+        endMillis: Long,
+        limit: Int,
+    ): List<SearchMessageTuple>
+
     @Query("SELECT * FROM sms_messages WHERE threadId = :threadId AND isDeletedLocally = 0 ORDER BY timestamp DESC LIMIT 1")
     suspend fun getLatestActiveMessageForThread(threadId: Long): SmsMessageEntity?
 

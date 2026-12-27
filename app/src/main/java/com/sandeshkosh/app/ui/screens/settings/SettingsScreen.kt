@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoDelete
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
@@ -98,6 +99,7 @@ fun SettingsScreen(
     onOpenBackupRestore: () -> Unit,
     onOpenBlockedSenders: () -> Unit,
     onOpenCustomRules: () -> Unit,
+    onOpenOfflineModels: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -268,6 +270,13 @@ fun SettingsScreen(
                                 subtitle = stringResource(R.string.settings_require_fingerprint_sub),
                                 checked = uiState.biometricFinanceLock,
                                 onCheckedChange = viewModel::setBiometricFinanceLock,
+                            )
+                            MatteDivider()
+                            SettingsActionRow(
+                                icon = Icons.Rounded.AutoAwesome,
+                                title = stringResource(R.string.ai_models_title),
+                                subtitle = stringResource(R.string.ai_models_sub),
+                                onClick = onOpenOfflineModels,
                             )
                             MatteDivider()
                             SettingsActionRow(

@@ -12,9 +12,11 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sandeshkosh.app.domain.model.AppFontSize
 import com.sandeshkosh.app.domain.model.AppThemeMode
+import com.sandeshkosh.app.domain.model.HardwareBackend
 import com.sandeshkosh.app.domain.model.SwipeAction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -52,6 +54,10 @@ class UserPreferencesDataStore @Inject constructor(
         val NOTIF_PERSONAL_ENABLED = booleanPreferencesKey("notif_personal_enabled")
         val NOTIF_TX_ENABLED = booleanPreferencesKey("notif_tx_enabled")
         val NOTIF_PROMO_ENABLED = booleanPreferencesKey("notif_promo_enabled")
+
+        val AI_ACTIVE_MODEL_ID = stringPreferencesKey("ai_active_model_id")
+        val AI_HARDWARE_BACKEND = stringPreferencesKey("ai_hardware_backend")
+        val AI_CUSTOM_MODELS_JSON = stringPreferencesKey("ai_custom_models_json")
     }
 
     val onboardingCompleted: Flow<Boolean> = context.dataStore.data.map {
@@ -102,6 +108,8 @@ class UserPreferencesDataStore @Inject constructor(
         it[Keys.BIOMETRIC_FINANCE_LOCK] ?: true
     }
 
+    suspend fun isBiometricLockRequired(): Boolean = biometricFinanceLock.first()
+
     val hiddenFinanceAccounts: Flow<Set<String>> = context.dataStore.data.map {
         it[Keys.HIDDEN_FINANCE_ACCOUNTS] ?: emptySet()
     }
@@ -144,6 +152,18 @@ class UserPreferencesDataStore @Inject constructor(
 
     val notifPromoEnabled: Flow<Boolean> = context.dataStore.data.map {
         it[Keys.NOTIF_PROMO_ENABLED] ?: true
+    }
+
+    val aiActiveModelId: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[Keys.AI_ACTIVE_MODEL_ID]?.takeIf { it.isNotBlank() }
+    }
+
+    val aiHardwareBackend: Flow<HardwareBackend> = context.dataStore.data.map { prefs ->
+        HardwareBackend.fromStored(prefs[Keys.AI_HARDWARE_BACKEND])
+    }
+
+    val aiCustomModelsJson: Flow<String> = context.dataStore.data.map { prefs ->
+        prefs[Keys.AI_CUSTOM_MODELS_JSON] ?: "[]"
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
@@ -243,5 +263,23 @@ class UserPreferencesDataStore @Inject constructor(
 
     suspend fun setNotifPromoEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.NOTIF_PROMO_ENABLED] = enabled }
+    }
+
+    suspend fun setAiActiveModelId(modelId: String?) {
+        context.dataStore.edit { prefs ->
+            if (modelId.isNullOrBlank()) {
+                prefs.remove(Keys.AI_ACTIVE_MODEL_ID)
+            } else {
+                prefs[Keys.AI_ACTIVE_MODEL_ID] = modelId
+            }
+        }
+    }
+
+    suspend fun setAiHardwareBackend(backend: HardwareBackend) {
+        context.dataStore.edit { it[Keys.AI_HARDWARE_BACKEND] = backend.name }
+    }
+
+    suspend fun setAiCustomModelsJson(json: String) {
+        context.dataStore.edit { it[Keys.AI_CUSTOM_MODELS_JSON] = json }
     }
 }

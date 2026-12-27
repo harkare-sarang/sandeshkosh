@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CreditCard
@@ -80,6 +81,7 @@ import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
 fun FinanceScreen(
     onOpenAccountLedger: (accountKey: String) -> Unit,
     onOpenAllTransactions: () -> Unit,
+    onOpenAskAi: () -> Unit = {},
     viewModel: FinanceViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -181,12 +183,30 @@ fun FinanceScreen(
                                 style = MaterialTheme.typography.headlineLarge,
                                 color = palette.onSurface,
                             )
-                            IconButton(onClick = { showOverflowMenu = true }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.MoreVert,
-                                    contentDescription = stringResource(R.string.action_more_options),
-                                    tint = palette.onSurface,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                MattePill(
+                                    text = stringResource(R.string.ai_ask_pill),
+                                    selected = true,
+                                    onClick = onOpenAskAi,
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AutoAwesome,
+                                            contentDescription = null,
+                                            tint = palette.onAccentContainer,
+                                            modifier = Modifier.size(15.dp),
+                                        )
+                                    },
                                 )
+                                IconButton(onClick = { showOverflowMenu = true }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.MoreVert,
+                                        contentDescription = stringResource(R.string.action_more_options),
+                                        tint = palette.onSurface,
+                                    )
+                                }
                             }
                         }
 

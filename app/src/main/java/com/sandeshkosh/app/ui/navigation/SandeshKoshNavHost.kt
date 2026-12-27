@@ -15,6 +15,8 @@ import androidx.navigation.compose.rememberNavController
 import com.sandeshkosh.app.ui.components.matte.BottomNavTab
 import com.sandeshkosh.app.ui.components.matte.FloatingPillBottomBar
 import com.sandeshkosh.app.ui.screens.archived.ArchivedThreadsScreen
+import com.sandeshkosh.app.ui.screens.ai.AskAiScreen
+import com.sandeshkosh.app.ui.screens.ai.OfflineModelManagerScreen
 import com.sandeshkosh.app.ui.screens.backup.BackupRestoreScreen
 import com.sandeshkosh.app.ui.screens.blocked.BlockedSendersScreen
 import com.sandeshkosh.app.ui.screens.finance.AccountTransactionsScreen
@@ -171,6 +173,7 @@ fun SandeshKoshNavHost(
                     onOpenBackupRestore = { navController.navigate(SandeshRoute.BackupRestore) },
                     onOpenBlockedSenders = { navController.navigate(SandeshRoute.BlockedSenders) },
                     onOpenCustomRules = { navController.navigate(SandeshRoute.CustomRules) },
+                    onOpenOfflineModels = { navController.navigate(SandeshRoute.OfflineModels) },
                 )
             }
 
@@ -185,6 +188,7 @@ fun SandeshKoshNavHost(
                     onOpenThread = { threadId ->
                         navController.navigate(SandeshRoute.Conversation(threadId = threadId))
                     },
+                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
                 )
             }
 
@@ -196,6 +200,23 @@ fun SandeshKoshNavHost(
                     onOpenAllTransactions = {
                         navController.navigate(SandeshRoute.AccountTransactions(accountKey = ""))
                     },
+                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
+                )
+            }
+
+            composable<SandeshRoute.AskAi> {
+                AskAiScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onOpenModelManager = { navController.navigate(SandeshRoute.OfflineModels) },
+                    onOpenThread = { threadId ->
+                        navController.navigate(SandeshRoute.Conversation(threadId = threadId))
+                    },
+                )
+            }
+
+            composable<SandeshRoute.OfflineModels> {
+                OfflineModelManagerScreen(
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 

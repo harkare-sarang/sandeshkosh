@@ -32,6 +32,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SandeshKosh">
 
+        <!-- Optional OpenCL / native GPU acceleration for LiteRT-LM on Android 12+ -->
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libvndksupport.so"
+            android:required="false" />
+
         <!-- Persist per-app language selection seamlessly on Android 8-12 as well as Android 13+ -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
