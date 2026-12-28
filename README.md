@@ -12,6 +12,7 @@
 - **Fingerprint-Gated Finance Passbook:** Auto-discovers Accounts (including EPFO), Credit Cards, Debit Cards, and Wallets with masked `*****` balances by default and per-account Month/Year transaction ledgers.
 - **Customizable Swipe Gestures:** Configure Left and Right inbox swipe actions (`Mark Read/Unread`, `Delete`, `Archive`, `Star/Unstar`, `Pin/Unpin`, `Block`) with 5-second Undo.
 - **10 Indian Languages + Zero-Glare Matte UI:** Supports English, हिन्दी, मराठी, ગુજરાતી, தமிழ், తెలుగు, ಕನ್ನಡ, বাংলা, മലയാളം, and ਪੰਜਾਬੀ with System, Matte Dark, Matte Light, and AMOLED themes.
+- **Text-SMS-Only Scope (MMS Note):** To preserve the strict zero-`INTERNET` guarantee, SandeshKosh does not download MMS media attachments; incoming MMS pushes record a safe local placeholder (`[MMS received — media download not supported]`).
 
 ---
 

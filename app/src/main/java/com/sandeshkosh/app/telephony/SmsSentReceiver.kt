@@ -23,11 +23,21 @@ class SmsSentReceiver : BroadcastReceiver() {
         val localId = intent.getLongExtra(EXTRA_LOCAL_MESSAGE_ID, -1L)
         if (localId <= 0L) return
 
+        val partIndex = intent.getIntExtra(EXTRA_PART_INDEX, 0)
+        val totalParts = intent.getIntExtra(EXTRA_TOTAL_PARTS, 1)
         val success = resultCode == Activity.RESULT_OK
+        val errorCode = if (success) null else resultCode
+
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                smsRepository.updateSentMessageStatus(localId, success)
+                smsRepository.updateSentMessageStatus(
+                    localMessageId = localId,
+                    success = success,
+                    errorCode = errorCode,
+                    partIndex = partIndex,
+                    totalParts = totalParts,
+                )
             } finally {
                 pendingResult.finish()
             }
@@ -37,5 +47,7 @@ class SmsSentReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_SMS_SENT = "com.sandeshkosh.app.ACTION_SMS_SENT"
         const val EXTRA_LOCAL_MESSAGE_ID = "extra_local_message_id"
+        const val EXTRA_PART_INDEX = "extra_part_index"
+        const val EXTRA_TOTAL_PARTS = "extra_total_parts"
     }
 }

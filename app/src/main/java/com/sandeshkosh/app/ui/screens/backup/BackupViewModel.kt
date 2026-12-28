@@ -104,7 +104,7 @@ class BackupViewModel @Inject constructor(
             isBusy.value = false
             statusMessage.value = res.fold(
                 onSuccess = { s ->
-                    "Restored ${s.threadsRestored} threads, ${s.messagesRestored} SMS, ${s.overridesRestored} rules"
+                    "Restored ${s.restoredCount} SMS (${s.skippedDuplicatesCount} duplicates skipped, ${s.failedCount} failed)"
                 },
                 onFailure = { "Decryption failed — verify passphrase and .skvault file" },
             )

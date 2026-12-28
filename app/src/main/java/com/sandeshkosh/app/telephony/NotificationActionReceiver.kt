@@ -34,13 +34,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_COPY_OTP -> {
                 val otp = intent.getStringExtra(EXTRA_OTP).orEmpty()
                 if (otp.isNotBlank()) {
-                    val clipboard = context.getSystemService(ClipboardManager::class.java)
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("SandeshKosh OTP", otp))
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.notif_otp_copied, otp),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    OtpClipboardHelper.copyOtp(context, otp)
                 }
                 if (notificationId != -1) notificationHelper.cancelNotification(notificationId)
                 if (messageId > 0L) {

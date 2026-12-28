@@ -52,6 +52,15 @@ object DatabaseModule {
         }
     }
 
+    private val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE sms_messages ADD COLUMN partsTotal INTEGER NOT NULL DEFAULT 1")
+            db.execSQL("ALTER TABLE sms_messages ADD COLUMN partsSucceeded INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE sms_messages ADD COLUMN partsFailed INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE sms_messages ADD COLUMN sendErrorCode INTEGER")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): SandeshKoshDatabase =
@@ -60,8 +69,7 @@ object DatabaseModule {
             SandeshKoshDatabase::class.java,
             SandeshKoshDatabase.DATABASE_NAME,
         )
-            .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
-            .fallbackToDestructiveMigration(dropAllTables = true)
+            .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             .build()
 
     @Provides

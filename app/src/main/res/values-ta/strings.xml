@@ -63,6 +63,7 @@
     <string name="notif_delete">நீக்கு</string>
     <string name="notif_reply">பதிலளி</string>
     <string name="notif_otp_copied">OTP %1$s நகலெடுக்கப்பட்டது</string>
+    <string name="notif_otp_copied_generic">OTP நகலெடுக்கப்பட்டது</string>
     <string name="notif_otp_label">OTP %1$s</string>
     <string name="thread_new_message">புதிய செய்தி</string>
     <string name="thread_to_label">பெறுநர்:</string>

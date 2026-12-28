@@ -63,6 +63,7 @@
     <string name="notif_delete">ਮਿਟਾਓ</string>
     <string name="notif_reply">ਜਵਾਬ ਦਿਓ</string>
     <string name="notif_otp_copied">OTP %1$s ਕਾਪੀ ਹੋਇਆ</string>
+    <string name="notif_otp_copied_generic">OTP ਕਾਪੀ ਹੋਇਆ</string>
     <string name="notif_otp_label">OTP %1$s</string>
     <string name="thread_new_message">ਨਵਾਂ ਸੁਨੇਹਾ</string>
     <string name="thread_to_label">ਨੂੰ:</string>

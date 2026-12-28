@@ -63,6 +63,7 @@
     <string name="notif_delete">Delete</string>
     <string name="notif_reply">Reply</string>
     <string name="notif_otp_copied">OTP %1$s copied</string>
+    <string name="notif_otp_copied_generic">OTP copied</string>
     <string name="notif_otp_label">OTP %1$s</string>
     <string name="thread_new_message">New Message</string>
     <string name="thread_to_label">To:</string>
@@ -221,7 +222,7 @@
     <string name="settings_blocked_senders_count">%1$d blocked</string>
     <string name="settings_privacy_policy">Privacy Policy &amp; Offline Guarantee</string>
     <string name="settings_privacy_policy_sub">Permissions, local DB &amp; network disclosure</string>
-    <string name="settings_privacy_dialog_body">1. Strict Zero-Internet APK: SandeshKosh declares zero network permissions (INTERNET and ACCESS_NETWORK_STATE are not requested in the APK).\n\n2. 100% On-Device Processing: All SMS messages, OTPs, account masks, INR transactions, reminders, and search indexes remain strictly inside local storage (sandeshkosh_db).\n\n3. Zero Telemetry or Cloud Upload: SandeshKosh contains zero ads, analytics, or crash trackers and cannot transmit your data over the network.</string>
+    <string name="settings_privacy_dialog_body">1. Strict Zero-Internet APK: SandeshKosh declares zero network permissions (INTERNET and ACCESS_NETWORK_STATE are not requested in the APK).\n\n2. 100% On-Device Processing: All SMS messages, OTPs, account masks, INR transactions, reminders, and search indexes remain strictly inside local storage (sandeshkosh_db).\n\n3. Zero Telemetry or Cloud Upload: SandeshKosh contains zero ads, analytics, or crash trackers and cannot transmit your data over the network.\n\n4. Text-SMS-Only Scope: SandeshKosh does not download MMS media attachments; incoming MMS pushes record a local text placeholder only.</string>
     <string name="settings_section_messaging">MESSAGING</string>
     <string name="settings_default_sim">Default SIM Preference</string>
     <string name="settings_per_cat_notif">Per-Category Notifications</string>

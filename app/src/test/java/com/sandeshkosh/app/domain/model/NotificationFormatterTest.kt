@@ -3,6 +3,7 @@ package com.sandeshkosh.app.domain.model
 import com.google.common.truth.Truth.assertThat
 import com.sandeshkosh.app.domain.parser.FinanceParser
 import com.sandeshkosh.app.domain.parser.OtpParser
+import com.sandeshkosh.app.telephony.OtpClipboardHelper
 import org.junit.Before
 import org.junit.Test
 import java.io.File
@@ -124,5 +125,33 @@ class NotificationFormatterTest {
         )
         assertThat(promo.route).isEqualTo(NotificationRoute.PROMOTION)
         assertThat(promo.hasInlineReplyAction).isFalse()
+    }
+
+    @Test
+    fun `otp and financial notifications mark sensitive lockscreen privacy and suppress api33 toast`() {
+        val otp = NotificationFormatter.format(
+            address = "AX-HDFCBK-S",
+            displayName = "HDFC Bank",
+            body = "OTP is 761393 for txn at SWIGGY.",
+            category = SmsCategory.TRANSACTIONS,
+            otpParser = otpParser,
+            financeParser = financeParser,
+        )
+        assertThat(otp.isSensitivePrivacy).isTrue()
+        assertThat(otp.lockScreenPublicText).isEqualTo("New verification code")
+
+        val tx = NotificationFormatter.format(
+            address = "AX-HDFCBK-S",
+            displayName = "HDFC Bank",
+            body = "Spent Rs.172 On HDFC Bank Card 6651 At SWIGGY",
+            category = SmsCategory.TRANSACTIONS,
+            otpParser = otpParser,
+            financeParser = financeParser,
+        )
+        assertThat(tx.isSensitivePrivacy).isTrue()
+        assertThat(tx.lockScreenPublicText).isEqualTo("New financial alert")
+
+        assertThat(OtpClipboardHelper.shouldShowLegacyCopyToast(32)).isTrue()
+        assertThat(OtpClipboardHelper.shouldShowLegacyCopyToast(33)).isFalse()
     }
 }

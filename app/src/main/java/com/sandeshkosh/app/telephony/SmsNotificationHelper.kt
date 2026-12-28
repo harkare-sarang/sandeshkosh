@@ -156,6 +156,19 @@ class SmsNotificationHelper @Inject constructor(
                 else NotificationCompat.PRIORITY_HIGH
             )
 
+        if (presentation.isSensitivePrivacy && presentation.lockScreenPublicText != null) {
+            val publicNotification = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_stat_sandeshkosh)
+                .setColor(ContextCompat.getColor(context, R.color.brand_orange))
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(presentation.lockScreenPublicText)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .build()
+            builder
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicNotification)
+        }
+
         when (presentation.route) {
             NotificationRoute.OTP -> applyMinimalOtpViews(builder, presentation)
             NotificationRoute.TRANSACTION -> applyMinimalTransactionViews(builder, presentation)

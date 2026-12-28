@@ -38,7 +38,7 @@ class MmsDeliverReceiver : BroadcastReceiver() {
             intent.getIntExtra("subscription", -1),
         )
         val timestamp = System.currentTimeMillis()
-        val body = "[MMS message received]"
+        val body = "[MMS received — media download not supported]"
 
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

@@ -37,4 +37,20 @@ class VaultCryptoTest {
         }
         assertThat(result.isFailure).isTrue()
     }
+
+    @Test
+    fun `v2 encrypts with 600k iterations and decrypts legacy v1 120k payload`() {
+        val plaintext = """{"version":1,"threads":3,"messages":[{"id":7,"body":"HDFC OTP 998877"}]}"""
+        val passphrase = "VaultUpgradePassphrase#2026"
+
+        val v2Bytes = VaultCrypto.encrypt(plaintext.toByteArray(Charsets.UTF_8), passphrase)
+        assertThat(v2Bytes.copyOfRange(0, 4).decodeToString()).isEqualTo("SKV2")
+        val storedIterations = java.nio.ByteBuffer.wrap(v2Bytes, 4, 4).int
+        assertThat(storedIterations).isEqualTo(VaultCrypto.DEFAULT_ITERATIONS)
+        assertThat(VaultCrypto.decrypt(v2Bytes, passphrase).toString(Charsets.UTF_8)).isEqualTo(plaintext)
+
+        val v1LegacyBytes = VaultCrypto.encryptLegacyV1ForTest(plaintext.toByteArray(Charsets.UTF_8), passphrase)
+        assertThat(v1LegacyBytes.copyOfRange(0, 4).decodeToString()).isEqualTo("SKV1")
+        assertThat(VaultCrypto.decrypt(v1LegacyBytes, passphrase).toString(Charsets.UTF_8)).isEqualTo(plaintext)
+    }
 }

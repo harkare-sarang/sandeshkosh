@@ -30,8 +30,8 @@ import com.sandeshkosh.app.data.local.entity.SmsThreadEntity
         OfferEntity::class,
         CustomRuleEntity::class,
     ],
-    version = 6,
-    exportSchema = false,
+    version = 7,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class SandeshKoshDatabase : RoomDatabase() {

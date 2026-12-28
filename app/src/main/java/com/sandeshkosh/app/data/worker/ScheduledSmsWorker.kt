@@ -24,12 +24,18 @@ class ScheduledSmsWorker @AssistedInject constructor(
         val messageId = inputData.getLong(KEY_MESSAGE_ID, -1L)
         if (messageId <= 0L) return Result.failure()
 
-        val result = smsRepository.sendScheduledSmsNow(messageId)
-        return if (result.isSuccess) Result.success() else Result.retry()
+        val isFinalAttempt = runAttemptCount >= MAX_SCHEDULED_RETRIES
+        val result = smsRepository.sendScheduledSmsNow(messageId, isFinalAttempt = isFinalAttempt)
+        return when {
+            result.isSuccess -> Result.success()
+            isFinalAttempt -> Result.failure()
+            else -> Result.retry()
+        }
     }
 
     companion object {
         const val KEY_MESSAGE_ID = "scheduled_message_id"
+        private const val MAX_SCHEDULED_RETRIES = 3
 
         fun uniqueWorkName(messageId: Long): String = "scheduled_sms_$messageId"
 

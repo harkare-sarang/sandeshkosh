@@ -63,6 +63,7 @@
     <string name="notif_delete">মুছুন</string>
     <string name="notif_reply">উত্তর দিন</string>
     <string name="notif_otp_copied">OTP %1$s কপি হয়েছে</string>
+    <string name="notif_otp_copied_generic">OTP কপি হয়েছে</string>
     <string name="notif_otp_label">OTP %1$s</string>
     <string name="thread_new_message">নতুন বার্তা</string>
     <string name="thread_to_label">প্রাপক:</string>

@@ -98,6 +98,20 @@ interface SmsThreadDao {
     @Query("UPDATE sms_threads SET unreadCount = 0 WHERE unreadCount > 0")
     suspend fun markAllRead()
 
+    @Query(
+        """
+        UPDATE sms_threads
+        SET unreadCount = (
+            SELECT COUNT(*) FROM sms_messages
+            WHERE sms_messages.threadId = sms_threads.threadId
+              AND sms_messages.isRead = 0
+              AND sms_messages.isDeletedLocally = 0
+        )
+        WHERE threadId = :threadId
+        """
+    )
+    suspend fun recomputeUnreadCount(threadId: Long)
+
     @Query("UPDATE sms_threads SET isStarred = NOT isStarred WHERE threadId = :threadId")
     suspend fun toggleStar(threadId: Long)
 

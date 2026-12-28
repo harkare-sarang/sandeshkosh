@@ -63,6 +63,7 @@
     <string name="notif_delete">നീക്കം ചെയ്യുക</string>
     <string name="notif_reply">മറുപടി നൽകുക</string>
     <string name="notif_otp_copied">OTP %1$s പകർത്തി</string>
+    <string name="notif_otp_copied_generic">OTP പകർത്തി</string>
     <string name="notif_otp_label">OTP %1$s</string>
     <string name="thread_new_message">പുതിയ സന്ദേശം</string>
     <string name="thread_to_label">ലഭിക്കുന്നയാൾ:</string>

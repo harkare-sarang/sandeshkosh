@@ -34,6 +34,10 @@ data class SmsMessageEntity(
     val otpExpiresAt: Long? = null,
     val scheduledAt: Long? = null,
     val isDeletedLocally: Boolean = false,
+    val partsTotal: Int = 1,
+    val partsSucceeded: Int = 0,
+    val partsFailed: Int = 0,
+    val sendErrorCode: Int? = null,
 ) {
     fun toDomain(): SmsMessage = SmsMessage(
         id = id,

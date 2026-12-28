@@ -107,6 +107,21 @@ interface SmsMessageDao {
     @Query("SELECT * FROM sms_messages WHERE id = :id LIMIT 1")
     suspend fun getMessageById(id: Long): SmsMessageEntity?
 
+    @Query("SELECT * FROM sms_messages WHERE systemSmsId = :systemSmsId LIMIT 1")
+    suspend fun getMessageBySystemSmsId(systemSmsId: Long): SmsMessageEntity?
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM sms_messages
+        WHERE address = :address AND body = :body AND ABS(timestamp - :timestamp) <= :windowMs
+          AND isDeletedLocally = 0
+        """
+    )
+    suspend fun countMatchingRecent(address: String, body: String, timestamp: Long, windowMs: Long = 5_000L): Int
+
+    @Query("SELECT COUNT(*) FROM sms_messages WHERE threadId = :threadId AND isRead = 0 AND isDeletedLocally = 0")
+    suspend fun countUnreadForThread(threadId: Long): Int
+
     @Query(
         """
         SELECT m.id, m.threadId, m.address, t.displayName, m.body, m.timestamp, m.simSlot, m.category,
@@ -151,6 +166,27 @@ interface SmsMessageDao {
 
     @Query("UPDATE sms_messages SET type = :newType, scheduledAt = :scheduledAt, systemSmsId = COALESCE(:systemSmsId, systemSmsId) WHERE id = :localId")
     suspend fun updateMessageStatus(localId: Long, newType: Int, systemSmsId: Long? = null, scheduledAt: Long? = null)
+
+    @Query(
+        """
+        UPDATE sms_messages
+        SET type = :newType,
+            partsTotal = :partsTotal,
+            partsSucceeded = :partsSucceeded,
+            partsFailed = :partsFailed,
+            sendErrorCode = :sendErrorCode,
+            scheduledAt = NULL
+        WHERE id = :localId
+        """
+    )
+    suspend fun updateOutgoingPartProgress(
+        localId: Long,
+        newType: Int,
+        partsTotal: Int,
+        partsSucceeded: Int,
+        partsFailed: Int,
+        sendErrorCode: Int?,
+    )
 
     @Query("UPDATE sms_messages SET isStarred = NOT isStarred WHERE id = :messageId")
     suspend fun toggleMessageStar(messageId: Long)

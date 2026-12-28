@@ -68,6 +68,7 @@ import com.sandeshkosh.app.domain.model.SmsCategory
 import com.sandeshkosh.app.domain.model.SmsDeliveryStatus
 import com.sandeshkosh.app.domain.model.SmsMessage
 import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
+import com.sandeshkosh.app.telephony.OtpClipboardHelper
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MatteOtpCard
 import com.sandeshkosh.app.ui.components.matte.MattePill
@@ -312,21 +313,14 @@ fun ThreadScreen(
             uiState.pinnedOtpMessage?.let { otpMsg ->
                 val otpCode = otpMsg.detectedOtp.orEmpty()
                 if (otpCode.isNotBlank()) {
-                    val otpCopiedMsg = stringResource(R.string.notif_otp_copied, otpCode)
                     Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                         MatteOtpCard(
                             otpCode = otpCode,
                             senderLabel = uiState.thread?.displayName ?: otpMsg.address,
                             simSlot = otpMsg.simSlot,
                             onCopyOtp = { code ->
-                                val clipboard = context.getSystemService(ClipboardManager::class.java)
-                                clipboard?.setPrimaryClip(ClipData.newPlainText("SandeshKosh OTP", code))
+                                OtpClipboardHelper.copyOtp(context, code)
                                 viewModel.markMessageRead(otpMsg.id)
-                                Toast.makeText(
-                                    context,
-                                    otpCopiedMsg,
-                                    Toast.LENGTH_SHORT,
-                                ).show()
                             },
                             onDeleteOtp = {
                                 viewModel.deleteOtpMessage(otpMsg.id)
