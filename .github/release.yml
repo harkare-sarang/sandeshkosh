@@ -1,0 +1,23 @@
+changelog:
+  exclude:
+    labels:
+      - dependencies
+      - ignore-for-release
+  categories:
+    - title: New Features
+      labels:
+        - enhancement
+        - feat
+    - title: Bug Fixes
+      labels:
+        - bug
+        - fix
+    - title: Privacy, Security & Maintenance
+      labels:
+        - security
+        - privacy
+        - chore
+        - refactor
+    - title: Other Changes
+      labels:
+        - "*"
