@@ -146,6 +146,88 @@ fun InboxScreen(
         viewModel.refreshPermissionsAndSync()
     }
 
+    InboxScreenContent(
+        uiState = uiState,
+        lazyThreads = lazyThreads,
+        snackbarHostState = snackbarHostState,
+        onThreadClick = onThreadClick,
+        onComposeClick = onComposeClick,
+        onSearchClick = onSearchClick,
+        onOpenBlockedSenders = onOpenBlockedSenders,
+        onOpenArchived = onOpenArchived,
+        onOpenSettings = onOpenSettings,
+        onOpenOnboarding = onOpenOnboarding,
+        onRequestSmsPermissions = {
+            permLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_SMS,
+                    Manifest.permission.SEND_SMS,
+                    Manifest.permission.RECEIVE_SMS,
+                    Manifest.permission.READ_PHONE_STATE,
+                    Manifest.permission.READ_CONTACTS,
+                )
+            )
+        },
+        onRefreshSync = viewModel::refreshPermissionsAndSync,
+        onClearSelection = viewModel::clearSelection,
+        onBulkMarkRead = viewModel::bulkMarkRead,
+        onBulkPin = { viewModel.bulkPin(true) },
+        onBulkArchive = viewModel::bulkArchive,
+        onBulkDelete = viewModel::bulkDelete,
+        onSelectTab = viewModel::selectTab,
+        onToggleUnreadOnly = viewModel::toggleUnreadOnly,
+        onMarkAllRead = viewModel::markAllRead,
+        onClearStatusMessage = viewModel::clearStatusMessage,
+        onExecuteSwipeAction = viewModel::executeSwipeAction,
+        onToggleSelection = viewModel::toggleSelection,
+        onToggleThreadStar = viewModel::toggleThreadStar,
+        onReclassifyThread = viewModel::reclassifyThread,
+        onTogglePinThread = viewModel::togglePinThread,
+        onArchiveThread = viewModel::archiveThread,
+        onReportSpam1909 = viewModel::reportSpam1909,
+        onBlockThreadSender = viewModel::blockThreadSender,
+        onDeleteThread = viewModel::deleteThread,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun InboxScreenContent(
+    uiState: InboxUiState,
+    lazyThreads: androidx.paging.compose.LazyPagingItems<SmsThread>,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onThreadClick: (SmsThread) -> Unit = {},
+    onComposeClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {},
+    onOpenBlockedSenders: () -> Unit = {},
+    onOpenArchived: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenOnboarding: () -> Unit = {},
+    onRequestSmsPermissions: () -> Unit = {},
+    onRefreshSync: () -> Unit = {},
+    onClearSelection: () -> Unit = {},
+    onBulkMarkRead: () -> Unit = {},
+    onBulkPin: () -> Unit = {},
+    onBulkArchive: () -> Unit = {},
+    onBulkDelete: () -> Unit = {},
+    onSelectTab: (InboxTab) -> Unit = {},
+    onToggleUnreadOnly: () -> Unit = {},
+    onMarkAllRead: () -> Unit = {},
+    onClearStatusMessage: () -> Unit = {},
+    onExecuteSwipeAction: (SwipeAction, SmsThread) -> Unit = { _, _ -> },
+    onToggleSelection: (Long) -> Unit = {},
+    onToggleThreadStar: (Long) -> Unit = {},
+    onReclassifyThread: (SmsThread, SmsCategory) -> Unit = { _, _ -> },
+    onTogglePinThread: (SmsThread) -> Unit = {},
+    onArchiveThread: (SmsThread) -> Unit = {},
+    onReportSpam1909: (SmsThread) -> Unit = {},
+    onBlockThreadSender: (SmsThread) -> Unit = {},
+    onDeleteThread: (SmsThread) -> Unit = {},
+) {
+    val palette = LocalMattePalette.current
+    var showTopMenu by remember { mutableStateOf(false) }
+    var actionTargetThread by remember { mutableStateOf<SmsThread?>(null) }
+
     MatteScreenContainer {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -159,7 +241,7 @@ fun InboxScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        IconButton(onClick = viewModel::clearSelection) {
+                        IconButton(onClick = onClearSelection) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.action_close),
@@ -172,28 +254,28 @@ fun InboxScreen(
                             color = palette.onAccentContainer,
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(onClick = viewModel::bulkMarkRead) {
+                        IconButton(onClick = onBulkMarkRead) {
                             Icon(
                                 imageVector = Icons.Rounded.DoneAll,
                                 contentDescription = stringResource(R.string.swipe_mark_read),
                                 tint = palette.onAccentContainer,
                             )
                         }
-                        IconButton(onClick = { viewModel.bulkPin(true) }) {
+                        IconButton(onClick = onBulkPin) {
                             Icon(
                                 imageVector = Icons.Rounded.PushPin,
                                 contentDescription = stringResource(R.string.inbox_pin),
                                 tint = palette.onAccentContainer,
                             )
                         }
-                        IconButton(onClick = viewModel::bulkArchive) {
+                        IconButton(onClick = onBulkArchive) {
                             Icon(
                                 imageVector = Icons.Rounded.Archive,
                                 contentDescription = stringResource(R.string.inbox_archive),
                                 tint = palette.onAccentContainer,
                             )
                         }
-                        IconButton(onClick = viewModel::bulkDelete) {
+                        IconButton(onClick = onBulkDelete) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = stringResource(R.string.action_delete),
@@ -231,7 +313,7 @@ fun InboxScreen(
                                     MatteMenuItem(
                                         label = stringResource(R.string.menu_resync_sms),
                                         icon = Icons.Rounded.Sync,
-                                        onClick = viewModel::refreshPermissionsAndSync,
+                                        onClick = onRefreshSync,
                                     ),
                                     MatteMenuItem(
                                         label = stringResource(R.string.menu_default_sms_setup),
@@ -268,7 +350,7 @@ fun InboxScreen(
                             text = stringResource(tab.labelRes),
                             selected = uiState.selectedTab == tab,
                             badgeCount = count,
-                            onClick = { viewModel.selectTab(tab) },
+                            onClick = { onSelectTab(tab) },
                         )
                     }
                 }
@@ -284,7 +366,7 @@ fun InboxScreen(
                     MattePill(
                         text = stringResource(R.string.inbox_unread_only),
                         selected = uiState.unreadOnly,
-                        onClick = { viewModel.toggleUnreadOnly() },
+                        onClick = onToggleUnreadOnly,
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.MarkEmailUnread,
@@ -298,7 +380,7 @@ fun InboxScreen(
                     Row(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .clickable { viewModel.markAllRead() }
+                            .clickable(onClick = onMarkAllRead)
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -327,15 +409,7 @@ fun InboxScreen(
                         contentPadding = 12.dp,
                         onClick = {
                             if (!uiState.hasSmsPermissions) {
-                                permLauncher.launch(
-                                    arrayOf(
-                                        Manifest.permission.READ_SMS,
-                                        Manifest.permission.SEND_SMS,
-                                        Manifest.permission.RECEIVE_SMS,
-                                        Manifest.permission.READ_PHONE_STATE,
-                                        Manifest.permission.READ_CONTACTS,
-                                    )
-                                )
+                                onRequestSmsPermissions()
                             } else {
                                 onOpenOnboarding()
                             }
@@ -394,7 +468,7 @@ fun InboxScreen(
                         containerColor = palette.accentContainer,
                         borderColor = palette.primary,
                         contentPadding = 10.dp,
-                        onClick = viewModel::clearStatusMessage,
+                        onClick = onClearStatusMessage,
                     ) {
                         Text(
                             text = stringResource(R.string.inbox_tap_dismiss, status),
@@ -455,21 +529,21 @@ fun InboxScreen(
                                     thread = thread,
                                     swipeRightAction = uiState.swipeRightAction,
                                     swipeLeftAction = uiState.swipeLeftAction,
-                                    onExecuteSwipeAction = { act, t -> viewModel.executeSwipeAction(act, t) },
+                                    onExecuteSwipeAction = onExecuteSwipeAction,
                                 ) {
                                     ThreadMatteRow(
                                         thread = thread,
                                         isSelected = isSelected,
                                         onClick = {
                                             if (uiState.selectedThreadIds.isNotEmpty()) {
-                                                viewModel.toggleSelection(thread.threadId)
+                                                onToggleSelection(thread.threadId)
                                             } else {
                                                 onThreadClick(thread)
                                             }
                                         },
-                                        onAvatarClick = { viewModel.toggleSelection(thread.threadId) },
+                                        onAvatarClick = { onToggleSelection(thread.threadId) },
                                         onLongClick = { actionTargetThread = thread },
-                                        onToggleStar = { viewModel.toggleThreadStar(thread.threadId) },
+                                        onToggleStar = { onToggleThreadStar(thread.threadId) },
                                     )
                                 }
                                 if (index < lazyThreads.itemCount - 1) {
@@ -570,7 +644,7 @@ fun InboxScreen(
                             text = catLabel,
                             selected = target.category == category,
                             onClick = {
-                                viewModel.reclassifyThread(target, category)
+                                onReclassifyThread(target, category)
                                 actionTargetThread = null
                             },
                         )
@@ -587,7 +661,7 @@ fun InboxScreen(
                         text = if (target.isPinned) stringResource(R.string.inbox_unpin) else stringResource(R.string.inbox_pin),
                         selected = target.isPinned,
                         onClick = {
-                            viewModel.togglePinThread(target)
+                            onTogglePinThread(target)
                             actionTargetThread = null
                         },
                         leadingIcon = {
@@ -603,7 +677,7 @@ fun InboxScreen(
                         text = if (target.isStarred) stringResource(R.string.inbox_unstar) else stringResource(R.string.inbox_star),
                         selected = target.isStarred,
                         onClick = {
-                            viewModel.toggleThreadStar(target.threadId)
+                            onToggleThreadStar(target.threadId)
                             actionTargetThread = null
                         },
                     )
@@ -611,7 +685,7 @@ fun InboxScreen(
                         text = stringResource(R.string.inbox_archive),
                         selected = false,
                         onClick = {
-                            viewModel.archiveThread(target)
+                            onArchiveThread(target)
                             actionTargetThread = null
                         },
                         leadingIcon = {
@@ -627,7 +701,7 @@ fun InboxScreen(
                         text = stringResource(R.string.inbox_report_1909),
                         selected = false,
                         onClick = {
-                            viewModel.reportSpam1909(target)
+                            onReportSpam1909(target)
                             actionTargetThread = null
                         },
                         leadingIcon = {
@@ -643,7 +717,7 @@ fun InboxScreen(
                         text = stringResource(R.string.inbox_block),
                         selected = false,
                         onClick = {
-                            viewModel.blockThreadSender(target)
+                            onBlockThreadSender(target)
                             actionTargetThread = null
                         },
                         leadingIcon = {
@@ -659,7 +733,7 @@ fun InboxScreen(
                         text = stringResource(R.string.action_delete),
                         selected = false,
                         onClick = {
-                            viewModel.deleteThread(target)
+                            onDeleteThread(target)
                             actionTargetThread = null
                         },
                         leadingIcon = {

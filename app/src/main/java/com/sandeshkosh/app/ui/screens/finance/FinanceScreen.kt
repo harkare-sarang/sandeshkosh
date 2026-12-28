@@ -156,6 +156,37 @@ fun FinanceScreen(
             .onFailure { viewModel.setBalanceRevealed(true) }
     }
 
+    FinanceScreenContent(
+        uiState = uiState,
+        onOpenAccountLedger = onOpenAccountLedger,
+        onOpenAllTransactions = onOpenAllTransactions,
+        onOpenAskAi = onOpenAskAi,
+        onRequestBalanceReveal = ::requestBalanceReveal,
+        onRescan = viewModel::rescanFinancialSms,
+        onClearStatus = viewModel::clearStatusMessage,
+        onHideAccount = viewModel::hideAccount,
+        onUnhideAccount = viewModel::unhideAccount,
+    )
+}
+
+@Composable
+internal fun FinanceScreenContent(
+    uiState: FinanceOverviewUiState,
+    onOpenAccountLedger: (accountKey: String) -> Unit = {},
+    onOpenAllTransactions: () -> Unit = {},
+    onOpenAskAi: () -> Unit = {},
+    onRequestBalanceReveal: (Boolean) -> Unit = {},
+    onRescan: () -> Unit = {},
+    onClearStatus: () -> Unit = {},
+    onHideAccount: (String) -> Unit = {},
+    onUnhideAccount: (String) -> Unit = {},
+) {
+    val palette = LocalMattePalette.current
+    var showOverflowMenu by remember { mutableStateOf(false) }
+    var showHiddenSheet by remember { mutableStateOf(false) }
+    var hideCandidate by remember { mutableStateOf<DiscoveredFinanceAccount?>(null) }
+    val requestBalanceReveal = onRequestBalanceReveal
+
     val accountsTitle = stringResource(R.string.finance_section_accounts)
     val creditCardsTitle = stringResource(R.string.finance_section_credit_cards)
     val debitCardsTitle = stringResource(R.string.finance_section_debit_cards)
@@ -224,7 +255,7 @@ fun FinanceScreen(
                                     MatteMenuItem(
                                         label = stringResource(R.string.finance_menu_rescan),
                                         icon = Icons.Rounded.Refresh,
-                                        onClick = { viewModel.rescanFinancialSms() },
+                                        onClick = onRescan,
                                     ),
                                     MatteMenuItem(
                                         label = stringResource(R.string.finance_menu_hidden_accounts),
@@ -257,7 +288,7 @@ fun FinanceScreen(
                             containerColor = palette.accentContainer,
                             borderColor = palette.primary,
                             contentPadding = 12.dp,
-                            onClick = viewModel::clearStatusMessage,
+                            onClick = onClearStatus,
                         ) {
                             Text(
                                 text = msg,
@@ -433,7 +464,7 @@ fun FinanceScreen(
                         text = stringResource(R.string.finance_hide_account),
                         selected = false,
                         onClick = {
-                            viewModel.hideAccount(target.accountKey)
+                            onHideAccount(target.accountKey)
                             hideCandidate = null
                         },
                     )
@@ -484,7 +515,7 @@ fun FinanceScreen(
                                     MattePill(
                                         text = stringResource(R.string.finance_unhide),
                                         selected = true,
-                                        onClick = { viewModel.unhideAccount(acc.accountKey) },
+                                        onClick = { onUnhideAccount(acc.accountKey) },
                                     )
                                 }
                             }

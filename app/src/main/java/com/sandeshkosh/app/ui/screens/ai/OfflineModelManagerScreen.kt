@@ -91,6 +91,38 @@ fun OfflineModelManagerScreen(
         }
     }
 
+    OfflineModelManagerScreenContent(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onActivateFastMode = viewModel::activateFastMode,
+        onSetHardwareBackend = viewModel::setHardwareBackend,
+        onActivateModel = viewModel::activateModel,
+        onDeleteModel = viewModel::deleteModel,
+        onDownloadUrl = { url ->
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            runCatching { context.startActivity(intent) }
+        },
+        onPickFile = { modelId ->
+            pendingImportModelId = modelId
+            filePickerLauncher.launch(arrayOf("*/*"))
+        },
+    )
+}
+
+@Composable
+internal fun OfflineModelManagerScreenContent(
+    uiState: OfflineModelManagerUiState,
+    onBackClick: () -> Unit = {},
+    onActivateFastMode: () -> Unit = {},
+    onSetHardwareBackend: (HardwareBackend) -> Unit = {},
+    onActivateModel: (String) -> Unit = {},
+    onDeleteModel: (String) -> Unit = {},
+    onDownloadUrl: (String) -> Unit = {},
+    onPickFile: (String?) -> Unit = {},
+) {
+    val palette = LocalMattePalette.current
+    var showInfoSheet by remember { mutableStateOf(false) }
+
     MatteScreenContainer {
         Column(modifier = Modifier.fillMaxSize()) {
             MatteBackTopBar(
@@ -151,7 +183,7 @@ fun OfflineModelManagerScreen(
                                     MattePill(
                                         text = "Fast Mode",
                                         selected = false,
-                                        onClick = viewModel::activateFastMode,
+                                        onClick = onActivateFastMode,
                                     )
                                 }
                             }
@@ -183,7 +215,7 @@ fun OfflineModelManagerScreen(
                                             .weight(1f)
                                             .clip(CircleShape)
                                             .background(if (selected) palette.primary else palette.surfaceElevated)
-                                            .clickable { viewModel.setHardwareBackend(backend) }
+                                            .clickable { onSetHardwareBackend(backend) }
                                             .padding(vertical = 8.dp, horizontal = 8.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -217,15 +249,13 @@ fun OfflineModelManagerScreen(
                         status = status,
                         progressFraction = uiState.importProgress?.takeIf { it.modelId == status.spec.id }?.fraction,
                         onDownloadBrowser = {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(status.spec.downloadUrl))
-                            runCatching { context.startActivity(intent) }
+                            onDownloadUrl(status.spec.downloadUrl)
                         },
                         onImport = {
-                            pendingImportModelId = status.spec.id
-                            filePickerLauncher.launch(arrayOf("*/*"))
+                            onPickFile(status.spec.id)
                         },
-                        onActivate = { viewModel.activateModel(status.spec.id) },
-                        onDelete = { viewModel.deleteModel(status.spec.id) },
+                        onActivate = { onActivateModel(status.spec.id) },
+                        onDelete = { onDeleteModel(status.spec.id) },
                     )
                 }
 
@@ -243,8 +273,7 @@ fun OfflineModelManagerScreen(
                     MatteCard(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
-                            pendingImportModelId = null
-                            filePickerLauncher.launch(arrayOf("*/*"))
+                            onPickFile(null)
                         },
                     ) {
                         Row(
