@@ -1,6 +1,6 @@
 # SandeshKosh (संदेशकोश)
 
-[![Offline Privacy Audit](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/privacy-audit.yml/badge.svg)](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/privacy-audit.yml)
+[![PR Quality Gate](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/pr-checks.yml)
 
 **SandeshKosh (संदेशकोश)** is a 100% offline, zero-internet Android SMS Organizer built with Kotlin, Jetpack Compose, Room, and Hilt. Your SMS messages, OTPs, bank balances, and reminders never leave your phone.
 

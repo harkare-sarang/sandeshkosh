@@ -52,3 +52,9 @@ Before reporting any implementation phase complete, run and pass both commands w
 ./gradlew assembleDebug
 ```
 Fix all compilation, lint, or unit test failures before finishing.
+
+## 7. Git Branching & PR Workflow
+- **Never commit directly to `main`.**
+- Always create a fresh branch from up-to-date `main` (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, or `chore/<slug>`).
+- Run `./gradlew lintDebug testDebugUnitTest` locally before pushing.
+- Push the branch and open a Pull Request targeting `main` with a valid Conventional Commit title (e.g., `fix: mark Airtel postpaid bill paid on receipt SMS`) and filled PR template, leaving final review and merge strictly to the repository owner.
