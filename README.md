@@ -26,12 +26,14 @@ Get the latest signed release directly from GitHub Releases:
 - **`SandeshKosh-v*-universal.apk`** — Larger fallback build if you are unsure of your device architecture.
 - **`SHA256SUMS.txt`** — Checksums to verify APK integrity.
 
-### 3-Step Installation Guide
-1. Download `SandeshKosh-v*-arm64-v8a.apk` (or `universal.apk`) from the **[Latest Release](https://github.com/harkare-sarang/sandeshkosh/releases/latest)** page on your Android phone.
-2. Tap the downloaded `.apk` file and allow **"Install unknown apps"** for your browser/file manager if prompted.
-3. Open **SandeshKosh** and set it as your **Default SMS App** to enable real-time SMS organization and cleanup.
+### 5-Step Installation Summary
+1. Download `SandeshKosh-v*-arm64-v8a.apk` (or `universal.apk`) from **[Latest Release](https://github.com/harkare-sarang/sandeshkosh/releases/latest)**.
+2. If **Google Play Protect** blocks the first-time install, tap **More details → Install anyway** (or pause **Scan apps with Play Protect** temporarily in Play Store → Profile → Play Protect → Settings).
+3. Install the APK (allow **"Install unknown apps"** for your browser/Files app) and immediately turn Play Protect back **ON**.
+4. On **Android 13–16**, open SandeshKosh once to trigger the Default SMS prompt, then open **Settings → Apps → SandeshKosh → ⋮ → Allow restricted settings**.
+5. Set **SandeshKosh** as your **Default SMS App** and verify **SMS** permission is **Allowed**.
 
-> **Android 13+ Note (Restricted Settings):** If Android blocks SMS permissions for a browser-downloaded APK, open **Settings → Apps → SandeshKosh → ⋮ (top-right menu) → Allow restricted settings**, then return to SandeshKosh and grant SMS permissions.
+👉 **[Full Installation & Troubleshooting Guide (Play Protect & Restricted Settings)](docs/INSTALL.md)**
 
 ### Automatic Updates with Obtainium
 You can receive automatic update notifications directly from GitHub Releases using **[Obtainium](https://obtainium.imranr.dev/)**:

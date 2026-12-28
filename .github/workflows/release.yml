@@ -144,7 +144,7 @@ jobs:
           repo = os.environ.get("GITHUB_REPO", "harkare-sarang/sandeshkosh")
           notes = [f"## SandeshKosh {next_tag}\n"]
           if feats:
-              notes.append("### Features\n" + "\n".join(feats) + "\n")
+              notes.append("### New Features\n" + "\n".join(feats) + "\n")
           if fixes:
               notes.append("### Bug Fixes\n" + "\n".join(fixes) + "\n")
           if perfs:
@@ -154,6 +154,12 @@ jobs:
 
           if last_tag != "v0.0.0":
               notes.append(f"**Full Changelog:** https://github.com/{repo}/compare/{last_tag}...{next_tag}\n")
+
+          notes.append(
+              "### First-Time Install Help\n"
+              "Installing outside the Play Store for the first time? Android may show a **Google Play Protect** warning and require **Allow restricted settings** on Android 13–16 for SMS permissions.\n"
+              f"👉 Read the **[Full Installation & Troubleshooting Guide](https://github.com/{repo}/blob/main/docs/INSTALL.md)**.\n"
+          )
 
           notes.append(
               "### Offline Privacy & Verification\n"
