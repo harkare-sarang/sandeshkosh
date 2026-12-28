@@ -158,6 +158,47 @@ fun AccountTransactionsScreen(
         }.onFailure { viewModel.setBalanceRevealed(true) }
     }
 
+    AccountTransactionsScreenContent(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onOpenThread = onOpenThread,
+        onToggleBalanceVisibility = ::toggleBalanceVisibility,
+        onSearchQueryChange = viewModel::updateSearchQuery,
+        onToggleCrossAccountFilter = viewModel::toggleCrossAccountFilter,
+        onSetDuration = viewModel::setDuration,
+        onClearCustomDateRange = viewModel::clearCustomDateRange,
+        onSetTypeFilter = viewModel::setTypeFilter,
+        onClearAllFilters = viewModel::clearAllFilters,
+        onInspectTransaction = viewModel::inspectTransaction,
+        onSetSortOrder = viewModel::setSortOrder,
+        onSetCustomDateRange = viewModel::setCustomDateRange,
+        onDismissInspection = viewModel::dismissInspection,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+internal fun AccountTransactionsScreenContent(
+    uiState: AccountTransactionsUiState,
+    onBackClick: () -> Unit = {},
+    onOpenThread: (threadId: Long) -> Unit = {},
+    onToggleBalanceVisibility: () -> Unit = {},
+    onSearchQueryChange: (String) -> Unit = {},
+    onToggleCrossAccountFilter: (String) -> Unit = {},
+    onSetDuration: (LedgerDuration) -> Unit = {},
+    onClearCustomDateRange: () -> Unit = {},
+    onSetTypeFilter: (LedgerTypeFilter) -> Unit = {},
+    onClearAllFilters: () -> Unit = {},
+    onInspectTransaction: (FinancialTransactionEntity) -> Unit = {},
+    onSetSortOrder: (LedgerSortOrder) -> Unit = {},
+    onSetCustomDateRange: (Long, Long) -> Unit = { _, _ -> },
+    onDismissInspection: () -> Unit = {},
+) {
+    val palette = LocalMattePalette.current
+    var showSortSheet by remember { mutableStateOf(false) }
+    var showDateRangeDialog by remember { mutableStateOf(false) }
+    val toggleBalanceVisibility = onToggleBalanceVisibility
+
     val headerTitle = if (uiState.isCrossAccountMode) {
         stringResource(R.string.finance_all_transactions)
     } else {
@@ -282,7 +323,7 @@ fun AccountTransactionsScreen(
                                 Box(modifier = Modifier.weight(1f)) {
                                     BasicTextField(
                                         value = uiState.searchQuery,
-                                        onValueChange = viewModel::updateSearchQuery,
+                                        onValueChange = onSearchQueryChange,
                                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.onSurface),
                                         cursorBrush = SolidColor(palette.primary),
                                         singleLine = true,
@@ -308,7 +349,7 @@ fun AccountTransactionsScreen(
                                         tint = palette.onSurfaceMuted,
                                         modifier = Modifier
                                             .size(16.dp)
-                                            .clickable { viewModel.updateSearchQuery("") },
+                                            .clickable { onSearchQueryChange("") },
                                     )
                                 }
                             }
@@ -339,7 +380,7 @@ fun AccountTransactionsScreen(
                                     MattePill(
                                         text = acc.labelWithMask,
                                         selected = isSel,
-                                        onClick = { viewModel.toggleCrossAccountFilter(acc.accountKey) },
+                                        onClick = { onToggleCrossAccountFilter(acc.accountKey) },
                                     )
                                 }
                             }
@@ -361,7 +402,7 @@ fun AccountTransactionsScreen(
                                 MattePill(
                                     text = label,
                                     selected = uiState.duration == dur,
-                                    onClick = { viewModel.setDuration(dur) },
+                                    onClick = { onSetDuration(dur) },
                                 )
                             }
 
@@ -380,7 +421,7 @@ fun AccountTransactionsScreen(
                                 selected = uiState.duration == LedgerDuration.CUSTOM,
                                 onClick = {
                                     if (uiState.duration == LedgerDuration.CUSTOM) {
-                                        viewModel.clearCustomDateRange()
+                                        onClearCustomDateRange()
                                     } else {
                                         showDateRangeDialog = true
                                     }
@@ -413,14 +454,14 @@ fun AccountTransactionsScreen(
                                 MattePill(
                                     text = label,
                                     selected = uiState.typeFilter == filter,
-                                    onClick = { viewModel.setTypeFilter(filter) },
+                                    onClick = { onSetTypeFilter(filter) },
                                 )
                             }
                             if (uiState.hasActiveFilters) {
                                 MattePill(
                                     text = stringResource(R.string.action_clear_filters),
                                     selected = false,
-                                    onClick = viewModel::clearAllFilters,
+                                    onClick = onClearAllFilters,
                                 )
                             }
                         }
@@ -483,7 +524,7 @@ fun AccountTransactionsScreen(
                                 LedgerTransactionRow(
                                     tx = tx,
                                     showAccountTag = uiState.isCrossAccountMode,
-                                    onClick = { viewModel.inspectTransaction(tx) },
+                                    onClick = { onInspectTransaction(tx) },
                                 )
                             }
                         }
@@ -514,7 +555,7 @@ fun AccountTransactionsScreen(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .clickable {
-                                viewModel.setSortOrder(order)
+                                onSetSortOrder(order)
                                 showSortSheet = false
                             }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
@@ -524,7 +565,7 @@ fun AccountTransactionsScreen(
                         RadioButton(
                             selected = uiState.sortOrder == order,
                             onClick = {
-                                viewModel.setSortOrder(order)
+                                onSetSortOrder(order)
                                 showSortSheet = false
                             },
                             colors = RadioButtonDefaults.colors(selectedColor = palette.primary),
@@ -554,7 +595,7 @@ fun AccountTransactionsScreen(
                         val s = pickerState.selectedStartDateMillis
                         val e = pickerState.selectedEndDateMillis ?: s
                         if (s != null && e != null) {
-                            viewModel.setCustomDateRange(s, e)
+                            onSetCustomDateRange(s, e)
                         }
                         showDateRangeDialog = false
                     }
@@ -574,7 +615,7 @@ fun AccountTransactionsScreen(
 
     uiState.inspectedTx?.let { tx ->
         MatteBottomSheet(
-            onDismissRequest = viewModel::dismissInspection,
+            onDismissRequest = onDismissInspection,
         ) {
             Column(
                 modifier = Modifier
@@ -625,7 +666,7 @@ fun AccountTransactionsScreen(
                         selected = true,
                         onClick = {
                             val tid = tx.threadId
-                            viewModel.dismissInspection()
+                            onDismissInspection()
                             onOpenThread(tid)
                         },
                     )

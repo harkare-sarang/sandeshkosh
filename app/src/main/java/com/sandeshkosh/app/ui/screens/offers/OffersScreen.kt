@@ -53,6 +53,19 @@ fun OffersScreen(
     viewModel: OffersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    OffersScreenContent(
+        uiState = uiState,
+        onSelectCategory = viewModel::selectCategory,
+        onOpenThread = onOpenThread,
+    )
+}
+
+@Composable
+internal fun OffersScreenContent(
+    uiState: OffersUiState,
+    onSelectCategory: (OfferCategoryTab) -> Unit,
+    onOpenThread: (threadId: Long) -> Unit,
+) {
     val palette = LocalMattePalette.current
     val context = LocalContext.current
 
@@ -88,7 +101,7 @@ fun OffersScreen(
                         MattePill(
                             text = label,
                             selected = uiState.selectedCategory == tab,
-                            onClick = { viewModel.selectCategory(tab) },
+                            onClick = { onSelectCategory(tab) },
                         )
                     }
                 }

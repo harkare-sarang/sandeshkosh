@@ -103,9 +103,74 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val palette = LocalMattePalette.current
     val context = LocalContext.current
 
+    SettingsScreenContent(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onOpenBackupRestore = onOpenBackupRestore,
+        onOpenBlockedSenders = onOpenBlockedSenders,
+        onOpenCustomRules = onOpenCustomRules,
+        onOpenOfflineModels = onOpenOfflineModels,
+        onSetThemeMode = viewModel::setThemeMode,
+        onSetShowOffersTab = viewModel::setShowOffersTab,
+        onSetProtectStarredMessages = viewModel::setProtectStarredMessages,
+        onRunAutoCleanupNow = {
+            viewModel.runAutoCleanupNow()
+            Toast.makeText(context, context.getString(R.string.settings_cleanup_scheduled), Toast.LENGTH_SHORT).show()
+        },
+        onRescanAndCleanReminders = {
+            viewModel.rescanAndCleanReminders()
+            Toast.makeText(context, context.getString(R.string.settings_rescan_started), Toast.LENGTH_SHORT).show()
+        },
+        onSetBiometricFinanceLock = viewModel::setBiometricFinanceLock,
+        onSetAppLanguage = { lang ->
+            viewModel.setAppLanguage(lang)
+            val locales = if (lang == AppLanguage.SYSTEM) {
+                LocaleListCompat.getEmptyLocaleList()
+            } else {
+                LocaleListCompat.forLanguageTags(lang.tag)
+            }
+            AppCompatDelegate.setApplicationLocales(locales)
+        },
+        onSetFontSize = viewModel::setFontSize,
+        onSetSwipeRightAction = viewModel::setSwipeRightAction,
+        onSetSwipeLeftAction = viewModel::setSwipeLeftAction,
+        onSetOtpRetentionDays = viewModel::setOtpRetentionDays,
+        onSetPromoRetentionDays = viewModel::setPromoRetentionDays,
+        onSetPreferredSimSubId = viewModel::setPreferredSimSubId,
+        onSetNotifPersonalEnabled = viewModel::setNotifPersonalEnabled,
+        onSetNotifTxEnabled = viewModel::setNotifTxEnabled,
+        onSetNotifPromoEnabled = viewModel::setNotifPromoEnabled,
+    )
+}
+
+@Composable
+internal fun SettingsScreenContent(
+    uiState: SettingsUiState,
+    onBackClick: () -> Unit = {},
+    onOpenBackupRestore: () -> Unit = {},
+    onOpenBlockedSenders: () -> Unit = {},
+    onOpenCustomRules: () -> Unit = {},
+    onOpenOfflineModels: () -> Unit = {},
+    onSetThemeMode: (AppThemeMode) -> Unit = {},
+    onSetShowOffersTab: (Boolean) -> Unit = {},
+    onSetProtectStarredMessages: (Boolean) -> Unit = {},
+    onRunAutoCleanupNow: () -> Unit = {},
+    onRescanAndCleanReminders: () -> Unit = {},
+    onSetBiometricFinanceLock: (Boolean) -> Unit = {},
+    onSetAppLanguage: (AppLanguage) -> Unit = {},
+    onSetFontSize: (AppFontSize) -> Unit = {},
+    onSetSwipeRightAction: (SwipeAction) -> Unit = {},
+    onSetSwipeLeftAction: (SwipeAction) -> Unit = {},
+    onSetOtpRetentionDays: (Int) -> Unit = {},
+    onSetPromoRetentionDays: (Int) -> Unit = {},
+    onSetPreferredSimSubId: (Int) -> Unit = {},
+    onSetNotifPersonalEnabled: (Boolean) -> Unit = {},
+    onSetNotifTxEnabled: (Boolean) -> Unit = {},
+    onSetNotifPromoEnabled: (Boolean) -> Unit = {},
+) {
+    val palette = LocalMattePalette.current
     var activeSheet by remember { mutableStateOf<SettingsSheet?>(null) }
     var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
 
@@ -132,7 +197,7 @@ fun SettingsScreen(
                             // 4-Option Segmented Theme Selector
                             ThemeSegmentedSelector(
                                 selected = uiState.themeMode,
-                                onSelect = { viewModel.setThemeMode(it) },
+                                onSelect = onSetThemeMode,
                             )
 
                             if (uiState.themeMode == AppThemeMode.SYSTEM) {
@@ -161,7 +226,7 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_show_offers_tab),
                                 subtitle = stringResource(R.string.settings_show_offers_sub),
                                 checked = uiState.showOffersTab,
-                                onCheckedChange = viewModel::setShowOffersTab,
+                                onCheckedChange = onSetShowOffersTab,
                             )
 
                             MatteDivider()
@@ -229,28 +294,19 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_protect_starred),
                                 subtitle = stringResource(R.string.settings_protect_starred_sub),
                                 checked = uiState.protectStarred,
-                                onCheckedChange = viewModel::setProtectStarredMessages,
+                                onCheckedChange = onSetProtectStarredMessages,
                             )
                             MatteDivider()
-                            // Two full-width stacked clickable rows (never side-by-side)
-                            val cleanupScheduledText = stringResource(R.string.settings_cleanup_scheduled)
                             SettingsActionRow(
                                 icon = Icons.Rounded.CleaningServices,
                                 title = stringResource(R.string.settings_run_cleanup_now),
-                                onClick = {
-                                    viewModel.runAutoCleanupNow()
-                                    Toast.makeText(context, cleanupScheduledText, Toast.LENGTH_SHORT).show()
-                                },
+                                onClick = onRunAutoCleanupNow,
                             )
                             MatteDivider()
-                            val rescanStartedText = stringResource(R.string.settings_rescan_started)
                             SettingsActionRow(
                                 icon = Icons.Rounded.Refresh,
                                 title = stringResource(R.string.settings_rescan_reminders),
-                                onClick = {
-                                    viewModel.rescanAndCleanReminders()
-                                    Toast.makeText(context, rescanStartedText, Toast.LENGTH_SHORT).show()
-                                },
+                                onClick = onRescanAndCleanReminders,
                             )
                         }
                     }
@@ -269,7 +325,7 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_require_fingerprint),
                                 subtitle = stringResource(R.string.settings_require_fingerprint_sub),
                                 checked = uiState.biometricFinanceLock,
-                                onCheckedChange = viewModel::setBiometricFinanceLock,
+                                onCheckedChange = onSetBiometricFinanceLock,
                             )
                             MatteDivider()
                             SettingsActionRow(
@@ -410,13 +466,7 @@ fun SettingsScreen(
                                         RoundedCornerShape(12.dp),
                                     )
                                     .clickable {
-                                        viewModel.setAppLanguage(lang)
-                                        val locales = if (lang == AppLanguage.SYSTEM) {
-                                            LocaleListCompat.getEmptyLocaleList()
-                                        } else {
-                                            LocaleListCompat.forLanguageTags(lang.tag)
-                                        }
-                                        AppCompatDelegate.setApplicationLocales(locales)
+                                        onSetAppLanguage(lang)
                                         activeSheet = null
                                     }
                                     .padding(horizontal = 14.dp, vertical = 11.dp),
@@ -457,7 +507,7 @@ fun SettingsScreen(
                         options = AppFontSize.entries.map { it to fontSizeLabel(it) },
                         selected = uiState.fontSize,
                         onSelect = {
-                            viewModel.setFontSize(it)
+                            onSetFontSize(it)
                             activeSheet = null
                         },
                     )
@@ -469,7 +519,7 @@ fun SettingsScreen(
                         options = SwipeAction.entries.map { it to swipeActionFullLabel(it) },
                         selected = uiState.swipeRightAction,
                         onSelect = {
-                            viewModel.setSwipeRightAction(it)
+                            onSetSwipeRightAction(it)
                             activeSheet = null
                         },
                     )
@@ -481,7 +531,7 @@ fun SettingsScreen(
                         options = SwipeAction.entries.map { it to swipeActionFullLabel(it) },
                         selected = uiState.swipeLeftAction,
                         onSelect = {
-                            viewModel.setSwipeLeftAction(it)
+                            onSetSwipeLeftAction(it)
                             activeSheet = null
                         },
                     )
@@ -494,7 +544,7 @@ fun SettingsScreen(
                         options = dayOptions.map { it to retentionLabel(it) },
                         selected = uiState.otpRetentionDays,
                         onSelect = {
-                            viewModel.setOtpRetentionDays(it)
+                            onSetOtpRetentionDays(it)
                             activeSheet = null
                         },
                     )
@@ -507,7 +557,7 @@ fun SettingsScreen(
                         options = dayOptions.map { it to retentionLabel(it) },
                         selected = uiState.promoRetentionDays,
                         onSelect = {
-                            viewModel.setPromoRetentionDays(it)
+                            onSetPromoRetentionDays(it)
                             activeSheet = null
                         },
                     )
@@ -525,7 +575,7 @@ fun SettingsScreen(
                         options = simOptions,
                         selected = uiState.preferredSimSubId,
                         onSelect = {
-                            viewModel.setPreferredSimSubId(it)
+                            onSetPreferredSimSubId(it)
                             activeSheet = null
                         },
                     )
@@ -549,7 +599,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_notif_personal),
                             subtitle = null,
                             checked = uiState.notifPersonalEnabled,
-                            onCheckedChange = viewModel::setNotifPersonalEnabled,
+                            onCheckedChange = onSetNotifPersonalEnabled,
                         )
                         MatteDivider()
                         SettingsSwitchRow(
@@ -557,7 +607,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_notif_tx),
                             subtitle = null,
                             checked = uiState.notifTxEnabled,
-                            onCheckedChange = viewModel::setNotifTxEnabled,
+                            onCheckedChange = onSetNotifTxEnabled,
                         )
                         MatteDivider()
                         SettingsSwitchRow(
@@ -565,7 +615,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_notif_promo),
                             subtitle = null,
                             checked = uiState.notifPromoEnabled,
-                            onCheckedChange = viewModel::setNotifPromoEnabled,
+                            onCheckedChange = onSetNotifPromoEnabled,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                     }

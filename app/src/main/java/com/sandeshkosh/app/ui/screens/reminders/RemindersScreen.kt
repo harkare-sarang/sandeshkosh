@@ -74,6 +74,25 @@ fun RemindersScreen(
     viewModel: RemindersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    RemindersScreenContent(
+        uiState = uiState,
+        onOpenThread = onOpenThread,
+        onOpenAskAi = onOpenAskAi,
+        onSelectTab = viewModel::selectTab,
+        onSetCompleted = viewModel::setCompleted,
+        onAddCustomReminder = viewModel::addCustomReminder,
+    )
+}
+
+@Composable
+internal fun RemindersScreenContent(
+    uiState: RemindersUiState,
+    onOpenThread: (threadId: Long) -> Unit,
+    onOpenAskAi: () -> Unit = {},
+    onSelectTab: (ReminderTab) -> Unit = {},
+    onSetCompleted: (id: Long, completed: Boolean) -> Unit = { _, _ -> },
+    onAddCustomReminder: (title: String, subtitle: String, dueDateText: String) -> Unit = { _, _, _ -> },
+) {
     val palette = LocalMattePalette.current
     val context = LocalContext.current
     var showAddSheet by remember { mutableStateOf(false) }
@@ -120,7 +139,7 @@ fun RemindersScreen(
                                 MattePill(
                                     text = label,
                                     selected = uiState.selectedTab == tab,
-                                    onClick = { viewModel.selectTab(tab) },
+                                    onClick = { onSelectTab(tab) },
                                 )
                             }
                         }
@@ -156,7 +175,7 @@ fun RemindersScreen(
                         val forwardBillTitle = stringResource(R.string.reminders_forward_bill)
                         ReminderCard(
                             reminder = item,
-                            onToggleCompleted = { viewModel.setCompleted(item.id, !item.isCompleted) },
+                            onToggleCompleted = { onSetCompleted(item.id, !item.isCompleted) },
                             onCopyCode = { code, label ->
                                 val cb = context.getSystemService(ClipboardManager::class.java)
                                 cb?.setPrimaryClip(ClipData.newPlainText(label, code))
@@ -251,7 +270,7 @@ fun RemindersScreen(
                         selected = true,
                         onClick = {
                             if (title.isNotBlank()) {
-                                viewModel.addCustomReminder(title, note, due)
+                                onAddCustomReminder(title, note, due)
                                 showAddSheet = false
                             }
                         },

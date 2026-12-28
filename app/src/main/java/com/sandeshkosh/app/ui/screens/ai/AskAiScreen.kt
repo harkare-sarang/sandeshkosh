@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -154,6 +155,41 @@ fun AskAiScreen(
         }.onFailure { viewModel.onBiometricUnlocked(pendingQuery) }
     }
 
+    AskAiScreenContent(
+        uiState = uiState,
+        listState = listState,
+        onBackClick = onBackClick,
+        onOpenModelManager = onOpenModelManager,
+        onOpenThread = onOpenThread,
+        onClearChat = viewModel::clearChat,
+        onInspectTransaction = viewModel::inspectTransaction,
+        onDismissInspection = viewModel::dismissInspection,
+        onSendQuery = viewModel::sendQuery,
+        onUpdateInput = viewModel::updateInput,
+        onStopGeneration = viewModel::stopGeneration,
+        onTriggerBiometricUnlock = ::triggerBiometricUnlock,
+    )
+}
+
+@Composable
+internal fun AskAiScreenContent(
+    uiState: AskAiUiState,
+    listState: LazyListState = rememberLazyListState(),
+    onBackClick: () -> Unit = {},
+    onOpenModelManager: () -> Unit = {},
+    onOpenThread: (threadId: Long) -> Unit = {},
+    onClearChat: () -> Unit = {},
+    onInspectTransaction: (TxCardItem) -> Unit = {},
+    onDismissInspection: () -> Unit = {},
+    onSendQuery: (String?) -> Unit = {},
+    onUpdateInput: (String) -> Unit = {},
+    onStopGeneration: () -> Unit = {},
+    onTriggerBiometricUnlock: (String) -> Unit = {},
+) {
+    val palette = LocalMattePalette.current
+    var expandedTransactionsCard by remember { mutableStateOf<AgentCardPayload.TransactionsCard?>(null) }
+    val triggerBiometricUnlock = onTriggerBiometricUnlock
+
     MatteScreenContainer {
         Column(
             modifier = Modifier
@@ -193,7 +229,7 @@ fun AskAiScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    IconButton(onClick = viewModel::clearChat) {
+                    IconButton(onClick = onClearChat) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteOutline,
                             contentDescription = stringResource(R.string.action_delete),
@@ -285,7 +321,7 @@ fun AskAiScreen(
                             msg.cards.forEach { card ->
                                 AgentCardRenderer(
                                     card = card,
-                                    onTxClick = viewModel::inspectTransaction,
+                                    onTxClick = onInspectTransaction,
                                     onExpandTx = { expandedTransactionsCard = it },
                                     onUnlockBiometric = { pending -> triggerBiometricUnlock(pending) },
                                     onOpenThread = onOpenThread,
@@ -314,7 +350,7 @@ fun AskAiScreen(
                     MattePill(
                         text = prompt,
                         selected = false,
-                        onClick = { viewModel.sendQuery(prompt) },
+                        onClick = { onSendQuery(prompt) },
                     )
                 }
             }
@@ -334,7 +370,7 @@ fun AskAiScreen(
             ) {
                 BasicTextField(
                     value = uiState.inputText,
-                    onValueChange = viewModel::updateInput,
+                    onValueChange = onUpdateInput,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.onSurface),
                     cursorBrush = SolidColor(palette.primary),
                     maxLines = 3,
@@ -363,9 +399,9 @@ fun AskAiScreen(
                         )
                         .clickable(enabled = uiState.isGenerating || canSend) {
                             if (uiState.isGenerating) {
-                                viewModel.stopGeneration()
+                                onStopGeneration()
                             } else {
-                                viewModel.sendQuery()
+                                onSendQuery(null)
                             }
                         },
                     contentAlignment = Alignment.Center,
@@ -405,7 +441,7 @@ fun AskAiScreen(
                             tx = tx,
                             onClick = {
                                 expandedTransactionsCard = null
-                                viewModel.inspectTransaction(tx)
+                                onInspectTransaction(tx)
                             },
                         )
                     }
@@ -415,7 +451,7 @@ fun AskAiScreen(
     }
 
     uiState.inspectedTx?.let { tx ->
-        MatteBottomSheet(onDismissRequest = viewModel::dismissInspection) {
+        MatteBottomSheet(onDismissRequest = onDismissInspection) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -465,7 +501,7 @@ fun AskAiScreen(
                         selected = true,
                         onClick = {
                             val tid = tx.threadId
-                            viewModel.dismissInspection()
+                            onDismissInspection()
                             onOpenThread(tid)
                         },
                     )

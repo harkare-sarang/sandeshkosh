@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.roborazzi)
 }
 
 ksp {
@@ -106,6 +107,16 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { testTask ->
+                testTask.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                val runScreenshots = gradle.startParameter.taskNames.any {
+                    it.contains("Roborazzi", ignoreCase = true) ||
+                        it.contains("Screenshot", ignoreCase = true)
+                } || project.hasProperty("includeScreenshots")
+                if (!runScreenshots) {
+                    testTask.exclude("**/screenshots/**")
+                }
+            }
         }
     }
 
@@ -178,11 +189,36 @@ dependencies {
 
     // Debug & Tests
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.truth)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+}
+
+roborazzi {
+    outputDir.set(file("build/outputs/roborazzi"))
+}
+
+tasks.register("generateStoreScreenshots") {
+    group = "verification"
+    description = "Generate Light, Dark, and AMOLED screenshots for all SandeshKosh screens using Roborazzi."
+    dependsOn("recordRoborazziDebug")
+}
+
+tasks.register<Copy>("publishCuratedScreenshots") {
+    group = "verification"
+    description = "Copy generated screenshots from app/build/outputs/roborazzi into docs/screenshots/."
+    dependsOn("generateStoreScreenshots")
+    from(layout.buildDirectory.dir("outputs/roborazzi"))
+    into(rootProject.file("docs/screenshots"))
 }
 
 configurations.configureEach {
