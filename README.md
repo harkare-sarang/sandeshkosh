@@ -2,7 +2,7 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/harkare-sarang/sandeshkosh)](https://github.com/harkare-sarang/sandeshkosh/releases/latest)
 [![PR Quality Gate](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/harkare-sarang/sandeshkosh/actions/workflows/pr-checks.yml)
-[![License](https://img.shields.io/github/license/harkare-sarang/sandeshkosh)](https://github.com/harkare-sarang/sandeshkosh)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?logo=android&logoColor=white)
 ![Zero Internet Permission](https://img.shields.io/badge/INTERNET_Permission-None-15803D)
 
@@ -154,6 +154,10 @@ cd sandeshkosh
 
 ---
 
-## Feedback, Bank SMS Requests & License
+## Feedback & Bank SMS Requests
 - **Unparsed Bank / Biller SMS?** Open an issue in **[GitHub Issues](https://github.com/harkare-sarang/sandeshkosh/issues)** with a **redacted** SMS example (replace account numbers, OTPs, and personal details with `XXXX`) and the sender ID (e.g., `AX-HDFCBK-S`).
-- **License:** No `LICENSE` file has been added to the repository root yet.
+
+---
+
+## License
+SandeshKosh is licensed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE). Copyright © 2026 Sarang Harkare.
