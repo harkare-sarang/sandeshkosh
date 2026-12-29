@@ -154,6 +154,7 @@ class SandeshKoshScreenshotTest(
                         }
                         "09-ask-ai-locked" -> AskAiScreenContent(uiState = FakeScreenshotFixtures.askAiLockedUiState)
                         "10-ask-ai-spend-summary" -> AskAiScreenContent(uiState = FakeScreenshotFixtures.askAiSpendUiState)
+                        "10b-ask-ai-thinking" -> AskAiScreenContent(uiState = FakeScreenshotFixtures.askAiThinkingUiState)
                         "11-offline-models" -> OfflineModelManagerScreenContent(uiState = FakeScreenshotFixtures.offlineModelsUiState)
                         "12-settings" -> SettingsScreenContent(uiState = FakeScreenshotFixtures.settingsUiState)
                     }
@@ -193,6 +194,7 @@ class SandeshKoshScreenshotTest(
                 "08-offers",
                 "09-ask-ai-locked",
                 "10-ask-ai-spend-summary",
+                "10b-ask-ai-thinking",
                 "11-offline-models",
                 "12-settings",
             )

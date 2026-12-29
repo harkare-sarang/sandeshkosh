@@ -367,4 +367,19 @@
     <string name="detail_all_time_spend">ആകെ ചെലവ്</string>
     <string name="detail_last_month_spend">കഴിഞ്ഞ മാസത്തെ ചെലവ്</string>
     <string name="detail_available_balance_on">ലഭ്യമായ ബാലൻസ് • %1$s</string>
+    <string name="offers_subtitle_active">SMS-ൽ നിന്ന് എടുത്തത് • %1$d സജീവം</string>
+    <string name="offers_search_hint">ഓഫറുകൾ, ബ്രാൻഡുകൾ അല്ലെങ്കിൽ കോഡുകൾ തിരയുക…</string>
+    <string name="offers_more_active">കൂടുതൽ സജീവ ഓഫറുകൾ</string>
+    <string name="offers_featured_tag">പ്രത്യേക ഓഫർ</string>
+    <string name="offers_copy_code_btn">കോഡ് പകർത്തുക</string>
+    <string name="offers_copy_short">പകർത്തുക</string>
+    <string name="offers_view_short">കാണുക</string>
+    <string name="reminders_subtitle_count">SMS-ൽ നിന്ന് എടുത്തത് • %1$d ഇനങ്ങൾ</string>
+    <string name="ai_header_status_pill">100%% ഓൺ-ഡിവൈസ് • ഇന്റർനെറ്റ് ഇല്ല • %1$s</string>
+    <string name="ai_greeting_headline">നിങ്ങളുടെ SMS-നെക്കുറിച്ച് എന്തും ചോദിക്കൂ</string>
+    <string name="ai_privacy_verified_footer">സ്വകാര്യത പരിശോധിച്ചു: പൂർണ്ണ പ്രോസസ്സിംഗ് നിങ്ങളുടെ ഫോണിൽ</string>
+    <string name="ai_processing_searching">പ്രാദേശിക SMS ലെഡ്ജർ തിരയുന്നു…</string>
+    <string name="ai_processing_computing">കൃത്യമായ തുക കണക്കാക്കുന്നു…</string>
+    <string name="ai_processing_formatting">ഉത്തരം തയ്യാറാക്കുന്നു…</string>
+    <string name="ai_processing_sub">100%% ഓഫ്‌ലൈൻ • %1$s</string>
 </resources>

@@ -65,6 +65,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -350,6 +353,7 @@ internal fun InboxScreenContent(
                             text = stringResource(tab.labelRes),
                             selected = uiState.selectedTab == tab,
                             badgeCount = count,
+                            showSelectedDot = true,
                             onClick = { onSelectTab(tab) },
                         )
                     }
@@ -559,21 +563,36 @@ internal fun InboxScreenContent(
                 }
             }
 
-            // Matte Compose FAB positioned cleanly above FloatingPillBottomBar
+            // Luminous Warm Gradient Compose FAB positioned cleanly above FloatingPillBottomBar
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 18.dp, bottom = 92.dp)
                     .size(56.dp)
+                    .shadow(
+                        elevation = if (palette.isAmoled) 0.dp else 14.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.accentGradientEnd.copy(alpha = 0.45f),
+                        spotColor = palette.accentGradientEnd.copy(alpha = 0.48f),
+                    )
                     .clip(CircleShape)
-                    .background(palette.primary)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(palette.accentGradientStart, palette.accentGradientEnd)
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = if (palette.isDark) 0.22f else 0.45f),
+                        shape = CircleShape,
+                    )
                     .clickable(onClick = onComposeClick),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.inbox_new_message_cd),
-                    tint = palette.onPrimary,
+                    tint = Color.White,
                     modifier = Modifier.size(24.dp),
                 )
             }
@@ -769,7 +788,7 @@ private fun ThreadMatteRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isSelected) palette.accentContainer else palette.canvas)
+            .background(if (isSelected) palette.accentContainer else Color.Transparent)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

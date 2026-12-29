@@ -367,4 +367,19 @@
     <string name="detail_all_time_spend">ਕੁੱਲ ਖਰਚ</string>
     <string name="detail_last_month_spend">ਪਿਛਲੇ ਮਹੀਨੇ ਦਾ ਖਰਚ</string>
     <string name="detail_available_balance_on">ਉਪਲਬਧ ਬੈਲੰਸ • %1$s</string>
+    <string name="offers_subtitle_active">SMS ਤੋਂ ਆਪਣੇ-ਆਪ ਕੱਢੇ ਗਏ • %1$d ਸਰਗਰਮ</string>
+    <string name="offers_search_hint">ਆਫ਼ਰ, ਬ੍ਰਾਂਡ ਜਾਂ ਕੋਡ ਖੋਜੋ…</string>
+    <string name="offers_more_active">ਹੋਰ ਸਰਗਰਮ ਆਫ਼ਰ</string>
+    <string name="offers_featured_tag">ਖ਼ਾਸ ਆਫ਼ਰ</string>
+    <string name="offers_copy_code_btn">ਕੋਡ ਕਾਪੀ ਕਰੋ</string>
+    <string name="offers_copy_short">ਕਾਪੀ</string>
+    <string name="offers_view_short">ਵੇਖੋ</string>
+    <string name="reminders_subtitle_count">SMS ਤੋਂ ਆਪਣੇ-ਆਪ ਕੱਢੇ ਗਏ • %1$d ਆਈਟਮ</string>
+    <string name="ai_header_status_pill">100%% ਔਨ-ਡਿਵਾਈਸ • ਜ਼ੀਰੋ ਇੰਟਰਨੈੱਟ • %1$s</string>
+    <string name="ai_greeting_headline">ਆਪਣੇ SMS ਬਾਰੇ ਕੁਝ ਵੀ ਪੁੱਛੋ</string>
+    <string name="ai_privacy_verified_footer">ਗੋਪਨੀਯਤਾ ਪ੍ਰਮਾਣਿਤ: ਸਾਰੀ ਪ੍ਰਕਿਰਿਆ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ</string>
+    <string name="ai_processing_searching">ਸਥਾਨਕ SMS ਲੇਜਰ ਖੋਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…</string>
+    <string name="ai_processing_computing">ਫ਼ੋਨ ਤੇ ਸਹੀ ਜੋੜ ਗਿਣਿਆ ਜਾ ਰਿਹਾ ਹੈ…</string>
+    <string name="ai_processing_formatting">ਜਵਾਬ ਤਿਆਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…</string>
+    <string name="ai_processing_sub">100%% ਔਫ਼ਲਾਈਨ • %1$s</string>
 </resources>

@@ -367,4 +367,19 @@
     <string name="detail_all_time_spend">మొత్తం ఖర్చు</string>
     <string name="detail_last_month_spend">గత నెల ఖర్చు</string>
     <string name="detail_available_balance_on">అందుబాటు బ్యాలెన్స్ • %1$s</string>
+    <string name="offers_subtitle_active">SMS నుండి సేకరించబడినవి • %1$d సక్రియం</string>
+    <string name="offers_search_hint">ఆఫర్లు, బ్రాండ్లు లేదా కోడ్‌లను శోధించండి…</string>
+    <string name="offers_more_active">మరిన్ని సక్రియ ఆఫర్లు</string>
+    <string name="offers_featured_tag">ప్రత్యేక ఆఫర్</string>
+    <string name="offers_copy_code_btn">కోడ్ కాపీ చేయండి</string>
+    <string name="offers_copy_short">కాపీ</string>
+    <string name="offers_view_short">చూడండి</string>
+    <string name="reminders_subtitle_count">SMS నుండి సేకరించబడినవి • %1$d అంశాలు</string>
+    <string name="ai_header_status_pill">100%% ఆన్-డివైస్ • జీరో ఇంటర్నెట్ • %1$s</string>
+    <string name="ai_greeting_headline">మీ SMS గురించి ఏదైనా అడగండి</string>
+    <string name="ai_privacy_verified_footer">గోప్యత ధృవీకరించబడింది: పూర్తి ప్రాసెసింగ్ మీ ఫోన్‌లోనే</string>
+    <string name="ai_processing_searching">స్థానిక SMS లెడ్జర్‌ను శోధిస్తోంది…</string>
+    <string name="ai_processing_computing">ఖచ్చితమైన మొత్తాలను లెక్కిస్తోంది…</string>
+    <string name="ai_processing_formatting">సమాధానం సిద్ధం చేస్తోంది…</string>
+    <string name="ai_processing_sub">100%% ఆఫ్‌లైన్ • %1$s</string>
 </resources>

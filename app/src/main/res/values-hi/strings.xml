@@ -367,4 +367,19 @@
     <string name="detail_all_time_spend">कुल खर्च</string>
     <string name="detail_last_month_spend">पिछले महीने का खर्च</string>
     <string name="detail_available_balance_on">उपलब्ध बैलेंस • %1$s</string>
+    <string name="offers_subtitle_active">SMS से स्वतः निकाले गए • %1$d सक्रिय</string>
+    <string name="offers_search_hint">ऑफ़र, ब्रांड या कोड खोजें…</string>
+    <string name="offers_more_active">अन्य सक्रिय ऑफ़र</string>
+    <string name="offers_featured_tag">विशेष ऑफ़र</string>
+    <string name="offers_copy_code_btn">कोड कॉपी करें</string>
+    <string name="offers_copy_short">कॉपी</string>
+    <string name="offers_view_short">देखें</string>
+    <string name="reminders_subtitle_count">SMS से स्वतः निकाले गए • %1$d आइटम</string>
+    <string name="ai_header_status_pill">100%% ऑन-डिवाइस • ज़ीरो इंटरनेट • %1$s</string>
+    <string name="ai_greeting_headline">अपने SMS के बारे में कुछ भी पूछें</string>
+    <string name="ai_privacy_verified_footer">गोपनीयता सत्यापित: पूरी प्रोसेसिंग आपके फ़ोन पर</string>
+    <string name="ai_processing_searching">स्थानीय SMS लेजर खोज रहा है…</string>
+    <string name="ai_processing_computing">फ़ोन पर सटीक योग निकाल रहा है…</string>
+    <string name="ai_processing_formatting">उत्तर तैयार कर रहा है…</string>
+    <string name="ai_processing_sub">100%% ऑफ़लाइन • %1$s</string>
 </resources>

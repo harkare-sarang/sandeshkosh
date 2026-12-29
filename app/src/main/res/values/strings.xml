@@ -367,4 +367,19 @@
     <string name="detail_all_time_spend">ALL-TIME SPEND</string>
     <string name="detail_last_month_spend">LAST MONTH SPEND</string>
     <string name="detail_available_balance_on">AVAILABLE BALANCE • %1$s</string>
+    <string name="offers_subtitle_active">Auto-extracted from SMS • %1$d Active</string>
+    <string name="offers_search_hint">Search offers, brands, or codes…</string>
+    <string name="offers_more_active">MORE ACTIVE OFFERS</string>
+    <string name="offers_featured_tag">FEATURED OFFER</string>
+    <string name="offers_copy_code_btn">Copy Code</string>
+    <string name="offers_copy_short">Copy</string>
+    <string name="offers_view_short">View</string>
+    <string name="reminders_subtitle_count">Auto-extracted from SMS • %1$d Items</string>
+    <string name="ai_header_status_pill">100%% On-Device • Zero Internet • %1$s</string>
+    <string name="ai_greeting_headline">Ask anything about your SMS</string>
+    <string name="ai_privacy_verified_footer">Privacy verified: processing entirely on your phone</string>
+    <string name="ai_processing_searching">Searching local SMS ledger…</string>
+    <string name="ai_processing_computing">Computing exact totals on-device…</string>
+    <string name="ai_processing_formatting">Preparing answer…</string>
+    <string name="ai_processing_sub">100%% Offline • %1$s</string>
 </resources>

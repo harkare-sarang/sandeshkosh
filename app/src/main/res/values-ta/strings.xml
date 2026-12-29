@@ -367,4 +367,19 @@
     <string name="detail_all_time_spend">மொத்த செலவு</string>
     <string name="detail_last_month_spend">கடந்த மாத செலவு</string>
     <string name="detail_available_balance_on">இருப்பு • %1$s</string>
+    <string name="offers_subtitle_active">SMS இலிருந்து எடுக்கப்பட்டது • %1$d செயலில்</string>
+    <string name="offers_search_hint">சலுகைகள், பிராண்டுகள் அல்லது குறியீடுகளைத் தேடு…</string>
+    <string name="offers_more_active">மேலும் செயலில் உள்ள சலுகைகள்</string>
+    <string name="offers_featured_tag">சிறப்பு சலுகை</string>
+    <string name="offers_copy_code_btn">குறியீட்டை நகலெடு</string>
+    <string name="offers_copy_short">நகலெடு</string>
+    <string name="offers_view_short">காண்க</string>
+    <string name="reminders_subtitle_count">SMS இலிருந்து எடுக்கப்பட்டது • %1$d உருப்படிகள்</string>
+    <string name="ai_header_status_pill">100%% சாதனத்தில் • இணையம் இல்லை • %1$s</string>
+    <string name="ai_greeting_headline">உங்கள் SMS பற்றி எதையும் கேளுங்கள்</string>
+    <string name="ai_privacy_verified_footer">தனியுரிமை சரிபார்க்கப்பட்டது: முழு செயலாக்கமும் உங்கள் போனில்</string>
+    <string name="ai_processing_searching">உள்ளூர் SMS லெட்ஜரைத் தேடுகிறது…</string>
+    <string name="ai_processing_computing">துல்லியமான தொகையைக் கணக்கிடுகிறது…</string>
+    <string name="ai_processing_formatting">பதிலைத் தயாரிக்கிறது…</string>
+    <string name="ai_processing_sub">100%% ஆஃப்லைன் • %1$s</string>
 </resources>

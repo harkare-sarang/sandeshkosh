@@ -594,6 +594,17 @@ object FakeScreenshotFixtures {
         ),
     )
 
+    val askAiThinkingUiState = AskAiUiState(
+        activeModelName = "Qwen3 1.7B",
+        requireFingerprintForBalances = true,
+        isBalanceRevealed = true,
+        isGenerating = true,
+        messages = listOf(
+            AskAiChatMessage(id = 1L, isUser = true, text = "How much did I spend on food delivery this month?", timestamp = offsetMinutes(1)),
+            AskAiChatMessage(id = 2L, isUser = false, text = "", timestamp = offsetMinutes(1), isStreaming = true),
+        ),
+    )
+
     val offlineModelsUiState = OfflineModelManagerUiState(
         activeEngineName = "Qwen3 1.7B (INT4)",
         activeSizeLabel = "932 MB",

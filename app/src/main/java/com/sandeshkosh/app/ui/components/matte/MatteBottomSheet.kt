@@ -63,7 +63,7 @@ fun MatteBottomSheet(
                     .fillMaxWidth()
                     .clip(sheetShape)
                     .background(palette.surfaceElevated)
-                    .border(1.dp, palette.border, sheetShape)
+                    .border(1.dp, palette.glassBorderStart, sheetShape)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
