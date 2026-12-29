@@ -41,7 +41,22 @@ A 100% offline, open-source alternative to Microsoft SMS Organizer for India —
   </tr>
 </table>
 
-> Browse all 36 generated screenshots (`12 screens × 3 themes`) in [`docs/screenshots/`](docs/screenshots) or see [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md).
+### Minimal OTP &amp; Color-Coded Transaction Notifications
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/light/13-notifications.jpg" alt="SandeshKosh Minimal OTP and Color-Coded Transaction Notifications in Light mode" width="350" /><br />
+      <sub><b>Minimal Notifications</b> (Light)</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/dark/13-notifications.jpg" alt="SandeshKosh Minimal OTP and Color-Coded Transaction Notifications in Dark mode" width="350" /><br />
+      <sub><b>Minimal Notifications</b> (Dark)</sub>
+    </td>
+  </tr>
+</table>
+
+> Browse all generated screenshots in [`docs/screenshots/`](docs/screenshots) or see [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md).
 
 ---
 
