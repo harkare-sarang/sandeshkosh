@@ -310,4 +310,6 @@
     <string name="ai_fast_mode_footer">LLM ಇಲ್ಲದೆಯೂ ಫಾಸ್ಟ್ ಮೋಡ್ 0 MB ನಲ್ಲಿ ತಕ್ಷಣ ಕೆಲಸ ಮಾಡುತ್ತದೆ.</string>
     <string name="ai_browser_info_body">SandeshKosh ಗೆ ಇಂಟರ್ನೆಟ್ ಅನುಮತಿ ಇಲ್ಲ. ಮಾಡೆಲ್ ಫೈಲ್‌ಗಳು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆದು ಸ್ಥಳೀಯವಾಗಿ ಆಮದು ಆಗುತ್ತವೆ.</string>
     <string name="backup_encryption_label">AES-256-GCM ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿದೆ</string>
+    <string name="finance_inactive_accounts">ನಿಷ್ಕ್ರಿಯ / ಹಳೆಯ ಖಾತೆಗಳು (%1$d)</string>
+    <string name="finance_last_txn_badge">ಕೊನೆಯ ವಹಿವಾಟು</string>
 </resources>

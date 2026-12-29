@@ -19,6 +19,7 @@ import com.sandeshkosh.app.data.parser.BillReconciliationEngine
 import com.sandeshkosh.app.data.parser.SmsIntent
 import com.sandeshkosh.app.data.parser.SmsIntentClassifier
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
+import com.sandeshkosh.app.domain.model.FinanceLedgerEngine
 import com.sandeshkosh.app.domain.model.SmsCategory
 import com.sandeshkosh.app.domain.parser.FinanceParser
 import com.sandeshkosh.app.domain.parser.ReminderParser
@@ -154,28 +155,30 @@ class ReminderSyncRepository @Inject constructor(
         val triples = allActive.map { msg ->
             Triple(msg.id, threads[msg.threadId]?.displayName ?: msg.address, msg)
         }
-        val rebuiltTxns = allActive.mapNotNull { msg ->
-            financeParser.parse(msg.address, msg.body)?.let { tx ->
-                FinancialTransactionEntity(
-                    sourceMessageId = msg.id,
-                    threadId = msg.threadId,
-                    bankName = tx.bankName,
-                    accountMask = tx.accountMask,
-                    accountType = tx.accountType.name,
-                    amountPaise = tx.amountPaise,
-                    direction = tx.direction.name,
-                    merchantOrCounterparty = tx.merchantOrCounterparty,
-                    paymentChannel = tx.paymentChannel,
-                    availableBalancePaise = tx.availableBalancePaise,
-                    referenceId = tx.referenceId,
-                    dedupKey = tx.dedupKey() ?: "MSG:${msg.id}",
-                    spendCategory = tx.spendCategory,
-                    timestamp = msg.timestamp,
-                    isBillSettlement = tx.isBillSettlement,
-                    isInternalTransfer = tx.isInternalTransfer,
-                )
+        val rebuiltTxns = FinanceLedgerEngine.reconcileTransactions(
+            allActive.mapNotNull { msg ->
+                financeParser.parse(msg.address, msg.body)?.let { tx ->
+                    FinancialTransactionEntity(
+                        sourceMessageId = msg.id,
+                        threadId = msg.threadId,
+                        bankName = tx.bankName,
+                        accountMask = tx.accountMask,
+                        accountType = tx.accountType.name,
+                        amountPaise = tx.amountPaise,
+                        direction = tx.direction.name,
+                        merchantOrCounterparty = tx.merchantOrCounterparty,
+                        paymentChannel = tx.paymentChannel,
+                        availableBalancePaise = tx.availableBalancePaise,
+                        referenceId = tx.referenceId,
+                        dedupKey = tx.dedupKey() ?: "MSG:${msg.id}",
+                        spendCategory = tx.spendCategory,
+                        timestamp = msg.timestamp,
+                        isBillSettlement = tx.isBillSettlement,
+                        isInternalTransfer = tx.isInternalTransfer,
+                    )
+                }
             }
-        }
+        )
         database.withTransaction {
             financialTransactionDao.deleteAll()
             if (rebuiltTxns.isNotEmpty()) {

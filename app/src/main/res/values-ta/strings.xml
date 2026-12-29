@@ -310,4 +310,6 @@
     <string name="ai_fast_mode_footer">LLM இல்லாமலும் விரைவு முறை 0 MB-இல் உடனே இயங்கும்.</string>
     <string name="ai_browser_info_body">SandeshKosh-க்கு இணைய அனுமதி இல்லை. மாதிரி கோப்புகள் உலாவியில் திறந்து பின்னர் உள்ளூரில் இறக்குமதி செய்யப்படுகின்றன.</string>
     <string name="backup_encryption_label">AES-256-GCM மறைகுறியாக்கம்</string>
+    <string name="finance_inactive_accounts">செயலற்ற / பழைய கணக்குகள் (%1$d)</string>
+    <string name="finance_last_txn_badge">கடைசி பரிவர்த்தனை</string>
 </resources>

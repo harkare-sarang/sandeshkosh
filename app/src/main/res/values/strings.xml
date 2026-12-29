@@ -310,4 +310,6 @@
     <string name="ai_fast_mode_footer">Fast Mode works instantly with 0 MB even without an LLM.</string>
     <string name="ai_browser_info_body">SandeshKosh declares zero INTERNET permissions so your SMS can never leave your device. Model files open in your external browser and can then be imported locally via Import File.</string>
     <string name="backup_encryption_label">AES-256-GCM Encrypted</string>
+    <string name="finance_inactive_accounts">Inactive / Older accounts (%1$d)</string>
+    <string name="finance_last_txn_badge">Last txn</string>
 </resources>

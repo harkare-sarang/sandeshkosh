@@ -50,6 +50,7 @@ class UserPreferencesDataStore @Inject constructor(
         val BACKUP_WIFI_ONLY = booleanPreferencesKey("backup_wifi_only")
         val LAST_BACKUP_TIMESTAMP = longPreferencesKey("last_backup_timestamp")
         val REMINDER_ENGINE_VERSION = intPreferencesKey("reminder_engine_version")
+        val FINANCE_ENGINE_VERSION = intPreferencesKey("finance_engine_version")
 
         val NOTIF_PERSONAL_ENABLED = booleanPreferencesKey("notif_personal_enabled")
         val NOTIF_TX_ENABLED = booleanPreferencesKey("notif_tx_enabled")
@@ -140,6 +141,10 @@ class UserPreferencesDataStore @Inject constructor(
 
     val reminderEngineVersion: Flow<Int> = context.dataStore.data.map {
         it[Keys.REMINDER_ENGINE_VERSION] ?: 1
+    }
+
+    val financeEngineVersion: Flow<Int> = context.dataStore.data.map {
+        it[Keys.FINANCE_ENGINE_VERSION] ?: 1
     }
 
     val notifPersonalEnabled: Flow<Boolean> = context.dataStore.data.map {
@@ -251,6 +256,10 @@ class UserPreferencesDataStore @Inject constructor(
 
     suspend fun setReminderEngineVersion(version: Int) {
         context.dataStore.edit { it[Keys.REMINDER_ENGINE_VERSION] = version }
+    }
+
+    suspend fun setFinanceEngineVersion(version: Int) {
+        context.dataStore.edit { it[Keys.FINANCE_ENGINE_VERSION] = version }
     }
 
     suspend fun setNotifPersonalEnabled(enabled: Boolean) {

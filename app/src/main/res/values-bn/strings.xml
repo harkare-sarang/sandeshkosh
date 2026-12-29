@@ -310,4 +310,6 @@
     <string name="ai_fast_mode_footer">LLM ছাড়াই ফাস্ট মোড 0 MB-তে তাৎক্ষণিক কাজ করে।</string>
     <string name="ai_browser_info_body">সন্দেশকোষের কোনো ইন্টারনেট অনুমতি নেই। মডেল ফাইল ব্রাউজারে খুলে লোকালভাবে আমদানি করা যায়।</string>
     <string name="backup_encryption_label">AES-256-GCM এনক্রিপ্ট করা</string>
+    <string name="finance_inactive_accounts">নিষ্ক্রিয় / পুরানো অ্যাকাউন্ট (%1$d)</string>
+    <string name="finance_last_txn_badge">শেষ লেনদেন</string>
 </resources>

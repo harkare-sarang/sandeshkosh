@@ -310,4 +310,6 @@
     <string name="ai_fast_mode_footer">ફાસ્ટ મોડ LLM વિના પણ 0 MB માં તરત કામ કરે છે.</string>
     <string name="ai_browser_info_body">સંદેશકોશ પાસે ઇન્ટરનેટ પરવાનગી નથી. મૉડલ ફાઇલો બ્રાઉઝરમાં ખૂલે છે અને પછી લોકલ આયાત થાય છે.</string>
     <string name="backup_encryption_label">AES-256-GCM એન્ક્રિપ્ટેડ</string>
+    <string name="finance_inactive_accounts">નિષ્ક્રિય / જૂના ખાતા (%1$d)</string>
+    <string name="finance_last_txn_badge">છેલ્લો વ્યવહાર</string>
 </resources>
