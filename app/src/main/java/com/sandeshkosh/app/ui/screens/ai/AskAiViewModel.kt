@@ -1,5 +1,6 @@
 package com.sandeshkosh.app.ui.screens.ai
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sandeshkosh.app.data.ai.AgentSessionSecurityState
@@ -44,6 +45,7 @@ data class AskAiUiState(
 
 @HiltViewModel
 class AskAiViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val agent: OfflineFinanceAgent,
     modelManager: OfflineModelManager,
     private val smsRepository: TelephonySmsRepository,
@@ -51,8 +53,9 @@ class AskAiViewModel @Inject constructor(
     preferences: UserPreferencesDataStore,
 ) : ViewModel() {
 
+    private val initialPrompt: String = savedStateHandle.get<String>("initialPrompt").orEmpty()
     private val chatMessages = MutableStateFlow<List<AskAiChatMessage>>(emptyList())
-    private val inputText = MutableStateFlow("")
+    private val inputText = MutableStateFlow(initialPrompt)
     private val isGenerating = MutableStateFlow(false)
     private val inspectedPair = MutableStateFlow<Pair<TxCardItem, SmsMessageEntity?>?>(null)
     private var generationJob: Job? = null

@@ -1,11 +1,14 @@
 package com.sandeshkosh.app.data.repository
 
 import com.sandeshkosh.app.data.local.SandeshKoshDatabase
+import com.sandeshkosh.app.data.local.dao.CreditCardLimitDao
 import com.sandeshkosh.app.data.local.dao.FinancialTransactionDao
 import com.sandeshkosh.app.data.local.dao.ReminderDao
 import com.sandeshkosh.app.data.local.dao.SmsMessageDao
 import com.sandeshkosh.app.data.local.dao.SmsThreadDao
+import com.sandeshkosh.app.data.local.entity.CreditCardLimitEntity
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
+import com.sandeshkosh.app.data.local.entity.ReminderEntity
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
 import com.sandeshkosh.app.domain.model.FinanceHeroSummary
@@ -17,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -27,6 +31,7 @@ import javax.inject.Singleton
 class AccountRepository @Inject constructor(
     private val database: SandeshKoshDatabase,
     private val transactionDao: FinancialTransactionDao,
+    private val creditCardLimitDao: CreditCardLimitDao,
     private val reminderDao: ReminderDao,
     private val threadDao: SmsThreadDao,
     private val messageDao: SmsMessageDao,
@@ -36,17 +41,45 @@ class AccountRepository @Inject constructor(
     fun observeAllTransactions(): Flow<List<FinancialTransactionEntity>> =
         transactionDao.observeAll()
 
+    fun observeUpcomingReminders(): Flow<List<ReminderEntity>> =
+        reminderDao.observeUpcoming()
+
+    fun observeManualCreditLimits(): Flow<Map<String, Long>> =
+        creditCardLimitDao.observeAll().map { list ->
+            list.associate { it.accountKey to it.manualTotalLimitPaise }
+        }
+
+    suspend fun setManualCreditLimit(accountKey: String, limitPaise: Long) {
+        if (limitPaise <= 0L) {
+            creditCardLimitDao.deleteForAccount(accountKey)
+        } else {
+            creditCardLimitDao.upsert(
+                CreditCardLimitEntity(
+                    accountKey = accountKey,
+                    manualTotalLimitPaise = limitPaise,
+                    updatedAtMillis = System.currentTimeMillis(),
+                )
+            )
+        }
+    }
+
+    suspend fun clearManualCreditLimit(accountKey: String) {
+        creditCardLimitDao.deleteForAccount(accountKey)
+    }
+
     fun observeDiscoveredSections(): Flow<Map<FinanceSection, List<DiscoveredFinanceAccount>>> =
         combine(
             transactionDao.observeAll(),
             preferences.hiddenFinanceAccounts,
             threadDao.observeThreads(category = null, unreadOnly = true, starredOnly = false),
-        ) { allTx, hidden, unreadThreads ->
+            observeManualCreditLimits(),
+        ) { allTx, hidden, unreadThreads, manualLimits ->
             val unreadIds = unreadThreads.mapTo(mutableSetOf()) { it.threadId }
             FinanceLedgerEngine.discoverAccounts(
                 transactions = allTx,
                 hiddenKeys = hidden,
                 unreadThreadIds = unreadIds,
+                manualLimitsByAccountKey = manualLimits,
             )
         }
 
@@ -129,6 +162,6 @@ class AccountRepository @Inject constructor(
     }
 
     companion object {
-        const val CURRENT_FINANCE_ENGINE_VERSION = 2
+        const val CURRENT_FINANCE_ENGINE_VERSION = 3
     }
 }

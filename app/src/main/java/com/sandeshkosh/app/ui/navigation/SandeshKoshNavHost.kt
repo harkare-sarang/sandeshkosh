@@ -188,19 +188,29 @@ fun SandeshKoshNavHost(
                     onOpenThread = { threadId ->
                         navController.navigate(SandeshRoute.Conversation(threadId = threadId))
                     },
-                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
+                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi()) },
                 )
             }
 
             composable<SandeshRoute.Finance> {
                 FinanceScreen(
-                    onOpenAccountLedger = { accountKey ->
-                        navController.navigate(SandeshRoute.AccountTransactions(accountKey = accountKey))
+                    onOpenAccountLedger = { accountKey, revealed ->
+                        navController.navigate(
+                            SandeshRoute.AccountTransactions(
+                                accountKey = accountKey,
+                                revealed = revealed,
+                            )
+                        )
                     },
-                    onOpenAllTransactions = {
-                        navController.navigate(SandeshRoute.AccountTransactions(accountKey = ""))
+                    onOpenAllTransactions = { revealed ->
+                        navController.navigate(
+                            SandeshRoute.AccountTransactions(
+                                accountKey = "",
+                                revealed = revealed,
+                            )
+                        )
                     },
-                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
+                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi()) },
                     onOpenReminders = {
                         navController.navigate(SandeshRoute.Reminders) {
                             popUpTo<SandeshRoute.Messages> { saveState = true }
@@ -232,6 +242,16 @@ fun SandeshKoshNavHost(
                     onBackClick = { navController.popBackStack() },
                     onOpenThread = { threadId ->
                         navController.navigate(SandeshRoute.Conversation(threadId = threadId))
+                    },
+                    onOpenAskAi = { scopedPrompt ->
+                        navController.navigate(SandeshRoute.AskAi(initialPrompt = scopedPrompt))
+                    },
+                    onOpenReminders = {
+                        navController.navigate(SandeshRoute.Reminders) {
+                            popUpTo<SandeshRoute.Messages> { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     },
                 )
             }

@@ -295,14 +295,15 @@ class FinanceParser(
     private fun resolveMerchant(body: String, bankName: String, channel: String): String {
         for (pattern in merchantPatterns) {
             val m = pattern.matcher(body)
-            if (m.find()) {
-                val raw = m.group(1)?.trim().orEmpty()
-                if (raw.isNotBlank() && !raw.equals(bankName, ignoreCase = true)) {
-                    if (raw.contains("@")) {
-                        return raw.substringBefore("@").replaceFirstChar { it.uppercase() }
-                    }
-                    return raw.trimEnd('.', ',', ';')
+            while (m.find()) {
+                val raw = m.group(1)?.trim()?.trimEnd('.', ',', ';').orEmpty()
+                if (raw.isBlank()) continue
+                if (raw.equals(bankName, ignoreCase = true)) continue
+                if (NON_MERCHANT_ACCOUNT_FRAGMENT.containsMatchIn(raw)) continue
+                if (raw.contains("@")) {
+                    return raw.substringBefore("@").replaceFirstChar { it.uppercase() }
                 }
+                return raw
             }
         }
         return when (channel) {
@@ -407,6 +408,9 @@ class FinanceParser(
         private val PROXIMITY_DEBIT_CARD_REGEX = Regex("(?i)\\b(?:debit\\s+card|atm\\s+card|dc)\\b")
         private val PROXIMITY_BANK_ACCOUNT_REGEX = Regex("(?i)\\b(?:a/c|acct|account|savings|current)\\b")
         private val PROXIMITY_GENERIC_CARD_REGEX = Regex("(?i)\\bcard\\b")
+        private val NON_MERCHANT_ACCOUNT_FRAGMENT = Regex(
+            "(?i)(?:\\ba/c\\b|\\bacct\\b|\\baccount\\b|\\byour\\s+(?:bank|card|a/c)\\b|(?:xx+|\\*\\*)\\d{4})"
+        )
 
         fun fromJson(rawJson: String): FinanceParser =
             FinanceParser(json.decodeFromString(rawJson))

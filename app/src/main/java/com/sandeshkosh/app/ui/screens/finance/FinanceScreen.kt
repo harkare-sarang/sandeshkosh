@@ -98,8 +98,8 @@ import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
 
 @Composable
 fun FinanceScreen(
-    onOpenAccountLedger: (accountKey: String) -> Unit,
-    onOpenAllTransactions: () -> Unit,
+    onOpenAccountLedger: (accountKey: String, isBalanceRevealed: Boolean) -> Unit,
+    onOpenAllTransactions: (isBalanceRevealed: Boolean) -> Unit,
     onOpenAskAi: () -> Unit = {},
     onOpenReminders: () -> Unit = {},
     viewModel: FinanceViewModel = hiltViewModel(),
@@ -173,8 +173,8 @@ fun FinanceScreen(
 
     FinanceScreenContent(
         uiState = uiState,
-        onOpenAccountLedger = onOpenAccountLedger,
-        onOpenAllTransactions = onOpenAllTransactions,
+        onOpenAccountLedger = { key -> onOpenAccountLedger(key, uiState.isBalanceRevealed) },
+        onOpenAllTransactions = { onOpenAllTransactions(uiState.isBalanceRevealed) },
         onOpenAskAi = onOpenAskAi,
         onOpenReminders = onOpenReminders,
         onRequestBalanceReveal = ::requestBalanceReveal,

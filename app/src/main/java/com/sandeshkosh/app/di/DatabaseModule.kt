@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.sandeshkosh.app.data.local.SandeshKoshDatabase
+import com.sandeshkosh.app.data.local.dao.CreditCardLimitDao
 import com.sandeshkosh.app.data.local.dao.CustomRuleDao
 import com.sandeshkosh.app.data.local.dao.FinancialTransactionDao
 import com.sandeshkosh.app.data.local.dao.OfferDao
@@ -61,6 +62,21 @@ object DatabaseModule {
         }
     }
 
+    private val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `credit_card_limits` (
+                    `accountKey` TEXT NOT NULL,
+                    `manualTotalLimitPaise` INTEGER NOT NULL,
+                    `updatedAtMillis` INTEGER NOT NULL,
+                    PRIMARY KEY(`accountKey`)
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): SandeshKoshDatabase =
@@ -69,7 +85,7 @@ object DatabaseModule {
             SandeshKoshDatabase::class.java,
             SandeshKoshDatabase.DATABASE_NAME,
         )
-            .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+            .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
             .build()
 
     @Provides
@@ -92,4 +108,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCustomRuleDao(db: SandeshKoshDatabase): CustomRuleDao = db.customRuleDao()
+
+    @Provides
+    fun provideCreditCardLimitDao(db: SandeshKoshDatabase): CreditCardLimitDao = db.creditCardLimitDao()
 }

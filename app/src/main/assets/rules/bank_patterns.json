@@ -45,8 +45,9 @@
   "balanceRegex": "(?i)(?:avl\\.?\\s*(?:bal(?:ance)?|l(?:imi)?t)|avail\\.?\\s*(?:bal(?:ance)?|(?:credit\\s+)?l(?:imi)?t)|credit\\s+limit|bal(?:ance)?)\\s*[:\\-]?\\s*(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
   "referenceRegex": "(?i)(?:ref(?:\\s*no\\.?)?|utr|rrn|txn\\s*(?:id|no)|upi\\s*ref)[:\\s#\\-]*([A-Z0-9]{8,20})\\b",
   "merchantRegexes": [
+    "(?i)(?:credited\\s+to\\s+(?:vpa\\s+)?)([A-Za-z0-9 &._'@-]{2,40}?)(?=\\s+(?:on|via|ref|avl|bal|\\(|;)|\\.|;|$)",
     "(?i)(?:to\\s+vpa\\s+)([a-zA-Z0-9._-]+@[a-zA-Z0-9]+)",
-    "(?i)(?:to|at|towards|from)\\s+([A-Za-z0-9 &._'-]{2,32}?)(?=\\s+(?:on|via|ref|avl|bal|\\(|\\.|$))",
+    "(?i)(?:to|at|towards|from)\\s+([A-Za-z0-9 &._'-]{2,32}?)(?=\\s+(?:on|via|ref|avl|bal|\\(|;)|\\.|;|$)",
     "(?i)(?:vpa\\s+)([a-zA-Z0-9._-]+)"
   ],
   "spendCategoryKeywords": {
