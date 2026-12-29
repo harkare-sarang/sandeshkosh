@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">അക്കൗണ്ട് •••• %1$s • %2$d ഇടപാടുകൾ</string>
     <string name="detail_card_subtitle">ക്രെഡിറ്റ് കാർഡ് •••• %1$s • %2$d ഇടപാടുകൾ</string>
     <string name="detail_debit_card_subtitle">ഡെബിറ്റ് കാർഡ് •••• %1$s • %2$d ഇടപാടുകൾ</string>
+    <string name="finance_balance_on">ബാലൻസ് %1$s-ന്</string>
+    <string name="finance_no_balance_sms_date">ബാലൻസ് SMS ഇല്ല • %1$s</string>
+    <string name="finance_avl_limit_bullet">ലഭ്യമായ പരിധി • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">പരിധി SMS ഇല്ല • %1$s</string>
+    <string name="finance_inactive_cards">നിഷ്‌ക്രിയ / പഴയ കാർഡുകൾ (%1$d)</string>
+    <string name="detail_all_time_spend">ആകെ ചെലവ്</string>
+    <string name="detail_last_month_spend">കഴിഞ്ഞ മാസത്തെ ചെലവ്</string>
+    <string name="detail_available_balance_on">ലഭ്യമായ ബാലൻസ് • %1$s</string>
 </resources>

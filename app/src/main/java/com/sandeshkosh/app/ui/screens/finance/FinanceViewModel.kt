@@ -2,6 +2,7 @@ package com.sandeshkosh.app.ui.screens.finance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandeshkosh.app.data.ai.AgentSessionSecurityState
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.data.repository.AccountRepository
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
@@ -33,10 +34,9 @@ data class FinanceOverviewUiState(
 class FinanceViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
     private val preferences: UserPreferencesDataStore,
+    private val sessionSecurityState: AgentSessionSecurityState,
 ) : ViewModel() {
 
-    // Always OFF on cold start and reset on ON_STOP for privacy
-    private val isBalanceRevealed = MutableStateFlow(false)
     private val isRescanning = MutableStateFlow(false)
     private val statusMessage = MutableStateFlow<String?>(null)
 
@@ -55,7 +55,7 @@ class FinanceViewModel @Inject constructor(
         accountRepository.observeHeroSummary(),
         accountRepository.observeHiddenAccountCards(),
         preferences.biometricFinanceLock,
-        isBalanceRevealed,
+        sessionSecurityState.isBalanceRevealed,
         isRescanning,
         statusMessage,
     ) { values ->
@@ -85,11 +85,11 @@ class FinanceViewModel @Inject constructor(
     )
 
     fun setBalanceRevealed(revealed: Boolean) {
-        isBalanceRevealed.value = revealed
+        sessionSecurityState.setBalanceRevealed(revealed)
     }
 
     fun hideBalancesOnStop() {
-        isBalanceRevealed.value = false
+        sessionSecurityState.setBalanceRevealed(false)
     }
 
     fun hideAccount(accountKey: String) {

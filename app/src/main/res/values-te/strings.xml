@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">ఖాతా •••• %1$s • %2$d లావాదేవీలు</string>
     <string name="detail_card_subtitle">క్రెడిట్ కార్డ్ •••• %1$s • %2$d లావాదేవీలు</string>
     <string name="detail_debit_card_subtitle">డెబిట్ కార్డ్ •••• %1$s • %2$d లావాదేవీలు</string>
+    <string name="finance_balance_on">బ్యాలెన్స్ %1$s నాటికి</string>
+    <string name="finance_no_balance_sms_date">బ్యాలెన్స్ SMS లేదు • %1$s</string>
+    <string name="finance_avl_limit_bullet">అందుబాటు పరిమితి • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">పరిమితి SMS లేదు • %1$s</string>
+    <string name="finance_inactive_cards">నిష్క్రియ / పాత కార్డులు (%1$d)</string>
+    <string name="detail_all_time_spend">మొత్తం ఖర్చు</string>
+    <string name="detail_last_month_spend">గత నెల ఖర్చు</string>
+    <string name="detail_available_balance_on">అందుబాటు బ్యాలెన్స్ • %1$s</string>
 </resources>

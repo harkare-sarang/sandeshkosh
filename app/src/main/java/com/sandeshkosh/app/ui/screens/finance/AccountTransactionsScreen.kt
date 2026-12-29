@@ -69,7 +69,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,9 +93,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
@@ -136,17 +132,6 @@ fun AccountTransactionsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                viewModel.hideBalancesOnStop()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
 
     val bioTitle = stringResource(R.string.finance_biometric_title)
     val bioSubtitle = stringResource(R.string.finance_biometric_subtitle)
@@ -1039,7 +1024,11 @@ private fun BankAccountHeroGlassCard(
 ) {
     val palette = LocalMattePalette.current
     val hasTrueBalance = account?.statusLabel == AccountStatusLabel.AVBL_BAL_ON
-    val caption = if (hasTrueBalance) {
+    val caption = if (hasTrueBalance && account != null) {
+        val balDate = MessageDateTimeFormatter.formatShortDate(account.statusDateMillis)
+            .uppercase(Locale.ENGLISH)
+        stringResource(R.string.detail_available_balance_on, balDate)
+    } else if (hasTrueBalance) {
         stringResource(R.string.detail_available_balance)
     } else {
         stringResource(R.string.detail_latest_activity)
@@ -1223,10 +1212,11 @@ private fun CreditCardHeroGlassCard(
     onOpenReminders: () -> Unit,
 ) {
     val palette = LocalMattePalette.current
-    val spendCaption = if (duration == LedgerDuration.THIS_MONTH || duration == LedgerDuration.ALL_TIME) {
-        stringResource(R.string.detail_current_cycle_spend)
-    } else {
-        stringResource(R.string.detail_period_spend)
+    val spendCaption = when (duration) {
+        LedgerDuration.THIS_MONTH -> stringResource(R.string.detail_current_cycle_spend)
+        LedgerDuration.LAST_MONTH -> stringResource(R.string.detail_last_month_spend)
+        LedgerDuration.ALL_TIME -> stringResource(R.string.detail_all_time_spend)
+        else -> stringResource(R.string.detail_period_spend)
     }
 
     val limitBtnLabel = if (hasManualLimit || limitSummary.effectiveTotalLimitPaise != null) {

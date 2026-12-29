@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">A/c •••• %1$s • %2$d txns</string>
     <string name="detail_card_subtitle">Credit Card •••• %1$s • %2$d txns</string>
     <string name="detail_debit_card_subtitle">Debit Card •••• %1$s • %2$d txns</string>
+    <string name="finance_balance_on">Balance on %1$s</string>
+    <string name="finance_no_balance_sms_date">No balance SMS • %1$s</string>
+    <string name="finance_avl_limit_bullet">Avl limit • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">No limit SMS • %1$s</string>
+    <string name="finance_inactive_cards">Inactive / Older cards (%1$d)</string>
+    <string name="detail_all_time_spend">ALL-TIME SPEND</string>
+    <string name="detail_last_month_spend">LAST MONTH SPEND</string>
+    <string name="detail_available_balance_on">AVAILABLE BALANCE • %1$s</string>
 </resources>

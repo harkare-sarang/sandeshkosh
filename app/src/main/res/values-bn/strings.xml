@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">অ্যাকাউন্ট •••• %1$s • %2$d লেনদেন</string>
     <string name="detail_card_subtitle">ক্রেডিট কার্ড •••• %1$s • %2$d লেনদেন</string>
     <string name="detail_debit_card_subtitle">ডেবিট কার্ড •••• %1$s • %2$d লেনদেন</string>
+    <string name="finance_balance_on">ব্যালেন্স %1$s তারিখে</string>
+    <string name="finance_no_balance_sms_date">ব্যালেন্স SMS নেই • %1$s</string>
+    <string name="finance_avl_limit_bullet">উপলব্ধ সীমা • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">সীমা SMS নেই • %1$s</string>
+    <string name="finance_inactive_cards">নিষ্ক্রিয় / পুরানো কার্ড (%1$d)</string>
+    <string name="detail_all_time_spend">মোট খরচ</string>
+    <string name="detail_last_month_spend">গত মাসের খরচ</string>
+    <string name="detail_available_balance_on">উপলব্ধ ব্যালেন্স • %1$s</string>
 </resources>

@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">ಖಾತೆ •••• %1$s • %2$d ವಹಿವಾಟುಗಳು</string>
     <string name="detail_card_subtitle">ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ •••• %1$s • %2$d ವಹಿವಾಟುಗಳು</string>
     <string name="detail_debit_card_subtitle">ಡೆಬಿಟ್ ಕಾರ್ಡ್ •••• %1$s • %2$d ವಹಿವಾಟುಗಳು</string>
+    <string name="finance_balance_on">ಬ್ಯಾಲೆನ್ಸ್ %1$s ರಂದು</string>
+    <string name="finance_no_balance_sms_date">ಬ್ಯಾಲೆನ್ಸ್ SMS ಇಲ್ಲ • %1$s</string>
+    <string name="finance_avl_limit_bullet">ಲಭ್ಯ ಮಿತಿ • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">ಮಿತಿ SMS ಇಲ್ಲ • %1$s</string>
+    <string name="finance_inactive_cards">ನಿಷ್ಕ್ರಿಯ / ಹಳೆಯ ಕಾರ್ಡ್‌ಗಳು (%1$d)</string>
+    <string name="detail_all_time_spend">ಒಟ್ಟು ವೆಚ್ಚ</string>
+    <string name="detail_last_month_spend">ಕಳೆದ ತಿಂಗಳ ವೆಚ್ಚ</string>
+    <string name="detail_available_balance_on">ಲಭ್ಯ ಬ್ಯಾಲೆನ್ಸ್ • %1$s</string>
 </resources>

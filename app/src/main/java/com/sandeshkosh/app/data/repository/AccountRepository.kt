@@ -162,6 +162,6 @@ class AccountRepository @Inject constructor(
     }
 
     companion object {
-        const val CURRENT_FINANCE_ENGINE_VERSION = 3
+        const val CURRENT_FINANCE_ENGINE_VERSION = 4
     }
 }

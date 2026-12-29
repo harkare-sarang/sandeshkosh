@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">खाता •••• %1$s • %2$d लेनदेन</string>
     <string name="detail_card_subtitle">क्रेडिट कार्ड •••• %1$s • %2$d लेनदेन</string>
     <string name="detail_debit_card_subtitle">डेबिट कार्ड •••• %1$s • %2$d लेनदेन</string>
+    <string name="finance_balance_on">बैलेंस %1$s को</string>
+    <string name="finance_no_balance_sms_date">बैलेंस SMS नहीं • %1$s</string>
+    <string name="finance_avl_limit_bullet">उपलब्ध सीमा • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">सीमा SMS नहीं • %1$s</string>
+    <string name="finance_inactive_cards">निष्क्रिय / पुराने कार्ड (%1$d)</string>
+    <string name="detail_all_time_spend">कुल खर्च</string>
+    <string name="detail_last_month_spend">पिछले महीने का खर्च</string>
+    <string name="detail_available_balance_on">उपलब्ध बैलेंस • %1$s</string>
 </resources>

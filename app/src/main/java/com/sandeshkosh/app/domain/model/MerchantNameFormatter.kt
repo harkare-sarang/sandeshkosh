@@ -18,7 +18,7 @@ object MerchantNameFormatter {
     )
 
     private val LEADING_NOISE_REGEX = Regex(
-        "^(?:(?:upi|imps|neft|rtgs|vpa|info|pos|ecom|bil|mmt|pay)[/\\-:\\s]+)+",
+        "^(?:(?:upi|imps|neft|rtgs|vpa|info|pos|ecom|bil|mmt|pay)[/\\-_:\\s]+)+",
         RegexOption.IGNORE_CASE,
     )
 

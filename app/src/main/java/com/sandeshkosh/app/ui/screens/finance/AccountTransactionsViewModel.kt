@@ -3,6 +3,7 @@ package com.sandeshkosh.app.ui.screens.finance
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandeshkosh.app.data.ai.AgentSessionSecurityState
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
 import com.sandeshkosh.app.data.local.entity.ReminderEntity
 import com.sandeshkosh.app.data.local.entity.SmsMessageEntity
@@ -56,14 +57,17 @@ data class AccountTransactionsUiState(
     val isMasked: Boolean
         get() = !isBalanceRevealed
 
+    val defaultDuration: LedgerDuration
+        get() = if (isCreditCard) LedgerDuration.THIS_MONTH else LedgerDuration.ALL_TIME
+
     val hasActiveFilters: Boolean
-        get() = duration != LedgerDuration.ALL_TIME ||
+        get() = duration != defaultDuration ||
             typeFilter != LedgerTypeFilter.ALL ||
             searchQuery.isNotBlank() ||
             selectedCrossAccounts.isNotEmpty()
 
     val hasNonDefaultSheetFilters: Boolean
-        get() = duration != LedgerDuration.ALL_TIME ||
+        get() = duration != defaultDuration ||
             sortOrder != LedgerSortOrder.DATE_NEWEST ||
             typeFilter in setOf(
                 LedgerTypeFilter.UPI,
@@ -74,7 +78,7 @@ data class AccountTransactionsUiState(
 }
 
 private data class LedgerQueryParams(
-    val duration: LedgerDuration = LedgerDuration.ALL_TIME,
+    val userSelectedDuration: LedgerDuration? = null,
     val customRange: Pair<Long?, Long?> = null to null,
     val sortOrder: LedgerSortOrder = LedgerSortOrder.DATE_NEWEST,
     val typeFilter: LedgerTypeFilter = LedgerTypeFilter.ALL,
@@ -95,23 +99,29 @@ class AccountTransactionsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val accountRepository: AccountRepository,
     private val smsRepository: TelephonySmsRepository,
+    private val sessionSecurityState: AgentSessionSecurityState,
     preferences: UserPreferencesDataStore,
 ) : ViewModel() {
 
     private val accountKey: String = savedStateHandle.get<String>("accountKey").orEmpty()
     private val initialRevealed: Boolean = savedStateHandle.get<Boolean>("revealed") ?: false
 
-    private val duration = MutableStateFlow(LedgerDuration.ALL_TIME)
+    private val userSelectedDuration = MutableStateFlow<LedgerDuration?>(null)
     private val customRange = MutableStateFlow<Pair<Long?, Long?>>(null to null)
     private val sortOrder = MutableStateFlow(LedgerSortOrder.DATE_NEWEST)
     private val typeFilter = MutableStateFlow(LedgerTypeFilter.ALL)
     private val searchQuery = MutableStateFlow("")
     private val selectedCrossAccounts = MutableStateFlow<Set<String>>(emptySet())
-    private val isBalanceRevealed = MutableStateFlow(initialRevealed)
     private val inspectedPair = MutableStateFlow<Pair<FinancialTransactionEntity, SmsMessageEntity?>?>(null)
 
+    init {
+        if (initialRevealed) {
+            sessionSecurityState.setBalanceRevealed(true)
+        }
+    }
+
     private val queryParams = combine(
-        duration,
+        userSelectedDuration,
         customRange,
         sortOrder,
         typeFilter,
@@ -120,7 +130,7 @@ class AccountTransactionsViewModel @Inject constructor(
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         LedgerQueryParams(
-            duration = values[0] as LedgerDuration,
+            userSelectedDuration = values[0] as LedgerDuration?,
             customRange = values[1] as Pair<Long?, Long?>,
             sortOrder = values[2] as LedgerSortOrder,
             typeFilter = values[3] as LedgerTypeFilter,
@@ -133,7 +143,7 @@ class AccountTransactionsViewModel @Inject constructor(
         accountRepository.observeManualCreditLimits(),
         accountRepository.observeUpcomingReminders(),
         preferences.biometricFinanceLock,
-        isBalanceRevealed,
+        sessionSecurityState.isBalanceRevealed,
         inspectedPair,
     ) { manualLimits, reminders, requireBio, revealed, inspected ->
         AccountAuxData(
@@ -153,12 +163,18 @@ class AccountTransactionsViewModel @Inject constructor(
     ) { allTx, sections, params, aux ->
         val flatAccounts = sections.values.flatten()
         val matchedAccount = if (accountKey.isBlank()) null else flatAccounts.firstOrNull { it.accountKey == accountKey }
+        val isCreditCard = matchedAccount?.accountType == AccountType.CREDIT_CARD
+        val effectiveDuration = params.userSelectedDuration ?: if (isCreditCard) {
+            LedgerDuration.THIS_MONTH
+        } else {
+            LedgerDuration.ALL_TIME
+        }
 
         val filtered = FinanceLedgerEngine.filterAndSortTransactions(
             transactions = allTx,
             accountKey = accountKey.takeIf { it.isNotBlank() },
             selectedFilterAccounts = params.crossAccounts,
-            duration = params.duration,
+            duration = effectiveDuration,
             customStartMillis = params.customRange.first,
             customEndMillis = params.customRange.second,
             typeFilter = params.typeFilter,
@@ -179,18 +195,32 @@ class AccountTransactionsViewModel @Inject constructor(
             .sumOf { it.amountPaise }
 
         val manualLimit = matchedAccount?.let { aux.manualLimits[it.accountKey] }
-        val cardLimitSummary = if (matchedAccount?.accountType == AccountType.CREDIT_CARD) {
+        val cardLimitSummary = if (isCreditCard && matchedAccount != null) {
+            val currentCycleSpend = if (effectiveDuration == LedgerDuration.THIS_MONTH &&
+                params.typeFilter == LedgerTypeFilter.ALL &&
+                params.searchQuery.isBlank()
+            ) {
+                totalDebited
+            } else {
+                FinanceLedgerEngine.filterAndSortTransactions(
+                    transactions = allTx,
+                    accountKey = accountKey,
+                    duration = LedgerDuration.THIS_MONTH,
+                    typeFilter = LedgerTypeFilter.ALL,
+                ).filter { it.direction == "DEBIT" && !it.isBillSettlement && !it.isInternalTransfer }
+                    .sumOf { it.amountPaise }
+            }
             FinanceLedgerEngine.computeCreditCardLimitSummary(
                 manualTotalLimitPaise = manualLimit,
                 parsedTotalLimitPaise = null,
                 latestAvailableLimitPaise = matchedAccount.latestAvailableLimitPaise,
-                currentCycleSpendPaise = totalDebited,
+                currentCycleSpendPaise = currentCycleSpend,
             )
         } else {
             null
         }
 
-        val matchingStatementBill = if (matchedAccount?.accountType == AccountType.CREDIT_CARD) {
+        val matchingStatementBill = if (isCreditCard && matchedAccount != null) {
             findActiveStatementBillForCard(matchedAccount, aux.upcomingReminders)
         } else {
             null
@@ -203,7 +233,7 @@ class AccountTransactionsViewModel @Inject constructor(
             selectedCrossAccounts = params.crossAccounts,
             isBalanceRevealed = aux.revealed,
             requireFingerprintForBalances = aux.requireBio,
-            duration = params.duration,
+            duration = effectiveDuration,
             customStartMillis = params.customRange.first,
             customEndMillis = params.customRange.second,
             sortOrder = params.sortOrder,
@@ -224,7 +254,7 @@ class AccountTransactionsViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = AccountTransactionsUiState(
             isCrossAccountMode = accountKey.isBlank(),
-            isBalanceRevealed = initialRevealed,
+            isBalanceRevealed = sessionSecurityState.isBalanceRevealed.value || initialRevealed,
         ),
     )
 
@@ -238,6 +268,8 @@ class AccountTransactionsViewModel @Inject constructor(
             if (r.isCompleted || r.status.equals("PAID", ignoreCase = true)) return@firstOrNull false
             val isBill = r.reminderType.equals("BILL", ignoreCase = true) || !r.billerCategory.isNullOrBlank()
             if (!isBill) return@firstOrNull false
+            if (!FinanceLedgerEngine.isWithinActiveBillWindow(r)) return@firstOrNull false
+            if (!FinanceLedgerEngine.isTrueCreditCardStatementBill(r)) return@firstOrNull false
             val hay = "${r.title} ${r.subtitle} ${r.actualBillerName.orEmpty()} ${r.accountIdentifier.orEmpty()}".lowercase()
             val matchesDigits = last4 != null && hay.contains(last4)
             val matchesBankCard = bankWord.isNotBlank() && hay.contains(bankWord) && hay.contains("card")
@@ -246,7 +278,7 @@ class AccountTransactionsViewModel @Inject constructor(
     }
 
     fun setDuration(newDuration: LedgerDuration) {
-        duration.value = newDuration
+        userSelectedDuration.value = newDuration
         if (newDuration != LedgerDuration.CUSTOM) {
             customRange.value = null to null
         }
@@ -254,12 +286,12 @@ class AccountTransactionsViewModel @Inject constructor(
 
     fun setCustomDateRange(startMillis: Long, endMillis: Long) {
         customRange.value = startMillis to endMillis
-        duration.value = LedgerDuration.CUSTOM
+        userSelectedDuration.value = LedgerDuration.CUSTOM
     }
 
     fun clearCustomDateRange() {
         customRange.value = null to null
-        duration.value = LedgerDuration.ALL_TIME
+        userSelectedDuration.value = null
     }
 
     fun setSortOrder(order: LedgerSortOrder) {
@@ -283,7 +315,7 @@ class AccountTransactionsViewModel @Inject constructor(
     }
 
     fun clearAllFilters() {
-        duration.value = LedgerDuration.ALL_TIME
+        userSelectedDuration.value = null
         customRange.value = null to null
         sortOrder.value = LedgerSortOrder.DATE_NEWEST
         typeFilter.value = LedgerTypeFilter.ALL
@@ -292,11 +324,11 @@ class AccountTransactionsViewModel @Inject constructor(
     }
 
     fun setBalanceRevealed(revealed: Boolean) {
-        isBalanceRevealed.value = revealed
+        sessionSecurityState.setBalanceRevealed(revealed)
     }
 
     fun hideBalancesOnStop() {
-        isBalanceRevealed.value = false
+        sessionSecurityState.setBalanceRevealed(false)
     }
 
     fun saveManualCreditLimit(limitRupees: Double) {

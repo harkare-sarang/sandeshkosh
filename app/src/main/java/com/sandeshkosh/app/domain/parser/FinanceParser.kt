@@ -293,13 +293,16 @@ class FinanceParser(
     }
 
     private fun resolveMerchant(body: String, bankName: String, channel: String): String {
+        // Strip fraud-block / helpline suffix ("If not you, call 1800... / SMS BLKCC ... to 9840909000")
+        val cleanedBody = FRAUD_HELPLINE_TAIL_REGEX.replace(body, " ")
         for (pattern in merchantPatterns) {
-            val m = pattern.matcher(body)
+            val m = pattern.matcher(cleanedBody)
             while (m.find()) {
                 val raw = m.group(1)?.trim()?.trimEnd('.', ',', ';').orEmpty()
                 if (raw.isBlank()) continue
                 if (raw.equals(bankName, ignoreCase = true)) continue
                 if (NON_MERCHANT_ACCOUNT_FRAGMENT.containsMatchIn(raw)) continue
+                if (NON_MERCHANT_HELPLINE_FRAGMENT.containsMatchIn(raw)) continue
                 if (raw.contains("@")) {
                     return raw.substringBefore("@").replaceFirstChar { it.uppercase() }
                 }
@@ -410,6 +413,12 @@ class FinanceParser(
         private val PROXIMITY_GENERIC_CARD_REGEX = Regex("(?i)\\bcard\\b")
         private val NON_MERCHANT_ACCOUNT_FRAGMENT = Regex(
             "(?i)(?:\\ba/c\\b|\\bacct\\b|\\baccount\\b|\\byour\\s+(?:bank|card|a/c)\\b|(?:xx+|\\*\\*)\\d{4})"
+        )
+        private val FRAUD_HELPLINE_TAIL_REGEX = Regex(
+            "(?i)(?:\\bif\\s+not\\s+you\\b|\\bnot\\s+you\\b|\\bsms\\s+(?:blk|block)\\b|\\bto\\s+block\\b|\\bcall\\s+1800\\b).*$"
+        )
+        private val NON_MERCHANT_HELPLINE_FRAGMENT = Regex(
+            "(?i)(?:^\\+?[\\d\\s\\-]{7,}$|\\bif\\s+not\\s+you\\b|\\bsms\\s+blk|\\bblock\\b|\\bcall\\s+\\d)"
         )
 
         fun fromJson(rawJson: String): FinanceParser =

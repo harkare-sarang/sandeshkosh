@@ -14,6 +14,7 @@ import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
 import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceSection
 import com.sandeshkosh.app.domain.model.HardwareBackend
+import com.sandeshkosh.app.domain.model.LedgerDuration
 import com.sandeshkosh.app.domain.model.MonthlyLedgerGroup
 import com.sandeshkosh.app.domain.model.OfflineModelSpec
 import com.sandeshkosh.app.domain.model.OfflineModelStatus
@@ -291,7 +292,9 @@ object FakeScreenshotFixtures {
             transactionCount = 18,
             latestTransactionDirection = TransactionDirection.DEBIT,
             creditLimitPaise = 20_000_000L, // ₹2,00,000
-            creditUtilization = 0.24f,
+            latestAvailableLimitPaise = 16_540_000L, // ₹1,65,400
+            latestAvailableLimitTimestampMillis = offsetMinutes(35),
+            creditUtilization = 0.173f,
         ),
         DiscoveredFinanceAccount(
             accountKey = "AXIS BANK|••3456",
@@ -425,6 +428,7 @@ object FakeScreenshotFixtures {
         allAccounts = sampleAccounts,
         isBalanceRevealed = true,
         requireFingerprintForBalances = true,
+        duration = LedgerDuration.THIS_MONTH,
         totalDebitedPaise = 1_845_000L,
         totalCreditedPaise = 0L,
         transactionCount = sampleTransactions.size,

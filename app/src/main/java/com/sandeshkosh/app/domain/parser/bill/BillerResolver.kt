@@ -87,12 +87,26 @@ class BillerResolver(
             return null
         }
 
-        val finalCategory = matchedBiller?.let { parseCategory(it.category) }
+        val isMerchantMandate = MERCHANT_RECURRING_MANDATE_REGEX.containsMatchIn(lowerBody)
+        val rawCategory = matchedBiller?.let { parseCategory(it.category) }
             ?: detectedCategory
             ?: BillerCategory.OTHER_BILL
+        val finalCategory = if (rawCategory == BillerCategory.CREDIT_CARD && isMerchantMandate) {
+            BillerCategory.OTHER_BILL
+        } else {
+            rawCategory
+        }
 
-        val canonicalCode = matchedBiller?.code ?: "GENERIC_${finalCategory.name}"
-        val baseTitle = matchedBiller?.displayName ?: finalCategory.defaultTitle
+        val canonicalCode = if (finalCategory == BillerCategory.OTHER_BILL && isMerchantMandate) {
+            "MERCHANT_RECURRING_${accountIdentifier ?: "CARD"}"
+        } else {
+            matchedBiller?.code ?: "GENERIC_${finalCategory.name}"
+        }
+        val baseTitle = if (finalCategory == BillerCategory.OTHER_BILL && isMerchantMandate) {
+            "Recurring Card Payment"
+        } else {
+            matchedBiller?.displayName ?: finalCategory.defaultTitle
+        }
         val formattedTitle = if (finalCategory == BillerCategory.CREDIT_CARD &&
             !accountIdentifier.isNullOrBlank() &&
             accountIdentifier.length == 4
@@ -181,6 +195,10 @@ class BillerResolver(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+
+        private val MERCHANT_RECURRING_MANDATE_REGEX = Regex(
+            "(?i)\\b(?:azure|microsoft|netflix|spotify|apple|google\\s+(?:play|one|cloud)|amazon\\s+prime|hotstar|youtube|standing\\s+instruction|e[-\\s]?mandate|si\\s+hub|auto[-\\s]?debit|pre[-\\s]?debit|subscription|recurring\\s+payment)\\b"
+        )
 
         fun fromJson(rawJson: String): BillerResolver =
             BillerResolver(json.decodeFromString(rawJson))

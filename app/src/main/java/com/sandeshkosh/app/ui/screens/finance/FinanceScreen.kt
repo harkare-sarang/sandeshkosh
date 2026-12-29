@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,7 +46,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,9 +64,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.domain.model.AccountStatusLabel
@@ -80,8 +75,6 @@ import com.sandeshkosh.app.domain.model.formatInrFromPaise
 import com.sandeshkosh.app.domain.parser.AccountType
 import com.sandeshkosh.app.domain.parser.TransactionDirection
 import com.sandeshkosh.app.ui.components.charts.CreditUtilizationRing
-import com.sandeshkosh.app.ui.components.charts.SpendArcGauge
-import com.sandeshkosh.app.ui.components.charts.WeeklyCapsuleBarChart
 import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
 import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
 import com.sandeshkosh.app.ui.components.glass.GlassCard
@@ -106,20 +99,6 @@ fun FinanceScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    // Always re-mask balances when app backgrounds
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                viewModel.hideBalancesOnStop()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
 
     val bioTitle = stringResource(R.string.finance_biometric_title)
     val bioSubtitle = stringResource(R.string.finance_biometric_subtitle)
@@ -202,6 +181,7 @@ internal fun FinanceScreenContent(
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showHiddenSheet by remember { mutableStateOf(false) }
     var showInactiveAccounts by remember { mutableStateOf(false) }
+    var showInactiveCards by remember { mutableStateOf(false) }
     var hideCandidate by remember { mutableStateOf<DiscoveredFinanceAccount?>(null) }
 
     val bankAccountsTitle = stringResource(R.string.finance_section_bank_accounts)
@@ -212,6 +192,11 @@ internal fun FinanceScreenContent(
     val allBankAccounts = uiState.sections[FinanceSection.ACCOUNTS].orEmpty()
     val (activeBankAccounts, inactiveBankAccounts) = remember(allBankAccounts) {
         FinanceLedgerEngine.partitionByActivity(allBankAccounts)
+    }
+
+    val allCreditCards = uiState.sections[FinanceSection.CREDIT_CARDS].orEmpty()
+    val (activeCreditCards, inactiveCreditCards) = remember(allCreditCards) {
+        FinanceLedgerEngine.partitionByActivity(allCreditCards)
     }
 
     AmbientGlassScaffold {
@@ -365,6 +350,8 @@ internal fun FinanceScreenContent(
                 if (inactiveBankAccounts.isNotEmpty()) {
                     item(key = "section_inactive_accounts") {
                         CollapsibleInactiveAccountsGlassCard(
+                            title = stringResource(R.string.finance_inactive_accounts, inactiveBankAccounts.size),
+                            sectionIcon = Icons.Rounded.AccountBalance,
                             accounts = inactiveBankAccounts,
                             expanded = showInactiveAccounts,
                             onToggleExpand = { showInactiveAccounts = !showInactiveAccounts },
@@ -375,12 +362,35 @@ internal fun FinanceScreenContent(
                     }
                 }
 
+                if (activeCreditCards.isNotEmpty()) {
+                    item(key = "section_$creditCardsTitle") {
+                        FinanceGlassSection(
+                            sectionTitle = creditCardsTitle,
+                            sectionIcon = Icons.Rounded.CreditCard,
+                            accounts = activeCreditCards,
+                            isBalanceRevealed = uiState.isBalanceRevealed,
+                            onAccountClick = { acc -> onOpenAccountLedger(acc.accountKey) },
+                            onAccountLongClick = { acc -> hideCandidate = acc },
+                        )
+                    }
+                }
+
+                if (inactiveCreditCards.isNotEmpty()) {
+                    item(key = "section_inactive_cards") {
+                        CollapsibleInactiveAccountsGlassCard(
+                            title = stringResource(R.string.finance_inactive_cards, inactiveCreditCards.size),
+                            sectionIcon = Icons.Rounded.CreditCard,
+                            accounts = inactiveCreditCards,
+                            expanded = showInactiveCards,
+                            onToggleExpand = { showInactiveCards = !showInactiveCards },
+                            isBalanceRevealed = uiState.isBalanceRevealed,
+                            onAccountClick = { acc -> onOpenAccountLedger(acc.accountKey) },
+                            onAccountLongClick = { acc -> hideCandidate = acc },
+                        )
+                    }
+                }
+
                 val otherSections = listOf(
-                    FinanceSection.CREDIT_CARDS to Triple(
-                        creditCardsTitle,
-                        Icons.Rounded.CreditCard,
-                        uiState.sections[FinanceSection.CREDIT_CARDS].orEmpty(),
-                    ),
                     FinanceSection.DEBIT_CARDS to Triple(
                         debitCardsTitle,
                         Icons.Rounded.CreditCard,
@@ -407,29 +417,6 @@ internal fun FinanceScreenContent(
                             )
                         }
                     }
-                }
-            }
-
-            // Offline Privacy Footer
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = SandeshSpacing.xs, vertical = SandeshSpacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = palette.onSurfaceMuted,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.offline_privacy_footer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.onSurfaceMuted,
-                    )
                 }
             }
         }
@@ -563,25 +550,13 @@ private fun FinanceHeroGlassCard(
         stringResource(R.string.finance_masked_hero)
     }
 
-    val gaugePrimaryLabel = if (isBalanceRevealed) {
-        formatInrFromPaise(summary.currentMonthSpendPaise)
-    } else {
-        stringResource(R.string.finance_masked_balance)
-    }
-
-    val gaugeCaption = if (isBalanceRevealed) {
-        stringResource(R.string.finance_spent_this_month_safe, summary.safePercent)
-    } else {
-        stringResource(R.string.finance_spend_hidden)
-    }
-
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = SandeshCorner.hero,
         contentPadding = SandeshSpacing.xl,
         elevation = 14.dp,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(SandeshSpacing.lg)) {
+        Column(verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md)) {
             // Top Row: NET AVAILABLE FUNDS + compact frosted Show balance toggle pill
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -636,39 +611,7 @@ private fun FinanceHeroGlassCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            // Middle Split Row: SpendArcGauge (left) + hairline divider + WeeklyCapsuleBarChart (right)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
-            ) {
-                Box(
-                    modifier = Modifier.weight(1.1f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SpendArcGauge(
-                        progress = summary.spendProgress,
-                        primaryLabel = gaugePrimaryLabel,
-                        captionLabel = gaugeCaption,
-                        isRevealed = isBalanceRevealed,
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .width(0.5.dp)
-                        .height(76.dp)
-                        .background(palette.glassHairline),
-                )
-
-                WeeklyCapsuleBarChart(
-                    dailySpendsPaise = summary.weeklyDailySpendsPaise,
-                    isRevealed = isBalanceRevealed,
-                    modifier = Modifier.weight(0.95f),
-                )
-            }
-
-            // Footer Strip inside Hero Card: Upcoming Bills pill -> Reminders tab
+            // Footer Strip inside Hero Card: Active Upcoming Bills pill (-15d..+45d) -> Reminders tab
             if (summary.upcomingBillsCount > 0) {
                 val billsLabel = if (isBalanceRevealed && summary.upcomingBillsTotalPaise > 0L) {
                     stringResource(
@@ -795,6 +738,8 @@ private fun FinanceGlassSection(
 
 @Composable
 private fun CollapsibleInactiveAccountsGlassCard(
+    title: String,
+    sectionIcon: ImageVector,
     accounts: List<DiscoveredFinanceAccount>,
     expanded: Boolean,
     onToggleExpand: () -> Unit,
@@ -820,7 +765,7 @@ private fun CollapsibleInactiveAccountsGlassCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = stringResource(R.string.finance_inactive_accounts, accounts.size),
+                    text = title,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = palette.onSurfaceMuted,
                 )
@@ -836,7 +781,7 @@ private fun CollapsibleInactiveAccountsGlassCard(
                 accounts.forEachIndexed { index, account ->
                     FinanceGlassAccountRow(
                         account = account,
-                        sectionIcon = Icons.Rounded.AccountBalance,
+                        sectionIcon = sectionIcon,
                         isBalanceRevealed = isBalanceRevealed,
                         onClick = { onAccountClick(account) },
                         onLongClick = { onAccountLongClick(account) },
@@ -866,33 +811,41 @@ private fun FinanceGlassAccountRow(
     val palette = LocalMattePalette.current
     val dateLabel = MessageDateTimeFormatter.formatShortDate(account.statusDateMillis)
     val isLastTxnOnly = account.statusLabel == AccountStatusLabel.LAST_TXN_ON
-    val isCreditCardWithLimit = account.accountType == AccountType.CREDIT_CARD && account.creditLimitPaise != null
+    val isCreditCard = account.accountType == AccountType.CREDIT_CARD
+    val hasCardAvlLimit = isCreditCard && account.latestAvailableLimitPaise != null
 
-    val valueText = if (!isBalanceRevealed) {
-        stringResource(R.string.finance_masked_balance)
-    } else if (isLastTxnOnly && account.accountType != AccountType.CREDIT_CARD && account.latestTransactionDirection != null) {
-        formatInrFromPaise(
-            paise = account.latestBalanceOrSpentPaise,
-            includePlusSign = true,
-            isDebit = account.latestTransactionDirection == TransactionDirection.DEBIT,
-        )
-    } else {
-        formatInrFromPaise(account.latestBalanceOrSpentPaise)
+    val valueText = when {
+        !isBalanceRevealed -> stringResource(R.string.finance_masked_balance)
+        isCreditCard -> account.latestAvailableLimitPaise?.let { formatInrFromPaise(it) } ?: "—"
+        isLastTxnOnly && account.latestTransactionDirection != null ->
+            formatInrFromPaise(
+                paise = account.latestBalanceOrSpentPaise,
+                includePlusSign = true,
+                isDebit = account.latestTransactionDirection == TransactionDirection.DEBIT,
+            )
+        else -> formatInrFromPaise(account.latestBalanceOrSpentPaise)
     }
 
     val subLineText = when {
-        isCreditCardWithLimit -> {
-            val limitStr = if (isBalanceRevealed) {
-                formatInrFromPaise(account.creditLimitPaise)
-            } else {
-                stringResource(R.string.finance_masked_balance)
-            }
-            stringResource(R.string.finance_credit_limit, limitStr)
+        isCreditCard && hasCardAvlLimit -> {
+            val limitDateLabel = MessageDateTimeFormatter.formatShortDate(
+                account.latestAvailableLimitTimestampMillis ?: account.statusDateMillis
+            )
+            stringResource(R.string.finance_avl_limit_bullet, limitDateLabel)
         }
+        isCreditCard ->
+            stringResource(R.string.finance_no_limit_sms_bullet, dateLabel)
         account.statusLabel == AccountStatusLabel.AVBL_BAL_ON ->
-            stringResource(R.string.finance_avbl_bal_bullet, dateLabel)
+            stringResource(R.string.finance_balance_on, dateLabel)
+        account.section == FinanceSection.ACCOUNTS ->
+            stringResource(R.string.finance_no_balance_sms_date, dateLabel)
         else ->
             stringResource(R.string.finance_last_txn_bullet, dateLabel)
+    }
+
+    val isPrimaryFigureEmphasized = isBalanceRevealed && when {
+        isCreditCard -> hasCardAvlLimit
+        else -> !isLastTxnOnly
     }
 
     Row(
@@ -930,20 +883,39 @@ private fun FinanceGlassAccountRow(
             }
         }
 
-        // Account Name + Clean 4-dot mask
-        Text(
-            text = account.labelWithFourDots,
-            style = MaterialTheme.typography.titleSmall.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontFeatureSettings = "tnum",
-            ),
-            color = palette.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        // Account Name + Clean 4-dot mask (2-line stack so long bank names & last-4 digits never truncate)
+        val fourDotMask = account.accountMask.takeLast(4)
+            .takeIf { it.length == 4 && it.all(Char::isDigit) }
+            ?.let { "•••• $it" }
+            ?: account.accountMask
+        Column(
             modifier = Modifier.weight(1f),
-        )
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = account.displayName,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = palette.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (fourDotMask.isNotBlank()) {
+                Text(
+                    text = fourDotMask,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontFeatureSettings = "tnum",
+                        letterSpacing = 0.4.sp,
+                    ),
+                    color = palette.onSurfaceMuted,
+                    maxLines = 1,
+                )
+            }
+        }
 
-        // Right-aligned tabular figure + Avbl bal / Last txn / Limit sub-label + optional Utilization Ring
+        // Right-aligned tabular figure + Balance date / Avl limit sub-label + optional Utilization Ring
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
@@ -951,22 +923,25 @@ private fun FinanceGlassAccountRow(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = valueText,
-                    style = if (isBalanceRevealed && (!isLastTxnOnly || account.accountType == AccountType.CREDIT_CARD)) {
+                    style = if (isPrimaryFigureEmphasized) {
                         SandeshMonoType.medium.copy(fontWeight = FontWeight.Bold)
                     } else {
                         SandeshMonoType.medium.copy(fontWeight = FontWeight.Medium)
                     },
-                    color = if (isBalanceRevealed && (!isLastTxnOnly || account.accountType == AccountType.CREDIT_CARD)) {
+                    color = if (isPrimaryFigureEmphasized) {
                         palette.onSurface
                     } else {
                         palette.onSurfaceMuted
                     },
                     maxLines = 1,
                 )
-                Spacer(modifier = Modifier.height(1.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subLineText,
-                    style = SandeshMonoType.small,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontFeatureSettings = "tnum",
+                    ),
                     color = palette.onSurfaceMuted,
                     maxLines = 1,
                 )

@@ -38,6 +38,7 @@ fun SandeshKoshNavHost(
     onConsumeExternalCompose: () -> Unit,
     externalOpenThreadRequest: Pair<Long, String>? = null,
     onConsumeExternalOpenThread: () -> Unit = {},
+    onLeaveFinanceFlow: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -49,6 +50,19 @@ fun SandeshKoshNavHost(
         currentDest?.hasRoute<SandeshRoute.Finance>() == true -> BottomNavTab.FINANCE
         currentDest?.hasRoute<SandeshRoute.Offers>() == true -> BottomNavTab.OFFERS
         else -> null
+    }
+
+    // Keep Finance biometric session unlocked while navigating between Finance, Account/Card Detail,
+    // and Ask AI; automatically re-lock as soon as the user leaves the Finance flow.
+    val isInFinanceFlow = currentDest != null && (
+        currentDest.hasRoute<SandeshRoute.Finance>() ||
+            currentDest.hasRoute<SandeshRoute.AccountTransactions>() ||
+            currentDest.hasRoute<SandeshRoute.AskAi>()
+        )
+    LaunchedEffect(isInFinanceFlow, currentDest) {
+        if (currentDest != null && !isInFinanceFlow) {
+            onLeaveFinanceFlow()
+        }
     }
 
     LaunchedEffect(externalComposeRequest) {

@@ -139,4 +139,87 @@ class AccountDetailAndMerchantTest {
         assertThat(fallback.utilizationFraction).isNull()
         assertThat(fallback.latestAvailableLimitPaise).isEqualTo(16_540_000L)
     }
+
+    // -------------------------------------------------------------------------
+    // 5. Real-World Yes Bank & ICICI Card Merchant + Avl Lmt Parsing (Synthetic)
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `parses Yes Bank Avl Lmt and @merchant without capturing helpline number`() {
+        val sms = "INR 1,178.82 spent on YES BANK Card X3344 @UPI_KIWI SUBSCRIPTION 29-12-2026 01:16:01 pm. Avl Lmt INR 479,020.18. SMS BLKCC 3344 to 9840909000 if not you"
+        val parsed = parser.parse("AX-YESBNK-S", sms)
+
+        assertThat(parsed).isNotNull()
+        assertThat(parsed!!.bankName).isEqualTo("Yes Bank")
+        assertThat(parsed.accountMask).isEqualTo("••3344")
+        assertThat(parsed.accountType).isEqualTo(AccountType.CREDIT_CARD)
+        assertThat(parsed.direction).isEqualTo(TransactionDirection.DEBIT)
+        assertThat(parsed.amountPaise).isEqualTo(117_882L)
+        assertThat(parsed.availableBalancePaise).isEqualTo(47_902_018L)
+        assertThat(MerchantNameFormatter.format(parsed.merchantOrCounterparty)).isEqualTo("Kiwi Subscription")
+
+        // Verify limit utilization math: 5,00,000 - 4,79,020.18 = 20,979.82 (4%)
+        val summary = FinanceLedgerEngine.computeCreditCardLimitSummary(
+            manualTotalLimitPaise = 50_000_000L,
+            parsedTotalLimitPaise = null,
+            latestAvailableLimitPaise = parsed.availableBalancePaise,
+            currentCycleSpendPaise = 1_436_382L,
+        )
+        assertThat(summary.remainingLimitPaise).isEqualTo(47_902_018L)
+        assertThat(summary.usedLimitPaise).isEqualTo(2_097_982L)
+        assertThat(summary.utilizationPercent).isEqualTo(4)
+    }
+
+    @Test
+    fun `parses ICICI Card on-date-on-merchant without capturing block helpline number`() {
+        val sms = "INR 116.86 spent using ICICI Bank Card XX3344 on 29-Dec-26 on CLOUDHOSTING. Avl Limit: INR 1,16,329.18. If not you, call 1800 2662/SMS BLOCK 3344 to 9215676766."
+        val parsed = parser.parse("VM-ICICIT-S", sms)
+
+        assertThat(parsed).isNotNull()
+        assertThat(parsed!!.bankName).isEqualTo("ICICI Bank")
+        assertThat(parsed.accountMask).isEqualTo("••3344")
+        assertThat(parsed.accountType).isEqualTo(AccountType.CREDIT_CARD)
+        assertThat(parsed.amountPaise).isEqualTo(11_686L)
+        assertThat(parsed.availableBalancePaise).isEqualTo(11_632_918L)
+        assertThat(MerchantNameFormatter.format(parsed.merchantOrCounterparty)).isEqualTo("Cloudhosting")
+    }
+
+    @Test
+    fun `excludes stale reminders and merchant e-mandates from active credit card statement bills`() {
+        val now = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"), java.util.Locale.ENGLISH).apply {
+            set(2026, java.util.Calendar.DECEMBER, 29, 12, 0, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        val staleAzureMandate = com.sandeshkosh.app.data.local.entity.ReminderEntity(
+            id = 1L,
+            reminderType = "BILL",
+            title = "Microsoft Azure Card XX3344",
+            subtitle = "Auto-debit standing instruction due 14 May",
+            billerCategory = "CREDIT_CARD",
+            dueDateText = "14 May",
+            dueTimestamp = now - 220L * 86_400_000L,
+            dueDateMillis = now - 220L * 86_400_000L,
+            amountPaise = 11_634L,
+            status = "UPCOMING",
+        )
+        val activeCardStatement = com.sandeshkosh.app.data.local.entity.ReminderEntity(
+            id = 2L,
+            reminderType = "BILL",
+            title = "ICICI Credit Card (••3344)",
+            subtitle = "Total due by 14 Jan 2027",
+            billerCategory = "CREDIT_CARD",
+            actualBillerName = "ICICI Credit Card",
+            dueDateText = "14 Jan 2027",
+            dueTimestamp = now + 16L * 86_400_000L,
+            dueDateMillis = now + 16L * 86_400_000L,
+            amountPaise = 1_861_100L,
+            status = "UPCOMING",
+        )
+
+        assertThat(FinanceLedgerEngine.isWithinActiveBillWindow(staleAzureMandate, now)).isFalse()
+        assertThat(FinanceLedgerEngine.isWithinActiveBillWindow(activeCardStatement, now)).isTrue()
+        assertThat(FinanceLedgerEngine.isTrueCreditCardStatementBill(staleAzureMandate)).isFalse()
+        assertThat(FinanceLedgerEngine.isTrueCreditCardStatementBill(activeCardStatement)).isTrue()
+    }
 }

@@ -37,6 +37,7 @@ data class DiscoveredFinanceAccount(
     val latestTransactionDirection: TransactionDirection? = null,
     val creditLimitPaise: Long? = null,
     val latestAvailableLimitPaise: Long? = null,
+    val latestAvailableLimitTimestampMillis: Long? = null,
     val creditUtilization: Float? = null,
 ) {
     val labelWithMask: String
@@ -316,6 +317,7 @@ object FinanceLedgerEngine {
                 latestTransactionDirection = latestDirection,
                 creditLimitPaise = limitSummary?.effectiveTotalLimitPaise,
                 latestAvailableLimitPaise = latestAvlLimit,
+                latestAvailableLimitTimestampMillis = if (latestAvlLimit != null) balTx?.timestamp else null,
                 creditUtilization = limitSummary?.utilizationFraction,
             )
         }.sortedByDescending { it.statusDateMillis }
@@ -334,6 +336,44 @@ object FinanceLedgerEngine {
     ): Pair<List<DiscoveredFinanceAccount>, List<DiscoveredFinanceAccount>> {
         val cutoffMillis = nowMillis - inactiveDays * 24L * 60L * 60L * 1000L
         return accounts.partition { it.statusDateMillis >= cutoffMillis }
+    }
+
+    private const val ACTIVE_BILL_PAST_DAYS = 15L
+    private const val ACTIVE_BILL_FUTURE_DAYS = 45L
+
+    private val NON_STATEMENT_MANDATE_REGEX = Regex(
+        "(?i)\\b(?:azure|microsoft|netflix|spotify|apple|google\\s+(?:play|one|cloud)|amazon\\s+prime|hotstar|youtube|swiggy|zomato|standing\\s+instruction|e[-\\s]?mandate|si\\s+hub|auto[-\\s]?debit|pre[-\\s]?debit|subscription|recurring)\\b"
+    )
+
+    /**
+     * Checks whether a bill reminder falls within the active rolling window
+     * (overdue up to 15 days ago through upcoming 45 days ahead) so stale months-old
+     * reminders never clutter Finance or Credit Card Statement Due banners.
+     */
+    fun isWithinActiveBillWindow(
+        reminder: ReminderEntity,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Boolean {
+        val due = reminder.dueDateMillis ?: reminder.dueTimestamp
+        if (due <= 0L) return false
+        val minMillis = nowMillis - ACTIVE_BILL_PAST_DAYS * 86_400_000L
+        val maxMillis = nowMillis + ACTIVE_BILL_FUTURE_DAYS * 86_400_000L
+        return due in minMillis..maxMillis
+    }
+
+    /**
+     * Ensures merchant recurring e-mandates (e.g. Microsoft Azure ₹116.34) are never
+     * misattributed as a bank's Credit Card Statement Bill.
+     */
+    fun isTrueCreditCardStatementBill(reminder: ReminderEntity): Boolean {
+        val hay = "${reminder.title} ${reminder.subtitle} ${reminder.actualBillerName.orEmpty()}"
+        if (NON_STATEMENT_MANDATE_REGEX.containsMatchIn(hay)) return false
+        val isCcCategory = reminder.billerCategory.equals("CREDIT_CARD", ignoreCase = true)
+        val hasCcStatementCue = hay.contains("credit card", ignoreCase = true) ||
+            hay.contains("statement", ignoreCase = true) ||
+            hay.contains("total due", ignoreCase = true) ||
+            hay.contains("min due", ignoreCase = true)
+        return isCcCategory || hasCcStatementCue
     }
 
     /**
@@ -396,7 +436,8 @@ object FinanceLedgerEngine {
         val upcomingBills = upcomingReminders.filter {
             !it.isCompleted &&
                 !it.status.equals("PAID", ignoreCase = true) &&
-                (it.reminderType.equals("BILL", ignoreCase = true) || !it.billerCategory.isNullOrBlank())
+                (it.reminderType.equals("BILL", ignoreCase = true) || !it.billerCategory.isNullOrBlank()) &&
+                isWithinActiveBillWindow(it, nowMillis)
         }
         val billsTotalPaise = upcomingBills.sumOf { it.amountPaise ?: 0L }
 

@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">ખાતું •••• %1$s • %2$d વ્યવહાર</string>
     <string name="detail_card_subtitle">ક્રેડિટ કાર્ડ •••• %1$s • %2$d વ્યવહાર</string>
     <string name="detail_debit_card_subtitle">ડેબિટ કાર્ડ •••• %1$s • %2$d વ્યવહાર</string>
+    <string name="finance_balance_on">બેલેન્સ %1$s ના રોજ</string>
+    <string name="finance_no_balance_sms_date">બેલેન્સ SMS નથી • %1$s</string>
+    <string name="finance_avl_limit_bullet">ઉપલબ્ધ મર્યાદા • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">મર્યાદા SMS નથી • %1$s</string>
+    <string name="finance_inactive_cards">નિષ્ક્રિય / જૂના કાર્ડ (%1$d)</string>
+    <string name="detail_all_time_spend">કુલ ખર્ચ</string>
+    <string name="detail_last_month_spend">ગયા મહિનાનો ખર્ચ</string>
+    <string name="detail_available_balance_on">ઉપલબ્ધ બેલેન્સ • %1$s</string>
 </resources>

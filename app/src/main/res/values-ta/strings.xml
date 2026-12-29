@@ -359,4 +359,12 @@
     <string name="detail_ac_subtitle">கணக்கு •••• %1$s • %2$d பரிவர்த்தனை</string>
     <string name="detail_card_subtitle">கிரெடிட் கார்டு •••• %1$s • %2$d பரிவர்த்தனை</string>
     <string name="detail_debit_card_subtitle">டெபிட் கார்டு •••• %1$s • %2$d பரிவர்த்தனை</string>
+    <string name="finance_balance_on">இருப்பு %1$s அன்று</string>
+    <string name="finance_no_balance_sms_date">இருப்பு SMS இல்லை • %1$s</string>
+    <string name="finance_avl_limit_bullet">உள்ள வரம்பு • %1$s</string>
+    <string name="finance_no_limit_sms_bullet">வரம்பு SMS இல்லை • %1$s</string>
+    <string name="finance_inactive_cards">செயலற்ற / பழைய கார்டுகள் (%1$d)</string>
+    <string name="detail_all_time_spend">மொத்த செலவு</string>
+    <string name="detail_last_month_spend">கடந்த மாத செலவு</string>
+    <string name="detail_available_balance_on">இருப்பு • %1$s</string>
 </resources>
