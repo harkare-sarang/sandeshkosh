@@ -14,6 +14,9 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,9 +67,19 @@ class AccountRepository @Inject constructor(
         preferences.setAccountHidden(accountKey, false)
     }
 
+    private val rescanMutex = Mutex()
+
+    suspend fun ensureFinanceCacheUpToDate(): Boolean = rescanMutex.withLock {
+        val currentVersion = preferences.financeEngineVersion.first()
+        if (currentVersion >= CURRENT_FINANCE_ENGINE_VERSION) return false
+        rescanFinancialSms()
+        preferences.setFinanceEngineVersion(CURRENT_FINANCE_ENGINE_VERSION)
+        true
+    }
+
     suspend fun rescanFinancialSms(): Int = withContext(Dispatchers.IO) {
         val allActive = messageDao.getAllActiveOnce()
-        val rebuilt = allActive.mapNotNull { msg ->
+        val parsed = allActive.mapNotNull { msg ->
             financeParser.parse(msg.address, msg.body)?.let { tx ->
                 FinancialTransactionEntity(
                     sourceMessageId = msg.id,
@@ -88,12 +101,18 @@ class AccountRepository @Inject constructor(
                 )
             }
         }
+        val rebuilt = FinanceLedgerEngine.reconcileTransactions(parsed)
         database.withTransaction {
             transactionDao.deleteAll()
             if (rebuilt.isNotEmpty()) {
                 transactionDao.insertIgnore(rebuilt)
             }
         }
+        preferences.setFinanceEngineVersion(CURRENT_FINANCE_ENGINE_VERSION)
         rebuilt.size
+    }
+
+    companion object {
+        const val CURRENT_FINANCE_ENGINE_VERSION = 2
     }
 }

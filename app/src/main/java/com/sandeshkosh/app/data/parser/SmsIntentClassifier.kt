@@ -168,6 +168,7 @@ object SmsIntentClassifier {
         "deducted",
         "charged",
         "sent",
+        "transferred",
         "txn of",
         "transaction of",
         "used for",
@@ -279,7 +280,9 @@ object SmsIntentClassifier {
 
         // 8. WALLET_RECHARGE_CONFIRMATION
         val hasBankAccountMarker = BANK_ACCOUNT_MARKER_REGEX.containsMatchIn(body)
-        if ((senderInfo.role == EntityRole.WALLET_OR_FASTAG || WALLET_RECHARGE_PHRASES.any { lower.contains(it) }) &&
+        val isWalletRechargeBody = WALLET_RECHARGE_PHRASES.any { lower.contains(it) }
+        val isUpiDebitPayment = lower.contains("upi") && DEBIT_PHRASES.any { lower.contains(it) }
+        if ((isWalletRechargeBody || (senderInfo.role == EntityRole.WALLET_OR_FASTAG && !isUpiDebitPayment)) &&
             !hasBankAccountMarker
         ) {
             return SmsIntentResult(

@@ -38,6 +38,16 @@ class FinanceViewModel @Inject constructor(
     private val isRescanning = MutableStateFlow(false)
     private val statusMessage = MutableStateFlow<String?>(null)
 
+    init {
+        viewModelScope.launch {
+            if (!isRescanning.value) {
+                isRescanning.value = true
+                runCatching { accountRepository.ensureFinanceCacheUpToDate() }
+                isRescanning.value = false
+            }
+        }
+    }
+
     val uiState: StateFlow<FinanceOverviewUiState> = combine(
         accountRepository.observeDiscoveredSections(),
         accountRepository.observeHiddenAccountCards(),

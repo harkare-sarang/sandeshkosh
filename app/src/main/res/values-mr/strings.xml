@@ -310,4 +310,6 @@
     <string name="ai_fast_mode_footer">फास्ट मोड LLM शिवायही 0 MB मध्ये त्वरित काम करते.</string>
     <string name="ai_browser_info_body">संदेशकोशकडे इंटरनेट परवानगी नाही, त्यामुळे तुमचे SMS कधीही बाहेर जात नाहीत. मॉडेल फाइल्स ब्राउझरमध्ये उघडतात आणि नंतर स्थानिक पातळीवर आयात करता येतात.</string>
     <string name="backup_encryption_label">AES-256-GCM एनक्रिप्टेड</string>
+    <string name="finance_inactive_accounts">निष्क्रिय / जुनी खाती (%1$d)</string>
+    <string name="finance_last_txn_badge">शेवटचा व्यवहार</string>
 </resources>

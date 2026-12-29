@@ -27,6 +27,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.ListAlt
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Refresh
@@ -63,8 +65,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.domain.model.AccountStatusLabel
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceLedgerEngine
 import com.sandeshkosh.app.domain.model.FinanceSection
 import com.sandeshkosh.app.domain.model.formatInrFromPaise
+import com.sandeshkosh.app.domain.parser.TransactionDirection
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MatteDivider
@@ -91,6 +95,7 @@ fun FinanceScreen(
 
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showHiddenSheet by remember { mutableStateOf(false) }
+    var showInactiveAccounts by remember { mutableStateOf(false) }
     var hideCandidate by remember { mutableStateOf<DiscoveredFinanceAccount?>(null) }
 
     // Always re-mask balances when app backgrounds
@@ -184,6 +189,7 @@ internal fun FinanceScreenContent(
     val palette = LocalMattePalette.current
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showHiddenSheet by remember { mutableStateOf(false) }
+    var showInactiveAccounts by remember { mutableStateOf(false) }
     var hideCandidate by remember { mutableStateOf<DiscoveredFinanceAccount?>(null) }
     val requestBalanceReveal = onRequestBalanceReveal
 
@@ -191,6 +197,10 @@ internal fun FinanceScreenContent(
     val creditCardsTitle = stringResource(R.string.finance_section_credit_cards)
     val debitCardsTitle = stringResource(R.string.finance_section_debit_cards)
     val walletsTitle = stringResource(R.string.finance_section_wallets)
+    val allBankAccounts = uiState.sections[FinanceSection.ACCOUNTS].orEmpty()
+    val (activeBankAccounts, inactiveBankAccounts) = remember(allBankAccounts) {
+        FinanceLedgerEngine.partitionByActivity(allBankAccounts)
+    }
 
     MatteScreenContainer {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -198,7 +208,7 @@ internal fun FinanceScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 136.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 // Header
@@ -364,12 +374,33 @@ internal fun FinanceScreenContent(
                         }
                     }
                 } else {
-                    val orderedSections = listOf(
-                        FinanceSection.ACCOUNTS to Triple(
-                            accountsTitle,
-                            Icons.Rounded.AccountBalance,
-                            uiState.sections[FinanceSection.ACCOUNTS].orEmpty(),
-                        ),
+                    if (activeBankAccounts.isNotEmpty()) {
+                        item(key = "section_$accountsTitle") {
+                            FinanceSectionCard(
+                                sectionTitle = accountsTitle,
+                                sectionIcon = Icons.Rounded.AccountBalance,
+                                accounts = activeBankAccounts,
+                                isBalanceRevealed = uiState.isBalanceRevealed,
+                                onAccountClick = { acc -> onOpenAccountLedger(acc.accountKey) },
+                                onAccountLongClick = { acc -> hideCandidate = acc },
+                            )
+                        }
+                    }
+
+                    if (inactiveBankAccounts.isNotEmpty()) {
+                        item(key = "section_inactive_accounts") {
+                            CollapsibleInactiveAccountsCard(
+                                accounts = inactiveBankAccounts,
+                                expanded = showInactiveAccounts,
+                                onToggleExpand = { showInactiveAccounts = !showInactiveAccounts },
+                                isBalanceRevealed = uiState.isBalanceRevealed,
+                                onAccountClick = { acc -> onOpenAccountLedger(acc.accountKey) },
+                                onAccountLongClick = { acc -> hideCandidate = acc },
+                            )
+                        }
+                    }
+
+                    val otherSections = listOf(
                         FinanceSection.CREDIT_CARDS to Triple(
                             creditCardsTitle,
                             Icons.Rounded.CreditCard,
@@ -387,7 +418,7 @@ internal fun FinanceScreenContent(
                         ),
                     )
 
-                    orderedSections.forEach { (_, meta) ->
+                    otherSections.forEach { (_, meta) ->
                         val (title, icon, accounts) = meta
                         if (accounts.isNotEmpty()) {
                             item(key = "section_$title") {
@@ -580,6 +611,60 @@ private fun FinanceSectionCard(
 }
 
 @Composable
+private fun CollapsibleInactiveAccountsCard(
+    accounts: List<DiscoveredFinanceAccount>,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+    isBalanceRevealed: Boolean,
+    onAccountClick: (DiscoveredFinanceAccount) -> Unit,
+    onAccountLongClick: (DiscoveredFinanceAccount) -> Unit,
+) {
+    val palette = LocalMattePalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(palette.surface)
+            .border(1.dp, palette.border, RoundedCornerShape(16.dp)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggleExpand)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.finance_inactive_accounts, accounts.size),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = palette.onSurfaceMuted,
+            )
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                tint = palette.onSurfaceMuted,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        if (expanded) {
+            MatteDivider()
+            accounts.forEachIndexed { index, account ->
+                FinanceAccountRow(
+                    account = account,
+                    isBalanceRevealed = isBalanceRevealed,
+                    onClick = { onAccountClick(account) },
+                    onLongClick = { onAccountLongClick(account) },
+                )
+                if (index < accounts.lastIndex) {
+                    MatteDivider()
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun FinanceAccountRow(
     account: DiscoveredFinanceAccount,
     isBalanceRevealed: Boolean,
@@ -588,14 +673,21 @@ private fun FinanceAccountRow(
 ) {
     val palette = LocalMattePalette.current
     val dateLabel = MessageDateTimeFormatter.formatShortDate(account.statusDateMillis)
+    val isLastTxnOnly = account.statusLabel == AccountStatusLabel.LAST_TXN_ON
     val subtitle = when (account.statusLabel) {
         AccountStatusLabel.AVBL_BAL_ON -> stringResource(R.string.finance_avbl_bal_on, dateLabel)
         AccountStatusLabel.LAST_TXN_ON -> stringResource(R.string.finance_last_txn_on, dateLabel)
     }
-    val valueText = if (isBalanceRevealed) {
-        formatInrFromPaise(account.latestBalanceOrSpentPaise)
-    } else {
+    val valueText = if (!isBalanceRevealed) {
         stringResource(R.string.finance_masked_balance)
+    } else if (isLastTxnOnly && account.latestTransactionDirection != null) {
+        formatInrFromPaise(
+            paise = account.latestBalanceOrSpentPaise,
+            includePlusSign = true,
+            isDebit = account.latestTransactionDirection == TransactionDirection.DEBIT,
+        )
+    } else {
+        formatInrFromPaise(account.latestBalanceOrSpentPaise)
     }
 
     MatteCard(
@@ -642,11 +734,28 @@ private fun FinanceAccountRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = valueText,
-                    style = SandeshMonoType.medium.copy(fontWeight = FontWeight.Bold),
-                    color = if (isBalanceRevealed) palette.onSurface else palette.onSurfaceMuted,
-                )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = valueText,
+                        style = if (isBalanceRevealed && !isLastTxnOnly) {
+                            SandeshMonoType.medium.copy(fontWeight = FontWeight.Bold)
+                        } else {
+                            SandeshMonoType.medium.copy(fontWeight = FontWeight.Medium)
+                        },
+                        color = if (isBalanceRevealed && !isLastTxnOnly) {
+                            palette.onSurface
+                        } else {
+                            palette.onSurfaceMuted
+                        },
+                    )
+                    if (isBalanceRevealed && isLastTxnOnly) {
+                        Text(
+                            text = stringResource(R.string.finance_last_txn_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onSurfaceMuted,
+                        )
+                    }
+                }
                 Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,

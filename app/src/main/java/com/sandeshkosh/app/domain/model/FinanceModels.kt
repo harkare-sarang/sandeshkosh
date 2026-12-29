@@ -2,10 +2,12 @@ package com.sandeshkosh.app.domain.model
 
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
 import com.sandeshkosh.app.domain.parser.AccountType
+import com.sandeshkosh.app.domain.parser.TransactionDirection
 import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.abs
 
 enum class FinanceSection {
     ACCOUNTS,
@@ -30,6 +32,7 @@ data class DiscoveredFinanceAccount(
     val statusDateMillis: Long,
     val hasUnreadActivity: Boolean,
     val transactionCount: Int,
+    val latestTransactionDirection: TransactionDirection? = null,
 ) {
     val labelWithMask: String
         get() = if (accountMask.isBlank() || accountMask == "••0000") {
@@ -80,6 +83,10 @@ data class MonthlyLedgerGroup(
  */
 object FinanceLedgerEngine {
 
+    const val THIRD_PARTY_DISBURSEMENT_CATEGORY = "Third-Party Disbursement"
+    const val INACTIVE_ACCOUNT_THRESHOLD_DAYS = 180L
+    private const val REFUND_DEDUP_WINDOW_MILLIS = 48L * 3600L * 1000L
+
     fun sectionForAccountType(type: AccountType): FinanceSection = when (type) {
         AccountType.SAVINGS, AccountType.EPFO -> FinanceSection.ACCOUNTS
         AccountType.CREDIT_CARD -> FinanceSection.CREDIT_CARDS
@@ -87,12 +94,78 @@ object FinanceLedgerEngine {
         AccountType.WALLET -> FinanceSection.WALLETS
     }
 
+    /**
+     * Unified instrument grouping key strictly by `(normalizedBank, last4)` so a single
+     * `(bank, last4)` can never split simultaneously across `ACCOUNTS` and `CREDIT_CARDS` / `DEBIT_CARDS`.
+     */
     fun accountKeyFor(tx: FinancialTransactionEntity): String {
-        val type = runCatching { AccountType.valueOf(tx.accountType) }.getOrDefault(AccountType.SAVINGS)
-        val section = sectionForAccountType(type)
         val normBank = tx.bankName.trim().uppercase(Locale.ENGLISH)
-        val normMask = if (section == FinanceSection.WALLETS && tx.accountMask == "••0000") "" else tx.accountMask
-        return "${section.name}|$normBank|$normMask"
+        val normMask = if (tx.accountMask.isBlank() || tx.accountMask == "••0000") "" else tx.accountMask
+        return "$normBank|$normMask"
+    }
+
+    /**
+     * Cross-message type precedence for a unified `(normalizedBank, last4)` transaction group:
+     * 1. EPFO
+     * 2. CREDIT_CARD (any explicit credit card message promotes the entire entity)
+     * 3. DEBIT_CARD (any explicit debit card message promotes the entire entity)
+     * 4. WALLET (only if all transactions in the group are wallet)
+     * 5. SAVINGS (default bank account)
+     */
+    fun resolveCanonicalAccountType(group: List<FinancialTransactionEntity>): AccountType {
+        val types = group.map {
+            runCatching { AccountType.valueOf(it.accountType) }.getOrDefault(AccountType.SAVINGS)
+        }
+        return when {
+            AccountType.EPFO in types -> AccountType.EPFO
+            AccountType.CREDIT_CARD in types -> AccountType.CREDIT_CARD
+            AccountType.DEBIT_CARD in types -> AccountType.DEBIT_CARD
+            types.all { it == AccountType.WALLET } -> AccountType.WALLET
+            else -> AccountType.SAVINGS
+        }
+    }
+
+    /**
+     * Reconciles third-party disbursement / refund banker messages (e.g. SBI ITR refunds):
+     * - Never registers a phantom bank account under the disbursing sender.
+     * - Links to an existing verified first-party account matching the last-4 mask if present,
+     *   deduplicating against the receiving bank's own credit SMS (same amount + mask within ±48h).
+     * - Drops unmatched disbursements from the Finance passbook (they remain in Inbox Transactions).
+     */
+    fun reconcileTransactions(
+        transactions: List<FinancialTransactionEntity>,
+    ): List<FinancialTransactionEntity> {
+        if (transactions.isEmpty()) return emptyList()
+        val (disbursements, firstParty) = transactions.partition {
+            it.spendCategory == THIRD_PARTY_DISBURSEMENT_CATEGORY
+        }
+        if (disbursements.isEmpty()) return firstParty
+
+        val maskToBank = firstParty
+            .filter { it.accountMask.isNotBlank() && it.accountMask != "••0000" }
+            .sortedByDescending { it.timestamp }
+            .associate { it.accountMask to it.bankName }
+
+        val resolvedDisbursements = disbursements.mapNotNull { tx ->
+            val mask = tx.accountMask
+            if (mask.isBlank() || mask == "••0000") return@mapNotNull null
+            val targetBank = maskToBank[mask] ?: return@mapNotNull null
+
+            val isDuplicateOfReceivingBankCredit = firstParty.any { other ->
+                other.accountMask == mask &&
+                    other.direction == TransactionDirection.CREDIT.name &&
+                    other.amountPaise == tx.amountPaise &&
+                    abs(other.timestamp - tx.timestamp) <= REFUND_DEDUP_WINDOW_MILLIS
+            }
+            if (isDuplicateOfReceivingBankCredit) return@mapNotNull null
+
+            tx.copy(
+                bankName = targetBank,
+                spendCategory = "Refund",
+            )
+        }
+
+        return firstParty + resolvedDisbursements
     }
 
     fun discoverAccounts(
@@ -100,14 +173,56 @@ object FinanceLedgerEngine {
         hiddenKeys: Set<String> = emptySet(),
         unreadThreadIds: Set<Long> = emptySet(),
     ): Map<FinanceSection, List<DiscoveredFinanceAccount>> {
-        if (transactions.isEmpty()) return emptyMap()
-        val sorted = transactions.sortedByDescending { it.timestamp }
+        val reconciled = reconcileTransactions(transactions)
+        if (reconciled.isEmpty()) return emptyMap()
+
+        // Reconcile or drop numberless (••0000) bank alerts per normalized bank
+        val byBank = reconciled.groupBy { it.bankName.trim().uppercase(Locale.ENGLISH) }
+
+        val normalizedTransactions = mutableListOf<FinancialTransactionEntity>()
+        for ((_, group) in byBank) {
+            val isPureWallet = group.all {
+                runCatching { AccountType.valueOf(it.accountType) }.getOrDefault(AccountType.SAVINGS) == AccountType.WALLET
+            }
+            if (isPureWallet) {
+                normalizedTransactions.addAll(group)
+                continue
+            }
+            val (numberless, numbered) = group.partition {
+                it.accountMask.isBlank() || it.accountMask == "••0000"
+            }
+            normalizedTransactions.addAll(numbered)
+            if (numberless.isEmpty()) continue
+
+            val distinctMasks = numbered.map { it.accountMask }.distinct()
+            when {
+                distinctMasks.size == 1 -> {
+                    val singleMask = distinctMasks.first()
+                    normalizedTransactions.addAll(numberless.map { it.copy(accountMask = singleMask) })
+                }
+                distinctMasks.size >= 2 -> {
+                    // Drop orphan numberless alerts when multiple numbered accounts exist for the bank
+                }
+                else -> {
+                    // No numbered accounts: keep only if EPFO or an explicit available balance exists
+                    val hasTrueBalance = numberless.any {
+                        it.availableBalancePaise != null || it.accountType == AccountType.EPFO.name
+                    }
+                    if (hasTrueBalance) {
+                        normalizedTransactions.addAll(numberless)
+                    }
+                }
+            }
+        }
+
+        if (normalizedTransactions.isEmpty()) return emptyMap()
+        val sorted = normalizedTransactions.sortedByDescending { it.timestamp }
         val grouped = sorted.groupBy { accountKeyFor(it) }
 
         val discovered = grouped.mapNotNull { (key, group) ->
             if (key in hiddenKeys) return@mapNotNull null
             val latest = group.first()
-            val type = runCatching { AccountType.valueOf(latest.accountType) }.getOrDefault(AccountType.SAVINGS)
+            val type = resolveCanonicalAccountType(group)
             val section = sectionForAccountType(type)
             val balTx = group.firstOrNull { it.availableBalancePaise != null }
             val hasBalance = balTx?.availableBalancePaise != null
@@ -122,6 +237,7 @@ object FinanceLedgerEngine {
             } else {
                 AccountStatusLabel.LAST_TXN_ON
             }
+            val latestDirection = runCatching { TransactionDirection.valueOf(latest.direction) }.getOrNull()
 
             DiscoveredFinanceAccount(
                 accountKey = key,
@@ -134,10 +250,24 @@ object FinanceLedgerEngine {
                 statusDateMillis = balTx?.timestamp ?: latest.timestamp,
                 hasUnreadActivity = group.any { it.threadId in unreadThreadIds },
                 transactionCount = group.size,
+                latestTransactionDirection = latestDirection,
             )
         }.sortedByDescending { it.statusDateMillis }
 
         return discovered.groupBy { it.section }
+    }
+
+    /**
+     * Splits accounts into (active, inactive) based on whether they had activity
+     * within the last [inactiveDays] days (default 180 days / ~6 months).
+     */
+    fun partitionByActivity(
+        accounts: List<DiscoveredFinanceAccount>,
+        nowMillis: Long = System.currentTimeMillis(),
+        inactiveDays: Long = INACTIVE_ACCOUNT_THRESHOLD_DAYS,
+    ): Pair<List<DiscoveredFinanceAccount>, List<DiscoveredFinanceAccount>> {
+        val cutoffMillis = nowMillis - inactiveDays * 24L * 60L * 60L * 1000L
+        return accounts.partition { it.statusDateMillis >= cutoffMillis }
     }
 
     fun filterAndSortTransactions(

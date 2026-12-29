@@ -22,6 +22,7 @@ import com.sandeshkosh.app.domain.model.SmsThread
 import com.sandeshkosh.app.domain.model.SwipeAction
 import com.sandeshkosh.app.domain.model.TxCardItem
 import com.sandeshkosh.app.domain.parser.AccountType
+import com.sandeshkosh.app.domain.parser.TransactionDirection
 import com.sandeshkosh.app.ui.screens.ai.AskAiChatMessage
 import com.sandeshkosh.app.ui.screens.ai.AskAiUiState
 import com.sandeshkosh.app.ui.screens.ai.OfflineModelManagerUiState
@@ -237,7 +238,7 @@ object FakeScreenshotFixtures {
 
     val sampleAccounts: List<DiscoveredFinanceAccount> = listOf(
         DiscoveredFinanceAccount(
-            accountKey = "HDFC|5678|SAVINGS",
+            accountKey = "HDFC BANK|••5678",
             displayName = "HDFC Bank",
             accountMask = "••5678",
             section = FinanceSection.ACCOUNTS,
@@ -247,42 +248,59 @@ object FakeScreenshotFixtures {
             statusDateMillis = offsetHours(3),
             hasUnreadActivity = true,
             transactionCount = 14,
+            latestTransactionDirection = TransactionDirection.CREDIT,
         ),
         DiscoveredFinanceAccount(
-            accountKey = "ICICI|9012|SAVINGS",
+            accountKey = "ICICI BANK|••9012",
             displayName = "ICICI Bank",
             accountMask = "••9012",
             section = FinanceSection.ACCOUNTS,
             accountType = AccountType.SAVINGS,
-            latestBalanceOrSpentPaise = 8_500_000L, // ₹85,000
-            statusLabel = AccountStatusLabel.AVBL_BAL_ON,
+            latestBalanceOrSpentPaise = 245_000L, // -₹2,450
+            statusLabel = AccountStatusLabel.LAST_TXN_ON,
             statusDateMillis = offsetDays(1, 14, 15),
             hasUnreadActivity = false,
             transactionCount = 9,
+            latestTransactionDirection = TransactionDirection.DEBIT,
         ),
         DiscoveredFinanceAccount(
-            accountKey = "HDFC|1234|CREDIT_CARD",
+            accountKey = "SBI|••4321",
+            displayName = "SBI",
+            accountMask = "••4321",
+            section = FinanceSection.ACCOUNTS,
+            accountType = AccountType.SAVINGS,
+            latestBalanceOrSpentPaise = 1_850_000L, // ₹18,500
+            statusLabel = AccountStatusLabel.AVBL_BAL_ON,
+            statusDateMillis = offsetDays(240, 11, 0),
+            hasUnreadActivity = false,
+            transactionCount = 3,
+            latestTransactionDirection = TransactionDirection.CREDIT,
+        ),
+        DiscoveredFinanceAccount(
+            accountKey = "HDFC BANK|••1234",
             displayName = "HDFC Bank",
             accountMask = "••1234",
             section = FinanceSection.CREDIT_CARDS,
             accountType = AccountType.CREDIT_CARD,
-            latestBalanceOrSpentPaise = 1_450_000L, // ₹14,500
+            latestBalanceOrSpentPaise = 1_450_000L, // -₹14,500
             statusLabel = AccountStatusLabel.LAST_TXN_ON,
             statusDateMillis = offsetMinutes(35),
             hasUnreadActivity = true,
             transactionCount = 18,
+            latestTransactionDirection = TransactionDirection.DEBIT,
         ),
         DiscoveredFinanceAccount(
-            accountKey = "AXIS|3456|DEBIT_CARD",
+            accountKey = "AXIS BANK|••3456",
             displayName = "Axis Bank",
             accountMask = "••3456",
             section = FinanceSection.DEBIT_CARDS,
             accountType = AccountType.DEBIT_CARD,
-            latestBalanceOrSpentPaise = 320_000L, // ₹3,200
+            latestBalanceOrSpentPaise = 320_000L, // -₹3,200
             statusLabel = AccountStatusLabel.LAST_TXN_ON,
             statusDateMillis = offsetDays(2, 16, 0),
             hasUnreadActivity = false,
             transactionCount = 4,
+            latestTransactionDirection = TransactionDirection.DEBIT,
         ),
     )
 

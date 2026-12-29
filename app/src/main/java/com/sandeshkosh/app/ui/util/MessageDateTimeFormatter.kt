@@ -92,11 +92,19 @@ object MessageDateTimeFormatter {
 
     fun formatShortDate(
         timestampMillis: Long,
+        nowMillis: Long = System.currentTimeMillis(),
         timeZone: TimeZone = TimeZone.getDefault(),
         locale: Locale = Locale.getDefault(),
     ): String {
         if (timestampMillis <= 0L) return ""
-        return formatDate(timestampMillis, "dd MMM", timeZone, locale)
+        val msgCal = calendarAt(timestampMillis, timeZone)
+        val nowCal = calendarAt(nowMillis, timeZone)
+        val pattern = if (msgCal.get(Calendar.YEAR) == nowCal.get(Calendar.YEAR)) {
+            "dd MMM"
+        } else {
+            "dd MMM yyyy"
+        }
+        return formatDate(timestampMillis, pattern, timeZone, locale)
     }
 
     fun formatMonthYearHeader(
@@ -139,8 +147,12 @@ object MessageDateTimeFormatter {
         val sdf = SimpleDateFormat(pattern, latinLocale(locale)).apply {
             this.timeZone = timeZone
         }
-        return sdf.format(Date(timestampMillis))
+        val formatted = sdf.format(Date(timestampMillis))
+        // Standardize 4-letter English "Sept" (from en_GB / en_IN CLDR) to 3-letter "Sep"
+        return formatted.replace(SEPT_REGEX, "Sep")
     }
+
+    private val SEPT_REGEX = Regex("\\bSept\\.?\\b")
 
     private fun calendarAt(millis: Long, timeZone: TimeZone): Calendar =
         Calendar.getInstance(timeZone, Locale.ENGLISH).apply {
