@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.domain.model.SmsThread
 import com.sandeshkosh.app.domain.model.SwipeAction
+import com.sandeshkosh.app.ui.theme.LocalMattePalette
 
 private data class SwipeVisual(
     val color: Color,
@@ -154,7 +155,15 @@ fun SwipeableThreadRow(
                 }
             }
         },
-        content = { content() },
+        content = {
+            val palette = LocalMattePalette.current
+            val isDragging = state.dismissDirection != SwipeToDismissBoxValue.Settled
+            Box(
+                modifier = Modifier.background(if (isDragging) palette.canvas else Color.Transparent)
+            ) {
+                content()
+            }
+        },
     )
 }
 

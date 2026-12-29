@@ -9,10 +9,12 @@ import com.sandeshkosh.app.domain.model.AppFontSize
 import com.sandeshkosh.app.domain.model.AppLanguage
 import com.sandeshkosh.app.domain.model.AppThemeMode
 import com.sandeshkosh.app.domain.model.BreakdownRowItem
+import com.sandeshkosh.app.domain.model.CreditCardLimitSummary
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
 import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceSection
 import com.sandeshkosh.app.domain.model.HardwareBackend
+import com.sandeshkosh.app.domain.model.LedgerDuration
 import com.sandeshkosh.app.domain.model.MonthlyLedgerGroup
 import com.sandeshkosh.app.domain.model.OfflineModelSpec
 import com.sandeshkosh.app.domain.model.OfflineModelStatus
@@ -290,7 +292,9 @@ object FakeScreenshotFixtures {
             transactionCount = 18,
             latestTransactionDirection = TransactionDirection.DEBIT,
             creditLimitPaise = 20_000_000L, // ₹2,00,000
-            creditUtilization = 0.24f,
+            latestAvailableLimitPaise = 16_540_000L, // ₹1,65,400
+            latestAvailableLimitTimestampMillis = offsetMinutes(35),
+            creditUtilization = 0.173f,
         ),
         DiscoveredFinanceAccount(
             accountKey = "AXIS BANK|••3456",
@@ -398,7 +402,7 @@ object FakeScreenshotFixtures {
 
     val accountLedgerUiState = AccountTransactionsUiState(
         isCrossAccountMode = false,
-        accountInfo = sampleAccounts[2],
+        accountInfo = sampleAccounts[0],
         allAccounts = sampleAccounts,
         isBalanceRevealed = true,
         requireFingerprintForBalances = true,
@@ -415,6 +419,54 @@ object FakeScreenshotFixtures {
             )
         ),
     )
+
+    val accountLedgerMaskedUiState = accountLedgerUiState.copy(isBalanceRevealed = false)
+
+    val creditCardWithLimitUiState = AccountTransactionsUiState(
+        isCrossAccountMode = false,
+        accountInfo = sampleAccounts[3],
+        allAccounts = sampleAccounts,
+        isBalanceRevealed = true,
+        requireFingerprintForBalances = true,
+        duration = LedgerDuration.THIS_MONTH,
+        totalDebitedPaise = 1_845_000L,
+        totalCreditedPaise = 0L,
+        transactionCount = sampleTransactions.size,
+        monthlyGroups = accountLedgerUiState.monthlyGroups,
+        creditCardLimitSummary = CreditCardLimitSummary(
+            effectiveTotalLimitPaise = 20_000_000L,
+            latestAvailableLimitPaise = 16_540_000L,
+            remainingLimitPaise = 16_540_000L,
+            usedLimitPaise = 3_460_000L,
+            utilizationFraction = 0.173f,
+            utilizationPercent = 17,
+        ),
+        hasManualCreditLimit = true,
+        activeStatementDueBill = ReminderEntity(
+            id = 99L,
+            reminderType = "BILL",
+            title = "HDFC Credit Card",
+            subtitle = "Due 02 Jan",
+            dueDateText = "02 Jan",
+            dueTimestamp = offsetDays(-4, 10, 0),
+            amountPaise = 1_240_000L,
+            status = "UPCOMING",
+        ),
+    )
+
+    val creditCardNoLimitUiState = creditCardWithLimitUiState.copy(
+        creditCardLimitSummary = CreditCardLimitSummary(
+            effectiveTotalLimitPaise = null,
+            latestAvailableLimitPaise = 16_540_000L,
+            remainingLimitPaise = 16_540_000L,
+            usedLimitPaise = null,
+            utilizationFraction = null,
+            utilizationPercent = null,
+        ),
+        hasManualCreditLimit = false,
+    )
+
+    val creditCardMaskedUiState = creditCardWithLimitUiState.copy(isBalanceRevealed = false)
 
     val remindersUiState = RemindersUiState(
         selectedTab = ReminderTab.UPCOMING,
@@ -539,6 +591,17 @@ object FakeScreenshotFixtures {
                     ),
                 ),
             ),
+        ),
+    )
+
+    val askAiThinkingUiState = AskAiUiState(
+        activeModelName = "Qwen3 1.7B",
+        requireFingerprintForBalances = true,
+        isBalanceRevealed = true,
+        isGenerating = true,
+        messages = listOf(
+            AskAiChatMessage(id = 1L, isUser = true, text = "How much did I spend on food delivery this month?", timestamp = offsetMinutes(1)),
+            AskAiChatMessage(id = 2L, isUser = false, text = "", timestamp = offsetMinutes(1), isStreaming = true),
         ),
     )
 

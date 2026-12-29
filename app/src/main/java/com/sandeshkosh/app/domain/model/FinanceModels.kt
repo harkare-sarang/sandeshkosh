@@ -36,6 +36,8 @@ data class DiscoveredFinanceAccount(
     val transactionCount: Int,
     val latestTransactionDirection: TransactionDirection? = null,
     val creditLimitPaise: Long? = null,
+    val latestAvailableLimitPaise: Long? = null,
+    val latestAvailableLimitTimestampMillis: Long? = null,
     val creditUtilization: Float? = null,
 ) {
     val labelWithMask: String
@@ -67,6 +69,15 @@ data class FinanceHeroSummary(
     val upcomingBillsTotalPaise: Long = 0L,
 )
 
+data class CreditCardLimitSummary(
+    val effectiveTotalLimitPaise: Long?,
+    val latestAvailableLimitPaise: Long?,
+    val remainingLimitPaise: Long?,
+    val usedLimitPaise: Long?,
+    val utilizationFraction: Float?,
+    val utilizationPercent: Int?,
+)
+
 enum class LedgerDuration {
     ALL_TIME,
     THIS_MONTH,
@@ -74,6 +85,7 @@ enum class LedgerDuration {
     LAST_7_DAYS,
     LAST_30_DAYS,
     LAST_3_MONTHS,
+    LAST_6_MONTHS,
     CUSTOM,
 }
 
@@ -90,6 +102,7 @@ enum class LedgerTypeFilter {
     CREDITS,
     REFUNDS,
     UPI,
+    IMPS_NEFT,
     CARD,
     ATM,
 }
@@ -196,6 +209,7 @@ object FinanceLedgerEngine {
         transactions: List<FinancialTransactionEntity>,
         hiddenKeys: Set<String> = emptySet(),
         unreadThreadIds: Set<Long> = emptySet(),
+        manualLimitsByAccountKey: Map<String, Long> = emptyMap(),
     ): Map<FinanceSection, List<DiscoveredFinanceAccount>> {
         val reconciled = reconcileTransactions(transactions)
         if (reconciled.isEmpty()) return emptyMap()
@@ -255,13 +269,24 @@ object FinanceLedgerEngine {
             } else {
                 0L
             }
-            val creditLimitPaise = if (type == AccountType.CREDIT_CARD && balTx?.availableBalancePaise != null && balTx.availableBalancePaise > 0L) {
-                balTx.availableBalancePaise + totalCardDebits
+            val latestAvlLimit = if (type == AccountType.CREDIT_CARD) {
+                balTx?.availableBalancePaise?.takeIf { it > 0L }
             } else {
                 null
             }
-            val creditUtilization = if (creditLimitPaise != null && creditLimitPaise > 0L) {
-                (totalCardDebits.toFloat() / creditLimitPaise.toFloat()).coerceIn(0.02f, 1f)
+            val manualLimit = if (type == AccountType.CREDIT_CARD) {
+                manualLimitsByAccountKey[key]?.takeIf { it > 0L }
+            } else {
+                null
+            }
+            // Never fabricate Spend + AvlLimit when no explicit total limit is set
+            val limitSummary = if (type == AccountType.CREDIT_CARD) {
+                computeCreditCardLimitSummary(
+                    manualTotalLimitPaise = manualLimit,
+                    parsedTotalLimitPaise = null,
+                    latestAvailableLimitPaise = latestAvlLimit,
+                    currentCycleSpendPaise = totalCardDebits,
+                )
             } else {
                 null
             }
@@ -290,8 +315,10 @@ object FinanceLedgerEngine {
                 hasUnreadActivity = group.any { it.threadId in unreadThreadIds },
                 transactionCount = group.size,
                 latestTransactionDirection = latestDirection,
-                creditLimitPaise = creditLimitPaise,
-                creditUtilization = creditUtilization,
+                creditLimitPaise = limitSummary?.effectiveTotalLimitPaise,
+                latestAvailableLimitPaise = latestAvlLimit,
+                latestAvailableLimitTimestampMillis = if (latestAvlLimit != null) balTx?.timestamp else null,
+                creditUtilization = limitSummary?.utilizationFraction,
             )
         }.sortedByDescending { it.statusDateMillis }
 
@@ -309,6 +336,44 @@ object FinanceLedgerEngine {
     ): Pair<List<DiscoveredFinanceAccount>, List<DiscoveredFinanceAccount>> {
         val cutoffMillis = nowMillis - inactiveDays * 24L * 60L * 60L * 1000L
         return accounts.partition { it.statusDateMillis >= cutoffMillis }
+    }
+
+    private const val ACTIVE_BILL_PAST_DAYS = 15L
+    private const val ACTIVE_BILL_FUTURE_DAYS = 45L
+
+    private val NON_STATEMENT_MANDATE_REGEX = Regex(
+        "(?i)\\b(?:azure|microsoft|netflix|spotify|apple|google\\s+(?:play|one|cloud)|amazon\\s+prime|hotstar|youtube|swiggy|zomato|standing\\s+instruction|e[-\\s]?mandate|si\\s+hub|auto[-\\s]?debit|pre[-\\s]?debit|subscription|recurring)\\b"
+    )
+
+    /**
+     * Checks whether a bill reminder falls within the active rolling window
+     * (overdue up to 15 days ago through upcoming 45 days ahead) so stale months-old
+     * reminders never clutter Finance or Credit Card Statement Due banners.
+     */
+    fun isWithinActiveBillWindow(
+        reminder: ReminderEntity,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Boolean {
+        val due = reminder.dueDateMillis ?: reminder.dueTimestamp
+        if (due <= 0L) return false
+        val minMillis = nowMillis - ACTIVE_BILL_PAST_DAYS * 86_400_000L
+        val maxMillis = nowMillis + ACTIVE_BILL_FUTURE_DAYS * 86_400_000L
+        return due in minMillis..maxMillis
+    }
+
+    /**
+     * Ensures merchant recurring e-mandates (e.g. Microsoft Azure ₹116.34) are never
+     * misattributed as a bank's Credit Card Statement Bill.
+     */
+    fun isTrueCreditCardStatementBill(reminder: ReminderEntity): Boolean {
+        val hay = "${reminder.title} ${reminder.subtitle} ${reminder.actualBillerName.orEmpty()}"
+        if (NON_STATEMENT_MANDATE_REGEX.containsMatchIn(hay)) return false
+        val isCcCategory = reminder.billerCategory.equals("CREDIT_CARD", ignoreCase = true)
+        val hasCcStatementCue = hay.contains("credit card", ignoreCase = true) ||
+            hay.contains("statement", ignoreCase = true) ||
+            hay.contains("total due", ignoreCase = true) ||
+            hay.contains("min due", ignoreCase = true)
+        return isCcCategory || hasCcStatementCue
     }
 
     /**
@@ -371,7 +436,8 @@ object FinanceLedgerEngine {
         val upcomingBills = upcomingReminders.filter {
             !it.isCompleted &&
                 !it.status.equals("PAID", ignoreCase = true) &&
-                (it.reminderType.equals("BILL", ignoreCase = true) || !it.billerCategory.isNullOrBlank())
+                (it.reminderType.equals("BILL", ignoreCase = true) || !it.billerCategory.isNullOrBlank()) &&
+                isWithinActiveBillWindow(it, nowMillis)
         }
         val billsTotalPaise = upcomingBills.sumOf { it.amountPaise ?: 0L }
 
@@ -385,6 +451,43 @@ object FinanceLedgerEngine {
             weeklyDailySpendsPaise = dailyBuckets.toList(),
             upcomingBillsCount = upcomingBills.size,
             upcomingBillsTotalPaise = billsTotalPaise,
+        )
+    }
+
+    /**
+     * Computes Credit Card utilization without fabricating Total Limit from `Spend + AvlLimit`.
+     */
+    fun computeCreditCardLimitSummary(
+        manualTotalLimitPaise: Long?,
+        parsedTotalLimitPaise: Long?,
+        latestAvailableLimitPaise: Long?,
+        currentCycleSpendPaise: Long,
+    ): CreditCardLimitSummary {
+        val effectiveTotal = manualTotalLimitPaise?.takeIf { it > 0L }
+            ?: parsedTotalLimitPaise?.takeIf { it > 0L }
+        val cleanAvl = latestAvailableLimitPaise?.takeIf { it >= 0L }
+        if (effectiveTotal == null) {
+            return CreditCardLimitSummary(
+                effectiveTotalLimitPaise = null,
+                latestAvailableLimitPaise = cleanAvl,
+                remainingLimitPaise = cleanAvl,
+                usedLimitPaise = null,
+                utilizationFraction = null,
+                utilizationPercent = null,
+            )
+        }
+        val remaining = cleanAvl?.coerceIn(0L, effectiveTotal)
+            ?: (effectiveTotal - currentCycleSpendPaise).coerceAtLeast(0L)
+        val used = (effectiveTotal - remaining).coerceAtLeast(0L)
+        val fraction = (used.toDouble() / effectiveTotal.toDouble()).toFloat().coerceIn(0f, 1f)
+        val percent = (fraction * 100f).roundToInt().coerceIn(0, 100)
+        return CreditCardLimitSummary(
+            effectiveTotalLimitPaise = effectiveTotal,
+            latestAvailableLimitPaise = cleanAvl,
+            remainingLimitPaise = remaining,
+            usedLimitPaise = used,
+            utilizationFraction = fraction,
+            utilizationPercent = percent,
         )
     }
 
@@ -424,8 +527,17 @@ object FinanceLedgerEngine {
                         it.merchantOrCounterparty.contains("refund", ignoreCase = true))
             }
             LedgerTypeFilter.UPI -> result.filter { it.paymentChannel.equals("UPI", ignoreCase = true) }
+            LedgerTypeFilter.IMPS_NEFT -> result.filter {
+                it.paymentChannel.equals("IMPS", ignoreCase = true) ||
+                    it.paymentChannel.equals("NEFT", ignoreCase = true) ||
+                    it.paymentChannel.equals("RTGS", ignoreCase = true)
+            }
             LedgerTypeFilter.CARD -> result.filter { it.paymentChannel.equals("CARD", ignoreCase = true) }
-            LedgerTypeFilter.ATM -> result.filter { it.paymentChannel.equals("ATM", ignoreCase = true) }
+            LedgerTypeFilter.ATM -> result.filter {
+                it.paymentChannel.equals("ATM", ignoreCase = true) ||
+                    it.paymentChannel.equals("BILLPAY", ignoreCase = true) ||
+                    it.isBillSettlement
+            }
         }
 
         val cleanQuery = searchQuery.trim()
@@ -511,6 +623,10 @@ object FinanceLedgerEngine {
             }
             LedgerDuration.LAST_3_MONTHS -> {
                 cal.add(Calendar.MONTH, -3)
+                startOfDay(cal.timeInMillis, timeZone) to nowEnd
+            }
+            LedgerDuration.LAST_6_MONTHS -> {
+                cal.add(Calendar.MONTH, -6)
                 startOfDay(cal.timeInMillis, timeZone) to nowEnd
             }
             LedgerDuration.CUSTOM -> {

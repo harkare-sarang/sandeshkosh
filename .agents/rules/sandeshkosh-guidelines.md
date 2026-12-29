@@ -53,8 +53,11 @@ Before reporting any implementation phase complete, run and pass both commands w
 ```
 Fix all compilation, lint, or unit test failures before finishing.
 
-## 7. Git Branching & PR Workflow
+## 7. Git Branching, On-Device Verification & PR Workflow
 - **Never commit directly to `main`.**
 - Always create a fresh branch from up-to-date `main` (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, or `chore/<slug>`).
-- Run `./gradlew lintDebug testDebugUnitTest` locally before pushing.
-- Push the branch and open a Pull Request targeting `main` with a valid Conventional Commit title (e.g., `fix: mark Airtel postpaid bill paid on receipt SMS`) and filled PR template, leaving final review and merge strictly to the repository owner.
+- Run `./gradlew lintDebug testDebugUnitTest` locally after implementing any feature or fix.
+- **Mandatory Two-Stage Release Gate (NEVER push before phone testing):**
+  1. **Pre-build & test on the owner's physical phone first:** Immediately after `lintDebug testDebugUnitTest` passes, build the signed release APK (`./gradlew assembleRelease -PversionCode=<next>` incrementing above the installed build so `adb install -r` preserves user data) so it is ready to install instantly as soon as the phone is connected. Install it via ADB if connected (or prompt the owner to connect and install immediately once connected). Do **NOT** run `git push` or open a Pull Request yet.
+  2. **Wait for explicit owner confirmation:** Only after the owner verifies the changes on their phone and explicitly confirms, push the branch and open a Pull Request targeting `main` with a valid Conventional Commit title (e.g., `fix: mark Airtel postpaid bill paid on receipt SMS`) and filled PR template, leaving final review and merge strictly to the repository owner.
+- **Screenshots are opt-in:** Follow `.agents/skills/sandeshkosh-screenshots/SKILL.md` — always ask explicit permission before running Roborazzi screenshot generation.

@@ -517,7 +517,10 @@ class FinanceAccountDiscoveryTest {
         )
 
         val txns = listOf(savingsAvbl, savingsNoBal, ccWithLimit)
-        val sections = FinanceLedgerEngine.discoverAccounts(txns)
+        val sections = FinanceLedgerEngine.discoverAccounts(
+            transactions = txns,
+            manualLimitsByAccountKey = mapOf("HDFC BANK|••6651" to 20_000_000L),
+        )
         val hero = FinanceLedgerEngine.computeHeroSummary(
             transactions = txns,
             sections = sections,
@@ -535,6 +538,7 @@ class FinanceAccountDiscoveryTest {
 
         val cc = sections[FinanceSection.CREDIT_CARDS]!!.first()
         assertThat(cc.creditLimitPaise).isEqualTo(20_000_000L)
+        assertThat(cc.latestAvailableLimitPaise).isEqualTo(19_000_000L)
         assertThat(cc.creditUtilization).isWithin(0.01f).of(0.05f)
         assertThat(cc.labelWithFourDots).isEqualTo("HDFC Bank ••••6651")
     }

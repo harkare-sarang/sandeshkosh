@@ -3,6 +3,14 @@ package com.sandeshkosh.app.ui.screens.ai
 import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,8 +26,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -30,19 +41,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,35 +63,47 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.domain.model.AgentCardPayload
 import com.sandeshkosh.app.domain.model.SimSlot
 import com.sandeshkosh.app.domain.model.TxCardItem
 import com.sandeshkosh.app.domain.model.formatInrFromPaise
-import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassCard
 import com.sandeshkosh.app.ui.components.matte.MatteBadge
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
-import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MatteDivider
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.components.matte.SimBadgePill
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
+import com.sandeshkosh.app.ui.theme.SandeshCorner
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
+import com.sandeshkosh.app.ui.theme.SandeshSpacing
 import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.sin
 
 @Composable
 fun AskAiScreen(
@@ -89,24 +113,10 @@ fun AskAiScreen(
     viewModel: AskAiViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val palette = LocalMattePalette.current
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val listState = rememberLazyListState()
 
-    var expandedTransactionsCard by remember { mutableStateOf<AgentCardPayload.TransactionsCard?>(null) }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                viewModel.hideBalancesOnStop()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(uiState.messages.size) {
+    LaunchedEffect(uiState.messages.size, uiState.isGenerating) {
         if (uiState.messages.isNotEmpty()) {
             listState.animateScrollToItem(uiState.messages.lastIndex)
         }
@@ -188,47 +198,47 @@ internal fun AskAiScreenContent(
 ) {
     val palette = LocalMattePalette.current
     var expandedTransactionsCard by remember { mutableStateOf<AgentCardPayload.TransactionsCard?>(null) }
-    val triggerBiometricUnlock = onTriggerBiometricUnlock
 
-    MatteScreenContainer {
+    val engineName = uiState.activeModelName?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.ai_fast_mode_badge)
+
+    AmbientGlassScaffold {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .imePadding(),
         ) {
-            MatteBackTopBar(
-                title = stringResource(R.string.ai_title),
-                onBackClick = onBackClick,
-                actions = {
-                    val engineBadge = if (uiState.activeModelName.isNullOrBlank()) {
-                        stringResource(R.string.ai_fast_mode_badge)
-                    } else {
-                        stringResource(R.string.ai_model_badge, uiState.activeModelName!!)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(palette.surfaceElevated)
-                            .border(1.dp, palette.border, CircleShape)
-                            .clickable(onClick = onOpenModelManager)
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(palette.primary),
-                        )
-                        Text(
-                            text = engineBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+            // 1. Clean Warm Frosted Header + On-Device Status Pill
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = SandeshSpacing.sm),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = SandeshSpacing.sm, vertical = SandeshSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = palette.onSurface,
                         )
                     }
+                    Text(
+                        text = stringResource(R.string.ai_title),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                        color = palette.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
                     IconButton(onClick = onClearChat) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteOutline,
@@ -236,44 +246,70 @@ internal fun AskAiScreenContent(
                             tint = palette.onSurfaceMuted,
                         )
                     }
-                },
-            )
+                }
 
+                // Tappable frosted On-Device Engine Badge Pill (matches reference mockup)
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = SandeshSpacing.lg)
+                        .shadow(
+                            elevation = if (!palette.isAmoled && !palette.isDark) 4.dp else 0.dp,
+                            shape = CircleShape,
+                            ambientColor = palette.glassShadowColor,
+                            spotColor = palette.glassShadowColor,
+                        )
+                        .clip(CircleShape)
+                        .background(palette.glassSurface)
+                        .border(1.dp, palette.glassBorderStart, CircleShape)
+                        .clickable(onClick = onOpenModelManager)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = palette.primary,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.ai_header_status_pill, engineName),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        color = palette.onSurfaceMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(SandeshSpacing.sm))
+                HorizontalDivider(thickness = 0.5.dp, color = palette.glassHairline)
+            }
+
+            // 2. Chat Feed
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(
+                    horizontal = SandeshSpacing.lg,
+                    vertical = SandeshSpacing.md,
+                ),
+                verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
             ) {
-                item(key = "privacy_pill") {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(palette.surface)
-                                .border(1.dp, palette.border, CircleShape)
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Shield,
-                                contentDescription = null,
-                                tint = palette.primary,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.ai_privacy_pill),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.onSurfaceMuted,
-                            )
-                        }
-                    }
+                item(key = "ai_greeting_header") {
+                    Text(
+                        text = stringResource(R.string.ai_greeting_headline),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        color = palette.onSurfaceMuted,
+                        modifier = Modifier.padding(bottom = SandeshSpacing.xs),
+                    )
                 }
 
                 items(
@@ -281,58 +317,113 @@ internal fun AskAiScreenContent(
                     key = { it.id },
                 ) { msg ->
                     if (msg.isUser) {
-                        Column(
+                        Box(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.End,
+                            contentAlignment = Alignment.CenterEnd,
                         ) {
-                            Box(
+                            Column(
                                 modifier = Modifier
-                                    .widthIn(max = 300.dp)
-                                    .clip(RoundedCornerShape(18.dp))
+                                    .widthIn(max = 310.dp)
+                                    .shadow(
+                                        elevation = if (!palette.isAmoled && !palette.isDark) 6.dp else 0.dp,
+                                        shape = RoundedCornerShape(
+                                            topStart = 20.dp,
+                                            topEnd = 20.dp,
+                                            bottomStart = 20.dp,
+                                            bottomEnd = 6.dp,
+                                        ),
+                                        ambientColor = palette.glassShadowColor,
+                                        spotColor = palette.glassShadowColor,
+                                    )
+                                    .clip(
+                                        RoundedCornerShape(
+                                            topStart = 20.dp,
+                                            topEnd = 20.dp,
+                                            bottomStart = 20.dp,
+                                            bottomEnd = 6.dp,
+                                        )
+                                    )
                                     .background(palette.accentContainer)
-                                    .border(1.dp, palette.primary.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .border(
+                                        width = 1.dp,
+                                        color = palette.primary.copy(alpha = if (palette.isDark) 0.35f else 0.22f),
+                                        shape = RoundedCornerShape(
+                                            topStart = 20.dp,
+                                            topEnd = 20.dp,
+                                            bottomStart = 20.dp,
+                                            bottomEnd = 6.dp,
+                                        ),
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
                                     text = msg.text,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = palette.onAccentContainer,
+                                    color = palette.onSurface,
+                                )
+                                Text(
+                                    text = MessageDateTimeFormatter.formatCompactTimestamp(msg.timestamp),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 10.sp,
+                                        fontFeatureSettings = "tnum",
+                                    ),
+                                    color = palette.onSurfaceMuted,
                                 )
                             }
-                            Spacer(modifier = Modifier.height(3.dp))
-                            Text(
-                                text = MessageDateTimeFormatter.formatCompactTimestamp(msg.timestamp),
-                                style = SandeshMonoType.small,
-                                color = palette.onSurfaceMuted,
-                            )
                         }
                     } else {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
                         ) {
-                            if (msg.text.isNotBlank() || msg.isStreaming) {
-                                Text(
-                                    text = msg.text.ifBlank { "..." },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = palette.onSurface,
-                                )
-                            }
-                            msg.cards.forEach { card ->
-                                AgentCardRenderer(
-                                    card = card,
-                                    onTxClick = onInspectTransaction,
-                                    onExpandTx = { expandedTransactionsCard = it },
-                                    onUnlockBiometric = { pending -> triggerBiometricUnlock(pending) },
-                                    onOpenThread = onOpenThread,
-                                )
+                            if (msg.isStreaming && msg.text.isBlank()) {
+                                AiProcessingGlassCard(engineName = engineName)
+                            } else {
+                                if (msg.text.isNotBlank()) {
+                                    GlassCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        cornerRadius = SandeshCorner.card,
+                                        contentPadding = SandeshSpacing.lg,
+                                        elevation = 8.dp,
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(SandeshSpacing.sm)) {
+                                            Text(
+                                                text = msg.text,
+                                                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
+                                                color = palette.onSurface,
+                                            )
+                                            if (msg.isStreaming) {
+                                                StreamingPulseIndicator()
+                                            }
+                                        }
+                                    }
+                                }
+                                msg.cards.forEach { card ->
+                                    AgentCardRenderer(
+                                        card = card,
+                                        onTxClick = onInspectTransaction,
+                                        onExpandTx = { expandedTransactionsCard = it },
+                                        onUnlockBiometric = onTriggerBiometricUnlock,
+                                        onOpenThread = onOpenThread,
+                                    )
+                                }
                             }
                         }
                     }
                 }
+
+                // Fallback processing card when isGenerating is true before placeholder assistant message arrives
+                val lastIsStreamingBlank = uiState.messages.lastOrNull()?.let { !it.isUser && it.isStreaming && it.text.isBlank() } == true
+                if (uiState.isGenerating && !lastIsStreamingBlank && uiState.messages.lastOrNull()?.isUser == true) {
+                    item(key = "ai_processing_active") {
+                        AiProcessingGlassCard(engineName = engineName)
+                    }
+                }
             }
 
-            // Starter Prompt Chips
+            // 3. Starter Prompt Frosted Chips
             val prompts = listOf(
                 stringResource(R.string.ai_prompt_bills_week),
                 stringResource(R.string.ai_prompt_compare),
@@ -343,31 +434,53 @@ internal fun AskAiScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(horizontal = SandeshSpacing.lg, vertical = SandeshSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
             ) {
-                prompts.forEach { prompt ->
+                prompts.forEachIndexed { idx, prompt ->
                     MattePill(
                         text = prompt,
-                        selected = false,
+                        selected = idx == 1,
                         onClick = { onSendQuery(prompt) },
                     )
                 }
             }
 
-            // Bottom Composer (no microphone button)
+            // 4. Floating Frosted Composer Pill (strictly zero microphone / zero RECORD_AUDIO)
+            val canSend = uiState.inputText.isNotBlank()
+            val sendGradient = Brush.horizontalGradient(
+                listOf(palette.accentGradientStart, palette.accentGradientEnd)
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(24.dp))
+                    .padding(horizontal = SandeshSpacing.lg, vertical = SandeshSpacing.sm)
+                    .shadow(
+                        elevation = if (!palette.isAmoled) 10.dp else 0.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.glassShadowColor,
+                        spotColor = palette.glassShadowColor,
+                    )
+                    .clip(CircleShape)
+                    .background(palette.glassSurface)
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.horizontalGradient(
+                            listOf(palette.glassBorderStart, palette.glassBorderEnd)
+                        ),
+                        shape = CircleShape,
+                    )
                     .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = palette.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+
                 BasicTextField(
                     value = uiState.inputText,
                     onValueChange = onUpdateInput,
@@ -383,19 +496,30 @@ internal fun AskAiScreenContent(
                                 text = stringResource(R.string.ai_composer_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = palette.onSurfaceMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         inner()
                     },
                 )
 
-                val canSend = uiState.inputText.isNotBlank()
                 Box(
                     modifier = Modifier
                         .size(40.dp)
+                        .shadow(
+                            elevation = if (!palette.isAmoled && (uiState.isGenerating || canSend)) 8.dp else 0.dp,
+                            shape = CircleShape,
+                            ambientColor = palette.accentGradientEnd.copy(alpha = 0.45f),
+                            spotColor = palette.accentGradientEnd.copy(alpha = 0.45f),
+                        )
                         .clip(CircleShape)
-                        .background(
-                            if (uiState.isGenerating || canSend) palette.primary else palette.surfaceElevated
+                        .then(
+                            if (uiState.isGenerating || canSend) {
+                                Modifier.background(sendGradient)
+                            } else {
+                                Modifier.background(palette.iconBadgeBg)
+                            }
                         )
                         .clickable(enabled = uiState.isGenerating || canSend) {
                             if (uiState.isGenerating) {
@@ -407,12 +531,35 @@ internal fun AskAiScreenContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (uiState.isGenerating) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.Send,
+                        imageVector = if (uiState.isGenerating) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.ArrowForward,
                         contentDescription = null,
-                        tint = if (uiState.isGenerating || canSend) palette.onPrimary else palette.onSurfaceMuted,
-                        modifier = Modifier.size(18.dp),
+                        tint = if (uiState.isGenerating || canSend) Color.White else palette.onSurfaceMuted,
+                        modifier = Modifier.size(19.dp),
                     )
                 }
+            }
+
+            // 5. Verified On-Device Privacy Caption
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = SandeshSpacing.sm),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Lock,
+                    contentDescription = null,
+                    tint = palette.onSurfaceMuted,
+                    modifier = Modifier.size(12.dp),
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = stringResource(R.string.ai_privacy_verified_footer),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                    color = palette.onSurfaceMuted,
+                )
             }
         }
     }
@@ -477,10 +624,11 @@ internal fun AskAiScreenContent(
                         simSlot = SimSlot.fromSlotNumber(uiState.inspectedSourceSms?.simSlot ?: 0)
                     )
                 }
-                MatteCard(
+                GlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    containerColor = palette.surface,
+                    cornerRadius = SandeshCorner.innerPill,
                     contentPadding = 12.dp,
+                    elevation = 0.dp,
                 ) {
                     Text(
                         text = uiState.inspectedSourceSms?.body ?: "${tx.merchant} • ${
@@ -511,6 +659,274 @@ internal fun AskAiScreenContent(
     }
 }
 
+/**
+ * Pure-Compose Warm Frosted Glass AI processing animation:
+ * rotating warm amber->tangerine orbital sparkle ring, staggered 3-dot wave,
+ * animated cycling on-device step caption, and shimmering skeleton bars.
+ */
+@Composable
+private fun AiProcessingGlassCard(
+    engineName: String,
+) {
+    val palette = LocalMattePalette.current
+    val transition = rememberInfiniteTransition(label = "ask_ai_processing")
+
+    val orbitAngle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "orbit_angle",
+    )
+
+    val wavePhase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "wave_phase",
+    )
+
+    val shimmerProgress by transition.animateFloat(
+        initialValue = -0.35f,
+        targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "shimmer_progress",
+    )
+
+    val stepCycle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 3f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "step_cycle",
+    )
+
+    val statusText = when (stepCycle.toInt().coerceIn(0, 2)) {
+        0 -> stringResource(R.string.ai_processing_searching)
+        1 -> stringResource(R.string.ai_processing_computing)
+        else -> stringResource(R.string.ai_processing_formatting)
+    }
+
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = SandeshCorner.card,
+        contentPadding = SandeshSpacing.lg,
+        elevation = 10.dp,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
+            ) {
+                // Animated Orbital Sparkle Ring
+                Box(
+                    modifier = Modifier.size(36.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val strokeW = 2.5.dp.toPx()
+                        drawCircle(
+                            color = palette.chartTrack,
+                            radius = (size.minDimension - strokeW) / 2f,
+                            style = Stroke(width = strokeW),
+                        )
+                        rotate(degrees = orbitAngle) {
+                            drawArc(
+                                brush = Brush.sweepGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        palette.accentGradientStart,
+                                        palette.accentGradientEnd,
+                                    )
+                                ),
+                                startAngle = 0f,
+                                sweepAngle = 250f,
+                                useCenter = false,
+                                topLeft = Offset(strokeW / 2f, strokeW / 2f),
+                                size = Size(size.width - strokeW, size.height - strokeW),
+                                style = Stroke(width = strokeW, cap = StrokeCap.Round),
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = palette.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.ai_processing_sub, engineName),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        color = palette.onSurfaceMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                // Staggered 3-Dot Wave
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    repeat(3) { idx ->
+                        val offsetY = (sin(wavePhase - idx * 0.9f) * 3.5f).dp
+                        val alpha = (0.45f + 0.55f * ((sin(wavePhase - idx * 0.9f) + 1f) / 2f))
+                        Box(
+                            modifier = Modifier
+                                .offset(y = offsetY)
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(palette.primary.copy(alpha = alpha)),
+                        )
+                    }
+                }
+            }
+
+            // Shimmering Skeleton Lines
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShimmerSkeletonBar(widthFraction = 0.92f, progress = shimmerProgress)
+                ShimmerSkeletonBar(widthFraction = 0.68f, progress = shimmerProgress)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShimmerSkeletonBar(
+    widthFraction: Float,
+    progress: Float,
+) {
+    val palette = LocalMattePalette.current
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth(widthFraction)
+            .height(9.dp)
+            .clip(CircleShape),
+    ) {
+        val shimmerX = size.width * progress
+        val band = size.width * 0.35f
+        val brush = Brush.horizontalGradient(
+            colors = listOf(
+                palette.chartTrack,
+                palette.accentGradientStart.copy(alpha = if (palette.isDark) 0.30f else 0.24f),
+                palette.chartTrack,
+            ),
+            startX = shimmerX - band,
+            endX = shimmerX + band,
+        )
+        drawRoundRect(
+            brush = brush,
+            cornerRadius = CornerRadius(size.height / 2f, size.height / 2f),
+        )
+    }
+}
+
+@Composable
+private fun StreamingPulseIndicator() {
+    val palette = LocalMattePalette.current
+    val transition = rememberInfiniteTransition(label = "streaming_pulse")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "pulse_phase",
+    )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(3) { idx ->
+            val alpha = 0.35f + 0.65f * ((sin(phase - idx * 0.85f) + 1f) / 2f)
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(palette.primary.copy(alpha = alpha)),
+            )
+        }
+    }
+}
+
+/**
+ * Pure-Compose 10-segment amber->tangerine progress bar matching the Ask SandeshKosh reference mockup.
+ */
+@Composable
+private fun SegmentedSpendBlocks(
+    fraction: Float,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalMattePalette.current
+    val filledCount = (fraction.coerceIn(0f, 1f) * 10f).toInt().coerceIn(1, 10)
+
+    Canvas(
+        modifier = modifier
+            .width(94.dp)
+            .height(10.dp),
+    ) {
+        val blocks = 10
+        val gap = 3.dp.toPx()
+        val blockW = (size.width - gap * (blocks - 1)) / blocks
+        val blockH = size.height
+        val cr = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
+        val activeBrush = Brush.horizontalGradient(
+            colors = listOf(palette.accentGradientStart, palette.accentGradientEnd),
+            startX = 0f,
+            endX = size.width,
+        )
+        for (i in 0 until blocks) {
+            val left = i * (blockW + gap)
+            if (i < filledCount) {
+                drawRoundRect(
+                    brush = activeBrush,
+                    topLeft = Offset(left, 0f),
+                    size = Size(blockW, blockH),
+                    cornerRadius = cr,
+                )
+            } else {
+                drawRoundRect(
+                    color = palette.chartTrack,
+                    topLeft = Offset(left, 0f),
+                    size = Size(blockW, blockH),
+                    cornerRadius = cr,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun AgentCardRenderer(
     card: AgentCardPayload,
@@ -522,7 +938,7 @@ private fun AgentCardRenderer(
     val palette = LocalMattePalette.current
     when (card) {
         is AgentCardPayload.BillsSummaryCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.lg, elevation = 8.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -531,13 +947,13 @@ private fun AgentCardRenderer(
                     ) {
                         Text(
                             text = "BILLS SUMMARY • ${card.rangeLabel}",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = palette.primary,
                         )
                         MatteBadge(
                             text = "${card.billCount}",
                             containerColor = palette.accentContainer,
-                            contentColor = palette.onAccentContainer,
+                            contentColor = palette.primary,
                         )
                     }
                     Row(
@@ -591,7 +1007,7 @@ private fun AgentCardRenderer(
                                     }
                                     MatteBadge(
                                         text = bill.status,
-                                        containerColor = palette.surfaceElevated,
+                                        containerColor = palette.glassInnerPillBg,
                                         contentColor = statusColor,
                                     )
                                 }
@@ -604,7 +1020,7 @@ private fun AgentCardRenderer(
         }
 
         is AgentCardPayload.TransactionsCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.lg, elevation = 8.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -613,13 +1029,13 @@ private fun AgentCardRenderer(
                     ) {
                         Text(
                             text = "${card.title} • ${card.accountLabel}",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = palette.primary,
                             modifier = Modifier.weight(1f),
                         )
                         MatteBadge(
                             text = card.rangeLabel,
-                            containerColor = palette.surfaceElevated,
+                            containerColor = palette.glassInnerPillBg,
                             contentColor = palette.onSurfaceMuted,
                         )
                     }
@@ -657,7 +1073,7 @@ private fun AgentCardRenderer(
                         ) {
                             Text(
                                 text = stringResource(R.string.ai_view_all_tx, card.count),
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = palette.primary,
                             )
                             Icon(
@@ -673,40 +1089,72 @@ private fun AgentCardRenderer(
         }
 
         is AgentCardPayload.SpendingBreakdownCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.lg, elevation = 8.dp) {
+                val maxPaise = (card.rows.maxOfOrNull { it.totalPaise } ?: card.grandTotalPaise).coerceAtLeast(1L)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(card.title, style = MaterialTheme.typography.labelMedium, color = palette.primary)
-                        Text(formatInrFromPaise(card.grandTotalPaise), style = SandeshMonoType.medium, color = palette.onSurface)
+                        Text(
+                            text = card.title,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = palette.primary,
+                        )
+                        Text(
+                            text = formatInrFromPaise(card.grandTotalPaise),
+                            style = SandeshMonoType.medium.copy(fontWeight = FontWeight.Bold),
+                            color = palette.onSurface,
+                        )
                     }
                     MatteDivider()
-                    card.rows.forEachIndexed { idx, row ->
+                    card.rows.forEach { row ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
                         ) {
-                            Text("${row.label} (${row.count})", style = MaterialTheme.typography.bodySmall, color = palette.onSurface, modifier = Modifier.weight(1f))
-                            Text(formatInrFromPaise(row.totalPaise), style = SandeshMonoType.small.copy(fontWeight = FontWeight.SemiBold), color = palette.onSurface)
+                            Text(
+                                text = row.label,
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = palette.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            SegmentedSpendBlocks(
+                                fraction = (row.totalPaise.toFloat() / maxPaise.toFloat()),
+                            )
+                            Text(
+                                text = "${formatInrFromPaise(row.totalPaise)} • ${row.count}",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                                color = palette.onSurface,
+                                maxLines = 1,
+                            )
                         }
-                        if (idx < card.rows.lastIndex) MatteDivider()
                     }
                 }
             }
         }
 
         is AgentCardPayload.PeriodComparisonCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.lg, elevation = 8.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(card.subject, style = MaterialTheme.typography.labelMedium, color = palette.primary)
+                    Text(
+                        text = card.subject,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = palette.primary,
+                    )
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         KpiColumn(card.labelA, formatInrFromPaise(card.totalAPaise), palette.onSurface)
                         KpiColumn(card.labelB, formatInrFromPaise(card.totalBPaise), palette.onSurface)
                         KpiColumn(
                             "Delta",
-                            String.format("%.1f%%", card.percentChange),
+                            String.format(Locale.ENGLISH, "%.1f%%", card.percentChange),
                             if (card.deltaPaise > 0) palette.danger else palette.success,
                         )
                     }
@@ -715,7 +1163,7 @@ private fun AgentCardRenderer(
         }
 
         is AgentCardPayload.BalancesCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.lg, elevation = 8.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     card.accounts.forEachIndexed { idx, acc ->
                         Row(
@@ -732,10 +1180,10 @@ private fun AgentCardRenderer(
         }
 
         is AgentCardPayload.BiometricLockCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.xl, elevation = 10.dp) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -749,7 +1197,7 @@ private fun AgentCardRenderer(
                         )
                         Text(
                             text = stringResource(R.string.ai_balances_hidden_title),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = palette.onSurface,
                         )
                     }
@@ -758,35 +1206,18 @@ private fun AgentCardRenderer(
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.onSurfaceMuted,
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(CircleShape)
-                            .background(palette.primary)
-                            .clickable { onUnlockBiometric(card.pendingQuery) }
-                            .padding(vertical = 11.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Fingerprint,
-                            contentDescription = null,
-                            tint = palette.onPrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.size(6.dp))
-                        Text(
-                            text = stringResource(R.string.ai_unlock_fingerprint),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = palette.onPrimary,
-                        )
-                    }
+                    AccentGradientPillButton(
+                        text = stringResource(R.string.ai_unlock_fingerprint),
+                        leadingIcon = Icons.Rounded.Fingerprint,
+                        onClick = { onUnlockBiometric(card.pendingQuery) },
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    )
                 }
             }
         }
 
         is AgentCardPayload.MessagesSearchCard -> {
-            MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = SandeshSpacing.lg, elevation = 8.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     card.items.take(4).forEachIndexed { idx, item ->
                         Column(
@@ -814,7 +1245,7 @@ private fun AgentCardRenderer(
 }
 
 @Composable
-private fun KpiColumn(label: String, value: String, color: androidx.compose.ui.graphics.Color) {
+private fun KpiColumn(label: String, value: String, color: Color) {
     val palette = LocalMattePalette.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = palette.onSurfaceMuted)
