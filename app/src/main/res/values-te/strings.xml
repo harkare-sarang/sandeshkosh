@@ -312,4 +312,16 @@
     <string name="backup_encryption_label">AES-256-GCM ఎన్‌క్రిప్టెడ్</string>
     <string name="finance_inactive_accounts">నిష్క్రియ / పాత ఖాతాలు (%1$d)</string>
     <string name="finance_last_txn_badge">చివరి లావాదేవీ</string>
+    <string name="finance_subtitle_offline">100% ఆఫ్‌లైన్ • వేలిముద్ర రక్షణ</string>
+    <string name="finance_net_available_funds">మొత్తం అందుబాటులో ఉన్న నిధులు</string>
+    <string name="finance_section_bank_accounts">బ్యాంక్ ఖాతాలు</string>
+    <string name="finance_spent_this_month_safe">ఈ నెల ఖర్చు • %1$d%% సురక్షితం</string>
+    <string name="finance_spend_hidden">నెలవారీ ఖర్చు దాచబడింది</string>
+    <string name="finance_upcoming_bills_due">%1$d రాబోయే బిల్లులు • %2$s బకాయి</string>
+    <string name="finance_upcoming_bills_masked">%1$d రాబోయే బిల్లులు బకాయి</string>
+    <string name="finance_credit_limit">పరిమితి: %1$s</string>
+    <string name="finance_ask_ai_cta">SandeshKosh AI ని అడగండి</string>
+    <string name="finance_masked_hero">••••••••</string>
+    <string name="finance_avbl_bal_bullet">లభ్యత నిల్వ • %1$s</string>
+    <string name="finance_last_txn_bullet">చివరి లావాదేవీ • %1$s</string>
 </resources>

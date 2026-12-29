@@ -83,6 +83,24 @@ val SandeshTypography = Typography(
  * Tabular monospace styles (tnum) for OTPs, PNRs, account masks, timestamps, and ₹ currency.
  */
 object SandeshMonoType {
+    val heroAmount = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.6).sp,
+        fontFeatureSettings = "tnum",
+    )
+
+    val gaugeAmount = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.3).sp,
+        fontFeatureSettings = "tnum",
+    )
+
     val otp = TextStyle(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,

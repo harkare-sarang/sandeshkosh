@@ -2,11 +2,13 @@ package com.sandeshkosh.app.data.repository
 
 import com.sandeshkosh.app.data.local.SandeshKoshDatabase
 import com.sandeshkosh.app.data.local.dao.FinancialTransactionDao
+import com.sandeshkosh.app.data.local.dao.ReminderDao
 import com.sandeshkosh.app.data.local.dao.SmsMessageDao
 import com.sandeshkosh.app.data.local.dao.SmsThreadDao
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceLedgerEngine
 import com.sandeshkosh.app.domain.model.FinanceSection
 import com.sandeshkosh.app.domain.parser.FinanceParser
@@ -25,6 +27,7 @@ import javax.inject.Singleton
 class AccountRepository @Inject constructor(
     private val database: SandeshKoshDatabase,
     private val transactionDao: FinancialTransactionDao,
+    private val reminderDao: ReminderDao,
     private val threadDao: SmsThreadDao,
     private val messageDao: SmsMessageDao,
     private val financeParser: FinanceParser,
@@ -44,6 +47,19 @@ class AccountRepository @Inject constructor(
                 transactions = allTx,
                 hiddenKeys = hidden,
                 unreadThreadIds = unreadIds,
+            )
+        }
+
+    fun observeHeroSummary(): Flow<FinanceHeroSummary> =
+        combine(
+            transactionDao.observeAll(),
+            observeDiscoveredSections(),
+            reminderDao.observeUpcoming(),
+        ) { allTx, sections, upcomingReminders ->
+            FinanceLedgerEngine.computeHeroSummary(
+                transactions = allTx,
+                sections = sections,
+                upcomingReminders = upcomingReminders,
             )
         }
 

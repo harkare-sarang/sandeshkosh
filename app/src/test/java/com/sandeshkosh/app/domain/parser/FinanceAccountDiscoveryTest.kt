@@ -2,6 +2,7 @@ package com.sandeshkosh.app.domain.parser
 
 import com.google.common.truth.Truth.assertThat
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
+import com.sandeshkosh.app.data.local.entity.ReminderEntity
 import com.sandeshkosh.app.data.parser.EntityRole
 import com.sandeshkosh.app.data.parser.SenderRegistry
 import com.sandeshkosh.app.domain.model.AccountStatusLabel
@@ -442,5 +443,99 @@ class FinanceAccountDiscoveryTest {
         assertThat(parsed).isNotNull()
         assertThat(parsed!!.accountMask).isEqualTo("••8822")
         assertThat(parsed.accountType).isEqualTo(AccountType.SAVINGS)
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Hero Summary Aggregates & Credit Card Utilization
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `computes Hero Summary net funds, monthly spend, 7-day capsules, upcoming bills, and card utilization`() {
+        val now = ts(2026, Calendar.DECEMBER, 29, 15, 0)
+        val savingsAvbl = FinancialTransactionEntity(
+            sourceMessageId = 301L,
+            threadId = 301L,
+            bankName = "HDFC Bank",
+            accountMask = "••1430",
+            accountType = AccountType.SAVINGS.name,
+            amountPaise = 250_000L,
+            direction = TransactionDirection.DEBIT.name,
+            merchantOrCounterparty = "Swiggy",
+            paymentChannel = "UPI",
+            availableBalancePaise = 20_000_000L, // ₹2,00,000
+            referenceId = null,
+            dedupKey = "MSG:301",
+            spendCategory = "Food",
+            timestamp = ts(2026, Calendar.DECEMBER, 28, 12, 0),
+        )
+        val savingsNoBal = savingsAvbl.copy(
+            sourceMessageId = 302L,
+            bankName = "ICICI Bank",
+            accountMask = "••2301",
+            amountPaise = 150_000L,
+            availableBalancePaise = null, // Last txn only -> MUST NOT inflate net available funds
+            dedupKey = "MSG:302",
+            timestamp = ts(2026, Calendar.DECEMBER, 27, 18, 0),
+        )
+        val ccWithLimit = FinancialTransactionEntity(
+            sourceMessageId = 303L,
+            threadId = 303L,
+            bankName = "HDFC Bank",
+            accountMask = "••6651",
+            accountType = AccountType.CREDIT_CARD.name,
+            amountPaise = 1_000_000L, // ₹10,000 spent
+            direction = TransactionDirection.DEBIT.name,
+            merchantOrCounterparty = "Amazon",
+            paymentChannel = "CARD",
+            availableBalancePaise = 19_000_000L, // ₹1,90,000 available limit -> total ₹2,00,000 (5% util)
+            referenceId = null,
+            dedupKey = "MSG:303",
+            spendCategory = "Shopping",
+            timestamp = ts(2026, Calendar.DECEMBER, 26, 14, 0),
+        )
+
+        val upcomingBills = listOf(
+            ReminderEntity(
+                id = 1L,
+                reminderType = "BILL",
+                title = "MSEDCL Electricity",
+                subtitle = "Due 04 Jan",
+                dueTimestamp = ts(2027, Calendar.JANUARY, 4),
+                amountPaise = 210_000L,
+                status = "UPCOMING",
+            ),
+            ReminderEntity(
+                id = 2L,
+                reminderType = "BILL",
+                title = "Airtel Postpaid",
+                subtitle = "Paid",
+                dueTimestamp = ts(2026, Calendar.DECEMBER, 26),
+                amountPaise = 79_900L,
+                isCompleted = true,
+                status = "PAID",
+            ),
+        )
+
+        val txns = listOf(savingsAvbl, savingsNoBal, ccWithLimit)
+        val sections = FinanceLedgerEngine.discoverAccounts(txns)
+        val hero = FinanceLedgerEngine.computeHeroSummary(
+            transactions = txns,
+            sections = sections,
+            upcomingReminders = upcomingBills,
+            nowMillis = now,
+            timeZone = ist,
+        )
+
+        assertThat(hero.netAvailableFundsPaise).isEqualTo(20_000_000L)
+        assertThat(hero.currentMonthSpendPaise).isEqualTo(1_400_000L)
+        assertThat(hero.weeklyDailySpendsPaise).hasSize(7)
+        assertThat(hero.weeklyDailySpendsPaise.sum()).isEqualTo(1_400_000L)
+        assertThat(hero.upcomingBillsCount).isEqualTo(1)
+        assertThat(hero.upcomingBillsTotalPaise).isEqualTo(210_000L)
+
+        val cc = sections[FinanceSection.CREDIT_CARDS]!!.first()
+        assertThat(cc.creditLimitPaise).isEqualTo(20_000_000L)
+        assertThat(cc.creditUtilization).isWithin(0.01f).of(0.05f)
+        assertThat(cc.labelWithFourDots).isEqualTo("HDFC Bank ••••6651")
     }
 }

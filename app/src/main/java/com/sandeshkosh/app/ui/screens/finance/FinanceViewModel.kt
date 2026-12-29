@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.data.repository.AccountRepository
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceSection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ data class FinanceOverviewUiState(
     val isBalanceRevealed: Boolean = false,
     val requireFingerprintForBalances: Boolean = true,
     val sections: Map<FinanceSection, List<DiscoveredFinanceAccount>> = emptyMap(),
+    val heroSummary: FinanceHeroSummary = FinanceHeroSummary(),
     val hiddenAccounts: List<DiscoveredFinanceAccount> = emptyList(),
     val isRescanning: Boolean = false,
     val statusMessage: String? = null,
@@ -50,6 +52,7 @@ class FinanceViewModel @Inject constructor(
 
     val uiState: StateFlow<FinanceOverviewUiState> = combine(
         accountRepository.observeDiscoveredSections(),
+        accountRepository.observeHeroSummary(),
         accountRepository.observeHiddenAccountCards(),
         preferences.biometricFinanceLock,
         isBalanceRevealed,
@@ -58,17 +61,19 @@ class FinanceViewModel @Inject constructor(
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val sections = values[0] as Map<FinanceSection, List<DiscoveredFinanceAccount>>
+        val hero = values[1] as FinanceHeroSummary
         @Suppress("UNCHECKED_CAST")
-        val hidden = values[1] as List<DiscoveredFinanceAccount>
-        val requireBio = values[2] as Boolean
-        val revealed = values[3] as Boolean
-        val rescanning = values[4] as Boolean
-        val status = values[5] as String?
+        val hidden = values[2] as List<DiscoveredFinanceAccount>
+        val requireBio = values[3] as Boolean
+        val revealed = values[4] as Boolean
+        val rescanning = values[5] as Boolean
+        val status = values[6] as String?
 
         FinanceOverviewUiState(
             isBalanceRevealed = revealed,
             requireFingerprintForBalances = requireBio,
             sections = sections,
+            heroSummary = hero,
             hiddenAccounts = hidden,
             isRescanning = rescanning,
             statusMessage = status,

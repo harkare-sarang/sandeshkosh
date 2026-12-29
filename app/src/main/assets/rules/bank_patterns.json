@@ -42,7 +42,7 @@
   ],
   "amountRegex": "(?i)(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
   "accountMaskRegex": "(?i)(?:a/c|acct|account|card|uan|pf\\s*no\\.?)\\s*(?:no\\.?\\s*)?(?:ending\\s+(?:with|in)?\\s*|x+|\\*+|••|\\d{4,10})?\\s*(\\d{4})\\b",
-  "balanceRegex": "(?i)(?:avl\\.?\\s*bal(?:ance)?|avail\\.?\\s*bal(?:ance)?|bal(?:ance)?)\\s*[:\\-]?\\s*(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
+  "balanceRegex": "(?i)(?:avl\\.?\\s*(?:bal(?:ance)?|l(?:imi)?t)|avail\\.?\\s*(?:bal(?:ance)?|(?:credit\\s+)?l(?:imi)?t)|credit\\s+limit|bal(?:ance)?)\\s*[:\\-]?\\s*(?:rs\\.?|inr|₹)\\s*([0-9,]+(?:\\.\\d{1,2})?)",
   "referenceRegex": "(?i)(?:ref(?:\\s*no\\.?)?|utr|rrn|txn\\s*(?:id|no)|upi\\s*ref)[:\\s#\\-]*([A-Z0-9]{8,20})\\b",
   "merchantRegexes": [
     "(?i)(?:to\\s+vpa\\s+)([a-zA-Z0-9._-]+@[a-zA-Z0-9]+)",

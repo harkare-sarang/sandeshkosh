@@ -10,6 +10,7 @@ import com.sandeshkosh.app.domain.model.AppLanguage
 import com.sandeshkosh.app.domain.model.AppThemeMode
 import com.sandeshkosh.app.domain.model.BreakdownRowItem
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceSection
 import com.sandeshkosh.app.domain.model.HardwareBackend
 import com.sandeshkosh.app.domain.model.MonthlyLedgerGroup
@@ -282,12 +283,14 @@ object FakeScreenshotFixtures {
             accountMask = "••1234",
             section = FinanceSection.CREDIT_CARDS,
             accountType = AccountType.CREDIT_CARD,
-            latestBalanceOrSpentPaise = 1_450_000L, // -₹14,500
+            latestBalanceOrSpentPaise = 1_450_000L, // ₹14,500
             statusLabel = AccountStatusLabel.LAST_TXN_ON,
             statusDateMillis = offsetMinutes(35),
             hasUnreadActivity = true,
             transactionCount = 18,
             latestTransactionDirection = TransactionDirection.DEBIT,
+            creditLimitPaise = 20_000_000L, // ₹2,00,000
+            creditUtilization = 0.24f,
         ),
         DiscoveredFinanceAccount(
             accountKey = "AXIS BANK|••3456",
@@ -304,6 +307,18 @@ object FakeScreenshotFixtures {
         ),
     )
 
+    val sampleHeroSummary = FinanceHeroSummary(
+        netAvailableFundsPaise = 14_250_000L, // ₹1,42,500.00
+        hasAvailableBalance = true,
+        currentMonthSpendPaise = 3_425_000L, // ₹34,250
+        monthlyBaselinePaise = 5_000_000L,
+        spendProgress = 0.68f,
+        safePercent = 84,
+        weeklyDailySpendsPaise = listOf(420_000L, 280_000L, 510_000L, 340_000L, 690_000L, 460_000L, 190_000L),
+        upcomingBillsCount = 3,
+        upcomingBillsTotalPaise = 1_240_000L, // ₹12,400
+    )
+
     val financeUiState = FinanceOverviewUiState(
         isBalanceRevealed = true,
         requireFingerprintForBalances = true,
@@ -312,7 +327,10 @@ object FakeScreenshotFixtures {
             FinanceSection.CREDIT_CARDS to sampleAccounts.filter { it.section == FinanceSection.CREDIT_CARDS },
             FinanceSection.DEBIT_CARDS to sampleAccounts.filter { it.section == FinanceSection.DEBIT_CARDS },
         ),
+        heroSummary = sampleHeroSummary,
     )
+
+    val financeMaskedUiState = financeUiState.copy(isBalanceRevealed = false)
 
     val sampleTransactions: List<FinancialTransactionEntity> = listOf(
         FinancialTransactionEntity(

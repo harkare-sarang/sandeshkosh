@@ -201,6 +201,13 @@ fun SandeshKoshNavHost(
                         navController.navigate(SandeshRoute.AccountTransactions(accountKey = ""))
                     },
                     onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
+                    onOpenReminders = {
+                        navController.navigate(SandeshRoute.Reminders) {
+                            popUpTo<SandeshRoute.Messages> { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                 )
             }
 

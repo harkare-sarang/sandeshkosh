@@ -312,4 +312,16 @@
     <string name="backup_encryption_label">AES-256-GCM ਏਨਕ੍ਰਿਪਟਡ</string>
     <string name="finance_inactive_accounts">ਨਿਸ਼ਕਿਰਿਆ / ਪੁਰਾਣੇ ਖਾਤੇ (%1$d)</string>
     <string name="finance_last_txn_badge">ਆਖਰੀ ਲੈਣ-ਦੇਣ</string>
+    <string name="finance_subtitle_offline">100% ਆਫ਼ਲਾਈਨ • ਫਿੰਗਰਪ੍ਰਿੰਟ ਸੁਰੱਖਿਅਤ</string>
+    <string name="finance_net_available_funds">ਕੁੱਲ ਉਪਲਬਧ ਫੰਡ</string>
+    <string name="finance_section_bank_accounts">ਬੈਂਕ ਖਾਤੇ</string>
+    <string name="finance_spent_this_month_safe">ਇਸ ਮਹੀਨੇ ਦਾ ਖਰਚ • %1$d%% ਸੁਰੱਖਿਅਤ</string>
+    <string name="finance_spend_hidden">ਮਾਸਿਕ ਖਰਚ ਲੁਕਿਆ ਹੈ</string>
+    <string name="finance_upcoming_bills_due">%1$d ਆਉਣ ਵਾਲੇ ਬਿੱਲ • %2$s ਬਕਾਇਆ</string>
+    <string name="finance_upcoming_bills_masked">%1$d ਆਉਣ ਵਾਲੇ ਬਿੱਲ ਬਕਾਇਆ</string>
+    <string name="finance_credit_limit">ਸੀਮਾ: %1$s</string>
+    <string name="finance_ask_ai_cta">SandeshKosh AI ਨੂੰ ਪੁੱਛੋ</string>
+    <string name="finance_masked_hero">••••••••</string>
+    <string name="finance_avbl_bal_bullet">ਉਪਲਬਧ ਬਕਾਇਆ • %1$s</string>
+    <string name="finance_last_txn_bullet">ਆਖਰੀ ਲੈਣ-ਦੇਣ • %1$s</string>
 </resources>

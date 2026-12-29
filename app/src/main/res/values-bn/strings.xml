@@ -312,4 +312,16 @@
     <string name="backup_encryption_label">AES-256-GCM এনক্রিপ্ট করা</string>
     <string name="finance_inactive_accounts">নিষ্ক্রিয় / পুরানো অ্যাকাউন্ট (%1$d)</string>
     <string name="finance_last_txn_badge">শেষ লেনদেন</string>
+    <string name="finance_subtitle_offline">100% অফলাইন • ফিঙ্গারপ্রিন্ট সুরক্ষিত</string>
+    <string name="finance_net_available_funds">মোট উপলব্ধ তহবিল</string>
+    <string name="finance_section_bank_accounts">ব্যাংক অ্যাকাউন্ট</string>
+    <string name="finance_spent_this_month_safe">এই মাসে খরচ • %1$d%% নিরাপদ</string>
+    <string name="finance_spend_hidden">মাসিক খরচ লুকানো আছে</string>
+    <string name="finance_upcoming_bills_due">%1$dটি আসন্ন বিল • %2$s বাকি</string>
+    <string name="finance_upcoming_bills_masked">%1$dটি আসন্ন বিল বাকি</string>
+    <string name="finance_credit_limit">সীমা: %1$s</string>
+    <string name="finance_ask_ai_cta">SandeshKosh AI-কে জিজ্ঞাসা করুন</string>
+    <string name="finance_masked_hero">••••••••</string>
+    <string name="finance_avbl_bal_bullet">উপলব্ধ ব্যালেন্স • %1$s</string>
+    <string name="finance_last_txn_bullet">শেষ লেনদেন • %1$s</string>
 </resources>

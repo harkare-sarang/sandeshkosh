@@ -112,6 +112,15 @@ class SandeshKoshScreenshotTest(
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             )
                         }
+                        "05b-finance-masked" -> {
+                            FinanceScreenContent(uiState = FakeScreenshotFixtures.financeMaskedUiState)
+                            FloatingPillBottomBar(
+                                selectedTab = BottomNavTab.FINANCE,
+                                showOffersTab = true,
+                                onSelectTab = {},
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                            )
+                        }
                         "06-account-ledger" -> AccountTransactionsScreenContent(uiState = FakeScreenshotFixtures.accountLedgerUiState)
                         "07-reminders" -> {
                             RemindersScreenContent(uiState = FakeScreenshotFixtures.remindersUiState, onOpenThread = {})
@@ -165,6 +174,7 @@ class SandeshKoshScreenshotTest(
                 "03-inbox-personal",
                 "04-inbox-promos",
                 "05-finance-accounts",
+                "05b-finance-masked",
                 "06-account-ledger",
                 "07-reminders",
                 "08-offers",

@@ -1,6 +1,7 @@
 package com.sandeshkosh.app.domain.model
 
 import com.sandeshkosh.app.data.local.entity.FinancialTransactionEntity
+import com.sandeshkosh.app.data.local.entity.ReminderEntity
 import com.sandeshkosh.app.domain.parser.AccountType
 import com.sandeshkosh.app.domain.parser.TransactionDirection
 import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
@@ -8,6 +9,7 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 enum class FinanceSection {
     ACCOUNTS,
@@ -33,6 +35,8 @@ data class DiscoveredFinanceAccount(
     val hasUnreadActivity: Boolean,
     val transactionCount: Int,
     val latestTransactionDirection: TransactionDirection? = null,
+    val creditLimitPaise: Long? = null,
+    val creditUtilization: Float? = null,
 ) {
     val labelWithMask: String
         get() = if (accountMask.isBlank() || accountMask == "••0000") {
@@ -41,7 +45,27 @@ data class DiscoveredFinanceAccount(
             val cleanMask = accountMask.replace("••", "XX")
             "$displayName $cleanMask"
         }
+
+    val labelWithFourDots: String
+        get() = if (accountMask.isBlank() || accountMask == "••0000") {
+            displayName
+        } else {
+            val digits = accountMask.takeLast(4)
+            "$displayName ••••$digits"
+        }
 }
+
+data class FinanceHeroSummary(
+    val netAvailableFundsPaise: Long = 0L,
+    val hasAvailableBalance: Boolean = false,
+    val currentMonthSpendPaise: Long = 0L,
+    val monthlyBaselinePaise: Long = 0L,
+    val spendProgress: Float = 0f,
+    val safePercent: Int = 100,
+    val weeklyDailySpendsPaise: List<Long> = List(7) { 0L },
+    val upcomingBillsCount: Int = 0,
+    val upcomingBillsTotalPaise: Long = 0L,
+)
 
 enum class LedgerDuration {
     ALL_TIME,
@@ -226,8 +250,23 @@ object FinanceLedgerEngine {
             val section = sectionForAccountType(type)
             val balTx = group.firstOrNull { it.availableBalancePaise != null }
             val hasBalance = balTx?.availableBalancePaise != null
+            val totalCardDebits = if (type == AccountType.CREDIT_CARD) {
+                group.filter { it.direction == "DEBIT" }.sumOf { it.amountPaise }
+            } else {
+                0L
+            }
+            val creditLimitPaise = if (type == AccountType.CREDIT_CARD && balTx?.availableBalancePaise != null && balTx.availableBalancePaise > 0L) {
+                balTx.availableBalancePaise + totalCardDebits
+            } else {
+                null
+            }
+            val creditUtilization = if (creditLimitPaise != null && creditLimitPaise > 0L) {
+                (totalCardDebits.toFloat() / creditLimitPaise.toFloat()).coerceIn(0.02f, 1f)
+            } else {
+                null
+            }
             val amount = if (type == AccountType.CREDIT_CARD) {
-                balTx?.availableBalancePaise ?: group.filter { it.direction == "DEBIT" }.sumOf { it.amountPaise }
+                totalCardDebits.takeIf { it > 0L } ?: latest.amountPaise
             } else {
                 balTx?.availableBalancePaise ?: latest.amountPaise
             }
@@ -247,10 +286,12 @@ object FinanceLedgerEngine {
                 accountType = type,
                 latestBalanceOrSpentPaise = amount,
                 statusLabel = statusLabel,
-                statusDateMillis = balTx?.timestamp ?: latest.timestamp,
+                statusDateMillis = if (type == AccountType.CREDIT_CARD) latest.timestamp else (balTx?.timestamp ?: latest.timestamp),
                 hasUnreadActivity = group.any { it.threadId in unreadThreadIds },
                 transactionCount = group.size,
                 latestTransactionDirection = latestDirection,
+                creditLimitPaise = creditLimitPaise,
+                creditUtilization = creditUtilization,
             )
         }.sortedByDescending { it.statusDateMillis }
 
@@ -268,6 +309,83 @@ object FinanceLedgerEngine {
     ): Pair<List<DiscoveredFinanceAccount>, List<DiscoveredFinanceAccount>> {
         val cutoffMillis = nowMillis - inactiveDays * 24L * 60L * 60L * 1000L
         return accounts.partition { it.statusDateMillis >= cutoffMillis }
+    }
+
+    /**
+     * Computes Hero Summary aggregates (net available funds, monthly spend gauge vs trailing
+     * average baseline, 7-day capsule spend series, and upcoming unpaid bills) purely from
+     * local Room entities.
+     */
+    fun computeHeroSummary(
+        transactions: List<FinancialTransactionEntity>,
+        sections: Map<FinanceSection, List<DiscoveredFinanceAccount>>,
+        upcomingReminders: List<ReminderEntity>,
+        nowMillis: Long = System.currentTimeMillis(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): FinanceHeroSummary {
+        val bankAccounts = sections[FinanceSection.ACCOUNTS].orEmpty()
+        val (activeAccounts, _) = partitionByActivity(bankAccounts, nowMillis = nowMillis)
+        val balanceAccounts = activeAccounts.filter { it.statusLabel == AccountStatusLabel.AVBL_BAL_ON }
+        val netFunds = balanceAccounts.sumOf { it.latestBalanceOrSpentPaise }
+
+        val spendDebits = reconcileTransactions(transactions).filter {
+            it.direction == TransactionDirection.DEBIT.name && !it.isInternalTransfer && !it.isBillSettlement
+        }
+
+        val currentMonthKey = MessageDateTimeFormatter.monthYearKey(nowMillis, timeZone)
+        val byMonth = spendDebits.groupBy { MessageDateTimeFormatter.monthYearKey(it.timestamp, timeZone) }
+        val currentMonthSpend = byMonth[currentMonthKey].orEmpty().sumOf { it.amountPaise }
+
+        val priorMonthTotals = byMonth
+            .filterKeys { it < currentMonthKey }
+            .entries
+            .sortedByDescending { it.key }
+            .take(3)
+            .map { entry -> entry.value.sumOf { it.amountPaise } }
+            .filter { it > 0L }
+
+        val baseline = when {
+            priorMonthTotals.isNotEmpty() -> priorMonthTotals.sum() / priorMonthTotals.size
+            currentMonthSpend > 0L -> (currentMonthSpend * 1.25).toLong()
+            else -> 100_000L
+        }.coerceAtLeast(1L)
+
+        val spendProgress = (currentMonthSpend.toFloat() / baseline.toFloat()).coerceIn(0f, 1f)
+        val safePercent = ((1f - spendProgress) * 100f).roundToInt().coerceIn(0, 100)
+
+        // 7-day rolling spend bucketed by Monday (0) .. Sunday (6)
+        val sevenDaysAgo = nowMillis - 7L * 24L * 60L * 60L * 1000L
+        val dailyBuckets = LongArray(7)
+        val cal = Calendar.getInstance(timeZone, Locale.ENGLISH)
+        for (tx in spendDebits) {
+            if (tx.timestamp in sevenDaysAgo..nowMillis) {
+                cal.timeInMillis = tx.timestamp
+                val dow = cal.get(Calendar.DAY_OF_WEEK) // Sun=1, Mon=2 .. Sat=7
+                val monBasedIndex = if (dow == Calendar.SUNDAY) 6 else dow - Calendar.MONDAY
+                if (monBasedIndex in 0..6) {
+                    dailyBuckets[monBasedIndex] += tx.amountPaise
+                }
+            }
+        }
+
+        val upcomingBills = upcomingReminders.filter {
+            !it.isCompleted &&
+                !it.status.equals("PAID", ignoreCase = true) &&
+                (it.reminderType.equals("BILL", ignoreCase = true) || !it.billerCategory.isNullOrBlank())
+        }
+        val billsTotalPaise = upcomingBills.sumOf { it.amountPaise ?: 0L }
+
+        return FinanceHeroSummary(
+            netAvailableFundsPaise = netFunds,
+            hasAvailableBalance = balanceAccounts.isNotEmpty(),
+            currentMonthSpendPaise = currentMonthSpend,
+            monthlyBaselinePaise = baseline,
+            spendProgress = spendProgress,
+            safePercent = safePercent,
+            weeklyDailySpendsPaise = dailyBuckets.toList(),
+            upcomingBillsCount = upcomingBills.size,
+            upcomingBillsTotalPaise = billsTotalPaise,
+        )
     }
 
     fun filterAndSortTransactions(

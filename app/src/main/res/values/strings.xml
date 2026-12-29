@@ -312,4 +312,16 @@
     <string name="backup_encryption_label">AES-256-GCM Encrypted</string>
     <string name="finance_inactive_accounts">Inactive / Older accounts (%1$d)</string>
     <string name="finance_last_txn_badge">Last txn</string>
+    <string name="finance_subtitle_offline">100% Offline • Fingerprint Protected</string>
+    <string name="finance_net_available_funds">NET AVAILABLE FUNDS</string>
+    <string name="finance_section_bank_accounts">BANK ACCOUNTS</string>
+    <string name="finance_spent_this_month_safe">spent this month • %1$d%% safe</string>
+    <string name="finance_spend_hidden">Monthly spend hidden</string>
+    <string name="finance_upcoming_bills_due">%1$d upcoming bills • %2$s due</string>
+    <string name="finance_upcoming_bills_masked">%1$d upcoming bills due</string>
+    <string name="finance_credit_limit">Limit: %1$s</string>
+    <string name="finance_ask_ai_cta">Ask SandeshKosh AI</string>
+    <string name="finance_masked_hero">••••••••</string>
+    <string name="finance_avbl_bal_bullet">Avbl bal • %1$s</string>
+    <string name="finance_last_txn_bullet">Last txn • %1$s</string>
 </resources>
