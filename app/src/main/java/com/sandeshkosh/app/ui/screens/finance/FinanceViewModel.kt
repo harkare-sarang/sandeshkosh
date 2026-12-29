@@ -2,9 +2,11 @@ package com.sandeshkosh.app.ui.screens.finance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandeshkosh.app.data.ai.AgentSessionSecurityState
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.data.repository.AccountRepository
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceSection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +21,7 @@ data class FinanceOverviewUiState(
     val isBalanceRevealed: Boolean = false,
     val requireFingerprintForBalances: Boolean = true,
     val sections: Map<FinanceSection, List<DiscoveredFinanceAccount>> = emptyMap(),
+    val heroSummary: FinanceHeroSummary = FinanceHeroSummary(),
     val hiddenAccounts: List<DiscoveredFinanceAccount> = emptyList(),
     val isRescanning: Boolean = false,
     val statusMessage: String? = null,
@@ -31,10 +34,9 @@ data class FinanceOverviewUiState(
 class FinanceViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
     private val preferences: UserPreferencesDataStore,
+    private val sessionSecurityState: AgentSessionSecurityState,
 ) : ViewModel() {
 
-    // Always OFF on cold start and reset on ON_STOP for privacy
-    private val isBalanceRevealed = MutableStateFlow(false)
     private val isRescanning = MutableStateFlow(false)
     private val statusMessage = MutableStateFlow<String?>(null)
 
@@ -50,25 +52,28 @@ class FinanceViewModel @Inject constructor(
 
     val uiState: StateFlow<FinanceOverviewUiState> = combine(
         accountRepository.observeDiscoveredSections(),
+        accountRepository.observeHeroSummary(),
         accountRepository.observeHiddenAccountCards(),
         preferences.biometricFinanceLock,
-        isBalanceRevealed,
+        sessionSecurityState.isBalanceRevealed,
         isRescanning,
         statusMessage,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val sections = values[0] as Map<FinanceSection, List<DiscoveredFinanceAccount>>
+        val hero = values[1] as FinanceHeroSummary
         @Suppress("UNCHECKED_CAST")
-        val hidden = values[1] as List<DiscoveredFinanceAccount>
-        val requireBio = values[2] as Boolean
-        val revealed = values[3] as Boolean
-        val rescanning = values[4] as Boolean
-        val status = values[5] as String?
+        val hidden = values[2] as List<DiscoveredFinanceAccount>
+        val requireBio = values[3] as Boolean
+        val revealed = values[4] as Boolean
+        val rescanning = values[5] as Boolean
+        val status = values[6] as String?
 
         FinanceOverviewUiState(
             isBalanceRevealed = revealed,
             requireFingerprintForBalances = requireBio,
             sections = sections,
+            heroSummary = hero,
             hiddenAccounts = hidden,
             isRescanning = rescanning,
             statusMessage = status,
@@ -80,11 +85,11 @@ class FinanceViewModel @Inject constructor(
     )
 
     fun setBalanceRevealed(revealed: Boolean) {
-        isBalanceRevealed.value = revealed
+        sessionSecurityState.setBalanceRevealed(revealed)
     }
 
     fun hideBalancesOnStop() {
-        isBalanceRevealed.value = false
+        sessionSecurityState.setBalanceRevealed(false)
     }
 
     fun hideAccount(accountKey: String) {

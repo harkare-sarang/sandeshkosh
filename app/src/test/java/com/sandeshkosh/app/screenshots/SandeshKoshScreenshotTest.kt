@@ -112,7 +112,24 @@ class SandeshKoshScreenshotTest(
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             )
                         }
+                        "05b-finance-masked" -> {
+                            FinanceScreenContent(uiState = FakeScreenshotFixtures.financeMaskedUiState)
+                            FloatingPillBottomBar(
+                                selectedTab = BottomNavTab.FINANCE,
+                                showOffersTab = true,
+                                onSelectTab = {},
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                            )
+                        }
                         "06-account-ledger" -> AccountTransactionsScreenContent(uiState = FakeScreenshotFixtures.accountLedgerUiState)
+                        "06b-account-ledger-masked" -> AccountTransactionsScreenContent(uiState = FakeScreenshotFixtures.accountLedgerMaskedUiState)
+                        "06c-account-ledger-search" -> AccountTransactionsScreenContent(
+                            uiState = FakeScreenshotFixtures.accountLedgerUiState,
+                            initialSearchExpanded = true,
+                        )
+                        "06d-credit-card-with-limit" -> AccountTransactionsScreenContent(uiState = FakeScreenshotFixtures.creditCardWithLimitUiState)
+                        "06e-credit-card-no-limit" -> AccountTransactionsScreenContent(uiState = FakeScreenshotFixtures.creditCardNoLimitUiState)
+                        "06f-credit-card-masked" -> AccountTransactionsScreenContent(uiState = FakeScreenshotFixtures.creditCardMaskedUiState)
                         "07-reminders" -> {
                             RemindersScreenContent(uiState = FakeScreenshotFixtures.remindersUiState, onOpenThread = {})
                             FloatingPillBottomBar(
@@ -137,6 +154,7 @@ class SandeshKoshScreenshotTest(
                         }
                         "09-ask-ai-locked" -> AskAiScreenContent(uiState = FakeScreenshotFixtures.askAiLockedUiState)
                         "10-ask-ai-spend-summary" -> AskAiScreenContent(uiState = FakeScreenshotFixtures.askAiSpendUiState)
+                        "10b-ask-ai-thinking" -> AskAiScreenContent(uiState = FakeScreenshotFixtures.askAiThinkingUiState)
                         "11-offline-models" -> OfflineModelManagerScreenContent(uiState = FakeScreenshotFixtures.offlineModelsUiState)
                         "12-settings" -> SettingsScreenContent(uiState = FakeScreenshotFixtures.settingsUiState)
                     }
@@ -165,11 +183,18 @@ class SandeshKoshScreenshotTest(
                 "03-inbox-personal",
                 "04-inbox-promos",
                 "05-finance-accounts",
+                "05b-finance-masked",
                 "06-account-ledger",
+                "06b-account-ledger-masked",
+                "06c-account-ledger-search",
+                "06d-credit-card-with-limit",
+                "06e-credit-card-no-limit",
+                "06f-credit-card-masked",
                 "07-reminders",
                 "08-offers",
                 "09-ask-ai-locked",
                 "10-ask-ai-spend-summary",
+                "10b-ask-ai-thinking",
                 "11-offline-models",
                 "12-settings",
             )

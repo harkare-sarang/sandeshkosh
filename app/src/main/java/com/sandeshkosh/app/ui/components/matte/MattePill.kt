@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,15 +40,23 @@ fun MattePill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badgeCount: Int = 0,
+    showSelectedDot: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     val palette = LocalMattePalette.current
-    val fill = if (selected) palette.accentContainer else palette.surface
-    val borderColor = if (selected) palette.primary else palette.border
-    val textColor = if (selected) palette.onAccentContainer else palette.onSurfaceMuted
+    val fill = if (selected) palette.accentContainer else palette.glassSurface
+    val borderColor = if (selected) palette.primary.copy(alpha = 0.58f) else palette.glassBorderStart
+    val textColor = if (selected) palette.primary else palette.onSurfaceMuted
+    val pillShadow = if (!palette.isAmoled && !palette.isDark) 4.dp else 0.dp
 
     Row(
         modifier = modifier
+            .shadow(
+                elevation = pillShadow,
+                shape = CircleShape,
+                ambientColor = palette.glassShadowColor,
+                spotColor = palette.glassShadowColor,
+            )
             .clip(CircleShape)
             .background(fill)
             .border(1.dp, borderColor, CircleShape)
@@ -60,23 +70,37 @@ fun MattePill(
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            ),
             color = textColor,
             maxLines = 1,
             softWrap = false,
         )
+        if (selected && showSelectedDot && badgeCount <= 0) {
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(palette.primary),
+            )
+        }
         if (badgeCount > 0) {
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(palette.primary)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(palette.accentGradientStart, palette.accentGradientEnd)
+                        )
+                    )
                     .padding(horizontal = 6.dp, vertical = 1.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = badgeCount.toString(),
                     style = SandeshMonoType.small.copy(fontWeight = FontWeight.Bold),
-                    color = palette.onPrimary,
+                    color = Color.White,
                 )
             }
         }

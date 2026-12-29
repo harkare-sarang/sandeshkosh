@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -53,18 +54,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.data.local.entity.ReminderEntity
 import com.sandeshkosh.app.domain.model.formatInrFromPaise
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassCard
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
-import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
+import com.sandeshkosh.app.ui.theme.SandeshCorner
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
+import com.sandeshkosh.app.ui.theme.SandeshSpacing
 import java.util.Locale
 
 @Composable
@@ -97,58 +103,83 @@ internal fun RemindersScreenContent(
     val context = LocalContext.current
     var showAddSheet by remember { mutableStateOf(false) }
 
-    MatteScreenContainer {
+    AmbientGlassScaffold {
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 112.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(
+                    start = SandeshSpacing.lg,
+                    end = SandeshSpacing.lg,
+                    top = SandeshSpacing.md,
+                    bottom = 184.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
             ) {
-                item {
+                item(key = "reminders_header") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.reminders_title),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = palette.onSurface,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MattePill(
-                                text = stringResource(R.string.ai_ask_pill),
-                                selected = true,
-                                onClick = onOpenAskAi,
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = palette.onAccentContainer,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                },
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.reminders_title),
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                color = palette.onSurface,
                             )
-                            ReminderTab.entries.forEach { tab ->
-                                val label = when (tab) {
-                                    ReminderTab.UPCOMING -> stringResource(R.string.reminders_tab_upcoming)
-                                    ReminderTab.PAST -> stringResource(R.string.reminders_tab_past)
-                                }
-                                MattePill(
-                                    text = label,
-                                    selected = uiState.selectedTab == tab,
-                                    onClick = { onSelectTab(tab) },
+                            Text(
+                                text = stringResource(R.string.reminders_subtitle_count, uiState.reminders.size),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.onSurfaceMuted,
+                            )
+                        }
+                        MattePill(
+                            text = stringResource(R.string.ai_ask_pill),
+                            selected = true,
+                            onClick = onOpenAskAi,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = palette.primary,
+                                    modifier = Modifier.size(14.dp),
                                 )
+                            },
+                        )
+                    }
+                }
+
+                item(key = "reminders_tabs") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ReminderTab.entries.forEach { tab ->
+                            val label = when (tab) {
+                                ReminderTab.UPCOMING -> stringResource(R.string.reminders_tab_upcoming)
+                                ReminderTab.PAST -> stringResource(R.string.reminders_tab_past)
                             }
+                            MattePill(
+                                text = label,
+                                selected = uiState.selectedTab == tab,
+                                showSelectedDot = true,
+                                onClick = { onSelectTab(tab) },
+                            )
                         }
                     }
                 }
 
                 if (uiState.reminders.isEmpty()) {
                     item {
-                        MatteCard(modifier = Modifier.fillMaxWidth()) {
+                        GlassCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = SandeshCorner.card,
+                        ) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
                                     text = if (uiState.selectedTab == ReminderTab.UPCOMING) {
@@ -198,30 +229,16 @@ internal fun RemindersScreenContent(
                 }
             }
 
-            // Matte Add Reminder Pill FAB positioned cleanly above FloatingPillBottomBar
-            Row(
+            // Warm Gradient Add Reminder Pill CTA above FloatingPillBottomBar
+            AccentGradientPillButton(
+                text = stringResource(R.string.reminders_add_btn),
+                leadingIcon = Icons.Rounded.Add,
+                onClick = { showAddSheet = true },
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = 104.dp)
-                    .clip(CircleShape)
-                    .background(palette.primary)
-                    .clickable { showAddSheet = true }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = null,
-                    tint = palette.onPrimary,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = stringResource(R.string.reminders_add_btn),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = palette.onPrimary,
-                )
-            }
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 88.dp),
+            )
         }
     }
 
@@ -299,8 +316,10 @@ private fun ReminderCard(
         else -> Icons.Rounded.NotificationsActive to palette.primary
     }
 
-    MatteCard(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
+        cornerRadius = SandeshCorner.card,
+        elevation = 8.dp,
         onClick = if (reminder.threadId != null) onOpenSourceSms else null,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -318,8 +337,7 @@ private fun ReminderCard(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(palette.surfaceElevated)
-                            .border(1.dp, palette.border, RoundedCornerShape(12.dp)),
+                            .background(palette.iconBadgeBg),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -444,7 +462,7 @@ private fun ReminderCard(
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = if (!reminder.isCompleted) palette.onPrimary else palette.primary,
+                            tint = palette.primary,
                             modifier = Modifier.size(15.dp),
                         )
                     },
@@ -474,7 +492,7 @@ private fun ReminderCard(
                             Icon(
                                 imageVector = Icons.Rounded.Payment,
                                 contentDescription = null,
-                                tint = palette.onPrimary,
+                                tint = palette.primary,
                                 modifier = Modifier.size(15.dp),
                             )
                         },

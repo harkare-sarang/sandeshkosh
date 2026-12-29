@@ -38,6 +38,7 @@ fun SandeshKoshNavHost(
     onConsumeExternalCompose: () -> Unit,
     externalOpenThreadRequest: Pair<Long, String>? = null,
     onConsumeExternalOpenThread: () -> Unit = {},
+    onLeaveFinanceFlow: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -49,6 +50,19 @@ fun SandeshKoshNavHost(
         currentDest?.hasRoute<SandeshRoute.Finance>() == true -> BottomNavTab.FINANCE
         currentDest?.hasRoute<SandeshRoute.Offers>() == true -> BottomNavTab.OFFERS
         else -> null
+    }
+
+    // Keep Finance biometric session unlocked while navigating between Finance, Account/Card Detail,
+    // and Ask AI; automatically re-lock as soon as the user leaves the Finance flow.
+    val isInFinanceFlow = currentDest != null && (
+        currentDest.hasRoute<SandeshRoute.Finance>() ||
+            currentDest.hasRoute<SandeshRoute.AccountTransactions>() ||
+            currentDest.hasRoute<SandeshRoute.AskAi>()
+        )
+    LaunchedEffect(isInFinanceFlow, currentDest) {
+        if (currentDest != null && !isInFinanceFlow) {
+            onLeaveFinanceFlow()
+        }
     }
 
     LaunchedEffect(externalComposeRequest) {
@@ -188,19 +202,36 @@ fun SandeshKoshNavHost(
                     onOpenThread = { threadId ->
                         navController.navigate(SandeshRoute.Conversation(threadId = threadId))
                     },
-                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
+                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi()) },
                 )
             }
 
             composable<SandeshRoute.Finance> {
                 FinanceScreen(
-                    onOpenAccountLedger = { accountKey ->
-                        navController.navigate(SandeshRoute.AccountTransactions(accountKey = accountKey))
+                    onOpenAccountLedger = { accountKey, revealed ->
+                        navController.navigate(
+                            SandeshRoute.AccountTransactions(
+                                accountKey = accountKey,
+                                revealed = revealed,
+                            )
+                        )
                     },
-                    onOpenAllTransactions = {
-                        navController.navigate(SandeshRoute.AccountTransactions(accountKey = ""))
+                    onOpenAllTransactions = { revealed ->
+                        navController.navigate(
+                            SandeshRoute.AccountTransactions(
+                                accountKey = "",
+                                revealed = revealed,
+                            )
+                        )
                     },
-                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi) },
+                    onOpenAskAi = { navController.navigate(SandeshRoute.AskAi()) },
+                    onOpenReminders = {
+                        navController.navigate(SandeshRoute.Reminders) {
+                            popUpTo<SandeshRoute.Messages> { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                 )
             }
 
@@ -225,6 +256,16 @@ fun SandeshKoshNavHost(
                     onBackClick = { navController.popBackStack() },
                     onOpenThread = { threadId ->
                         navController.navigate(SandeshRoute.Conversation(threadId = threadId))
+                    },
+                    onOpenAskAi = { scopedPrompt ->
+                        navController.navigate(SandeshRoute.AskAi(initialPrompt = scopedPrompt))
+                    },
+                    onOpenReminders = {
+                        navController.navigate(SandeshRoute.Reminders) {
+                            popUpTo<SandeshRoute.Messages> { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     },
                 )
             }
