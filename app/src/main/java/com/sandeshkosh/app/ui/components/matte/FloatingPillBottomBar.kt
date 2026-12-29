@@ -41,7 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -109,19 +112,39 @@ fun FloatingPillBottomBar(
             .navigationBarsPadding()
             .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
     ) {
+        val borderBrush = Brush.linearGradient(
+            colors = listOf(palette.glassBorderStart, palette.glassBorderEnd),
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+        )
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(66.dp)
-                .shadow(
-                    elevation = if (palette.isDark) 12.dp else 10.dp,
-                    shape = CircleShape,
-                    ambientColor = Color.Black.copy(alpha = 0.28f),
-                    spotColor = Color.Black.copy(alpha = 0.28f),
+                .then(
+                    if (!palette.isAmoled) {
+                        Modifier.shadow(
+                            elevation = if (palette.isDark) 14.dp else 12.dp,
+                            shape = CircleShape,
+                            ambientColor = palette.glassShadowColor,
+                            spotColor = palette.glassShadowColor,
+                        )
+                    } else {
+                        Modifier
+                    }
                 )
                 .clip(CircleShape)
                 .background(palette.navBg)
-                .border(1.dp, palette.navBorder, CircleShape)
+                .drawBehind {
+                    if (!palette.isAmoled && palette.glassSheenStart != Color.Transparent) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(palette.glassSheenStart, Color.Transparent),
+                            ),
+                        )
+                    }
+                }
+                .border(1.dp, borderBrush, CircleShape)
                 .padding(4.dp),
         ) {
             val tabWidth = maxWidth / visibleTabs.size.coerceAtLeast(1)

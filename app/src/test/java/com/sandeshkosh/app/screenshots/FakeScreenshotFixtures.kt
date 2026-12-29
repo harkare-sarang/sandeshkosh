@@ -9,9 +9,12 @@ import com.sandeshkosh.app.domain.model.AppFontSize
 import com.sandeshkosh.app.domain.model.AppLanguage
 import com.sandeshkosh.app.domain.model.AppThemeMode
 import com.sandeshkosh.app.domain.model.BreakdownRowItem
+import com.sandeshkosh.app.domain.model.CreditCardLimitSummary
 import com.sandeshkosh.app.domain.model.DiscoveredFinanceAccount
+import com.sandeshkosh.app.domain.model.FinanceHeroSummary
 import com.sandeshkosh.app.domain.model.FinanceSection
 import com.sandeshkosh.app.domain.model.HardwareBackend
+import com.sandeshkosh.app.domain.model.LedgerDuration
 import com.sandeshkosh.app.domain.model.MonthlyLedgerGroup
 import com.sandeshkosh.app.domain.model.OfflineModelSpec
 import com.sandeshkosh.app.domain.model.OfflineModelStatus
@@ -282,12 +285,16 @@ object FakeScreenshotFixtures {
             accountMask = "••1234",
             section = FinanceSection.CREDIT_CARDS,
             accountType = AccountType.CREDIT_CARD,
-            latestBalanceOrSpentPaise = 1_450_000L, // -₹14,500
+            latestBalanceOrSpentPaise = 1_450_000L, // ₹14,500
             statusLabel = AccountStatusLabel.LAST_TXN_ON,
             statusDateMillis = offsetMinutes(35),
             hasUnreadActivity = true,
             transactionCount = 18,
             latestTransactionDirection = TransactionDirection.DEBIT,
+            creditLimitPaise = 20_000_000L, // ₹2,00,000
+            latestAvailableLimitPaise = 16_540_000L, // ₹1,65,400
+            latestAvailableLimitTimestampMillis = offsetMinutes(35),
+            creditUtilization = 0.173f,
         ),
         DiscoveredFinanceAccount(
             accountKey = "AXIS BANK|••3456",
@@ -304,6 +311,18 @@ object FakeScreenshotFixtures {
         ),
     )
 
+    val sampleHeroSummary = FinanceHeroSummary(
+        netAvailableFundsPaise = 14_250_000L, // ₹1,42,500.00
+        hasAvailableBalance = true,
+        currentMonthSpendPaise = 3_425_000L, // ₹34,250
+        monthlyBaselinePaise = 5_000_000L,
+        spendProgress = 0.68f,
+        safePercent = 84,
+        weeklyDailySpendsPaise = listOf(420_000L, 280_000L, 510_000L, 340_000L, 690_000L, 460_000L, 190_000L),
+        upcomingBillsCount = 3,
+        upcomingBillsTotalPaise = 1_240_000L, // ₹12,400
+    )
+
     val financeUiState = FinanceOverviewUiState(
         isBalanceRevealed = true,
         requireFingerprintForBalances = true,
@@ -312,7 +331,10 @@ object FakeScreenshotFixtures {
             FinanceSection.CREDIT_CARDS to sampleAccounts.filter { it.section == FinanceSection.CREDIT_CARDS },
             FinanceSection.DEBIT_CARDS to sampleAccounts.filter { it.section == FinanceSection.DEBIT_CARDS },
         ),
+        heroSummary = sampleHeroSummary,
     )
+
+    val financeMaskedUiState = financeUiState.copy(isBalanceRevealed = false)
 
     val sampleTransactions: List<FinancialTransactionEntity> = listOf(
         FinancialTransactionEntity(
@@ -380,7 +402,7 @@ object FakeScreenshotFixtures {
 
     val accountLedgerUiState = AccountTransactionsUiState(
         isCrossAccountMode = false,
-        accountInfo = sampleAccounts[2],
+        accountInfo = sampleAccounts[0],
         allAccounts = sampleAccounts,
         isBalanceRevealed = true,
         requireFingerprintForBalances = true,
@@ -397,6 +419,54 @@ object FakeScreenshotFixtures {
             )
         ),
     )
+
+    val accountLedgerMaskedUiState = accountLedgerUiState.copy(isBalanceRevealed = false)
+
+    val creditCardWithLimitUiState = AccountTransactionsUiState(
+        isCrossAccountMode = false,
+        accountInfo = sampleAccounts[3],
+        allAccounts = sampleAccounts,
+        isBalanceRevealed = true,
+        requireFingerprintForBalances = true,
+        duration = LedgerDuration.THIS_MONTH,
+        totalDebitedPaise = 1_845_000L,
+        totalCreditedPaise = 0L,
+        transactionCount = sampleTransactions.size,
+        monthlyGroups = accountLedgerUiState.monthlyGroups,
+        creditCardLimitSummary = CreditCardLimitSummary(
+            effectiveTotalLimitPaise = 20_000_000L,
+            latestAvailableLimitPaise = 16_540_000L,
+            remainingLimitPaise = 16_540_000L,
+            usedLimitPaise = 3_460_000L,
+            utilizationFraction = 0.173f,
+            utilizationPercent = 17,
+        ),
+        hasManualCreditLimit = true,
+        activeStatementDueBill = ReminderEntity(
+            id = 99L,
+            reminderType = "BILL",
+            title = "HDFC Credit Card",
+            subtitle = "Due 02 Jan",
+            dueDateText = "02 Jan",
+            dueTimestamp = offsetDays(-4, 10, 0),
+            amountPaise = 1_240_000L,
+            status = "UPCOMING",
+        ),
+    )
+
+    val creditCardNoLimitUiState = creditCardWithLimitUiState.copy(
+        creditCardLimitSummary = CreditCardLimitSummary(
+            effectiveTotalLimitPaise = null,
+            latestAvailableLimitPaise = 16_540_000L,
+            remainingLimitPaise = 16_540_000L,
+            usedLimitPaise = null,
+            utilizationFraction = null,
+            utilizationPercent = null,
+        ),
+        hasManualCreditLimit = false,
+    )
+
+    val creditCardMaskedUiState = creditCardWithLimitUiState.copy(isBalanceRevealed = false)
 
     val remindersUiState = RemindersUiState(
         selectedTab = ReminderTab.UPCOMING,
@@ -521,6 +591,17 @@ object FakeScreenshotFixtures {
                     ),
                 ),
             ),
+        ),
+    )
+
+    val askAiThinkingUiState = AskAiUiState(
+        activeModelName = "Qwen3 1.7B",
+        requireFingerprintForBalances = true,
+        isBalanceRevealed = true,
+        isGenerating = true,
+        messages = listOf(
+            AskAiChatMessage(id = 1L, isUser = true, text = "How much did I spend on food delivery this month?", timestamp = offsetMinutes(1)),
+            AskAiChatMessage(id = 2L, isUser = false, text = "", timestamp = offsetMinutes(1), isStreaming = true),
         ),
     )
 

@@ -85,6 +85,7 @@ object SenderRegistry {
         "HDFCCC" to RegistryEntry("HDFC Bank", EntityRole.BANK_OR_CARD_ISSUER),
         "ICICIB" to RegistryEntry("ICICI Bank", EntityRole.BANK_OR_CARD_ISSUER),
         "ICICIC" to RegistryEntry("ICICI Bank", EntityRole.BANK_OR_CARD_ISSUER),
+        "ICICIT" to RegistryEntry("ICICI Bank", EntityRole.BANK_OR_CARD_ISSUER),
         "SBICRD" to RegistryEntry("SBI Card", EntityRole.BANK_OR_CARD_ISSUER),
         "SBIINB" to RegistryEntry("SBI", EntityRole.BANK_OR_CARD_ISSUER),
         "SBIPSG" to RegistryEntry("SBI", EntityRole.BANK_OR_CARD_ISSUER),

@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sandeshkosh.app.data.ai.AgentSessionSecurityState
 import com.sandeshkosh.app.data.preferences.UserPreferencesDataStore
 import com.sandeshkosh.app.domain.model.AppFontSize
 import com.sandeshkosh.app.domain.model.AppThemeMode
@@ -24,6 +25,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var preferences: UserPreferencesDataStore
+
+    @Inject
+    lateinit var sessionSecurityState: AgentSessionSecurityState
 
     private val externalComposeRequest = MutableStateFlow<Pair<String, String>?>(null)
     private val externalOpenThreadRequest = MutableStateFlow<Pair<Long, String>?>(null)
@@ -61,9 +65,15 @@ class MainActivity : AppCompatActivity() {
                     onConsumeExternalCompose = { externalComposeRequest.value = null },
                     externalOpenThreadRequest = openThreadRequest,
                     onConsumeExternalOpenThread = { externalOpenThreadRequest.value = null },
+                    onLeaveFinanceFlow = { sessionSecurityState.setBalanceRevealed(false) },
                 )
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        sessionSecurityState.setBalanceRevealed(false)
     }
 
     override fun onNewIntent(intent: Intent) {

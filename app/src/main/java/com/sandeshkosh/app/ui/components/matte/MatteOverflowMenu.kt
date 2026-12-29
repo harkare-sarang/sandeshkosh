@@ -71,17 +71,19 @@ fun MatteOverflowMenu(
             enter = fadeIn() + scaleIn(transformOrigin = TransformOrigin(1f, 0f)),
             exit = fadeOut() + scaleOut(transformOrigin = TransformOrigin(1f, 0f)),
         ) {
-            val shape = RoundedCornerShape(16.dp)
+            val shape = RoundedCornerShape(20.dp)
             Column(
                 modifier = Modifier
                     .width(248.dp)
                     .shadow(
-                        elevation = if (palette.isDark) 16.dp else 12.dp,
+                        elevation = if (palette.isAmoled) 0.dp else 16.dp,
                         shape = shape,
+                        ambientColor = palette.glassShadowColor,
+                        spotColor = palette.glassShadowColor,
                     )
                     .clip(shape)
                     .background(palette.surfaceElevated)
-                    .border(1.dp, palette.border, shape)
+                    .border(1.dp, palette.glassBorderStart, shape)
                     .padding(vertical = 6.dp),
             ) {
                 groups.forEachIndexed { groupIdx, items ->
