@@ -160,6 +160,22 @@ object SmsIntentClassifier {
         "credited by",
     )
 
+    private val FIRST_PARTY_DEBIT_REGEXES = listOf(
+        Regex("\\b(?:debited|deducted|withdrawn|paid|sent|transferred)\\s+(?:from|for|by|on)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:rs\\.?|inr|₹)\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?\\s+(?:has\\s+been\\s+|is\\s+)?(?:debited|deducted|spent|paid|withdrawn)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:a/c|acct|account)\\s*(?:no\\.?\\s*)?(?:xx+|\\*+|x+)?[0-9]{3,4}\\s+(?:is\\s+|has\\s+been\\s+)?debited\\b", RegexOption.IGNORE_CASE),
+        Regex("\\bspent\\s+on\\b", RegexOption.IGNORE_CASE),
+        Regex("\\bcard\\s*(?:ending|xx+|\\*+)?\\s*[0-9]{4}.*?(?:used|spent|debited)\\b", RegexOption.IGNORE_CASE),
+    )
+
+    private val FIRST_PARTY_CREDIT_REGEXES = listOf(
+        Regex("\\bcredited\\s+(?:to|in|towards)\\s+(?:your\\s+)?(?:[A-Za-z]+\\s+){0,2}?(?:a/c|acct|account|bank|epf|pf)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:your\\s+)?(?:[A-Za-z]+\\s+){0,2}?(?:a/c|acct|account)\\s*(?:no\\.?\\s*)?(?:xx+|\\*+|x+)?[0-9]{3,4}\\s+(?:is\\s+|has\\s+been\\s+)?credited\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:deposited|received)\\s+in\\s+(?:your\\s+)?(?:a/c|acct|account)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\bsalary\\s+credited\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:rs\\.?|inr|₹)\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?\\s+(?:has\\s+been\\s+|is\\s+)?credited\\s+(?:to\\s+your|in\\s+your|via|by)\\b", RegexOption.IGNORE_CASE),
+    )
+
     private val DEBIT_PHRASES = listOf(
         "debited",
         "spent",
@@ -295,12 +311,32 @@ object SmsIntentClassifier {
         }
 
         // 9. LEDGER_DEBIT / LEDGER_CREDIT
+        // Evaluate polarity strictly on the user's own account clause so UPI debits containing
+        // "debited from A/c XX1122 ... credited to <Merchant>" are NEVER misclassified as CREDIT.
         if (amountPaise != null && amountPaise > 0L) {
-            val isBankOrAccount = senderInfo.role == EntityRole.BANK_OR_CARD_ISSUER || hasBankAccountMarker
-            val matchesBankCredit = BANK_CREDIT_PHRASES.any { lower.contains(it) } ||
-                (lower.contains("credited") && hasBankAccountMarker && !lower.contains("credited to your card"))
+            val isBankOrAccount = senderInfo.role == EntityRole.BANK_OR_CARD_ISSUER ||
+                senderInfo.role == EntityRole.EPFO ||
+                hasBankAccountMarker
+            val hasFirstPartyDebit = FIRST_PARTY_DEBIT_REGEXES.any { it.containsMatchIn(body) }
+            val hasFirstPartyCredit = !lower.contains("credited to your card") && (
+                FIRST_PARTY_CREDIT_REGEXES.any { it.containsMatchIn(body) } ||
+                    BANK_CREDIT_PHRASES.any { lower.contains(it) }
+                )
 
-            if (isBankOrAccount && matchesBankCredit) {
+            if (hasFirstPartyDebit) {
+                val isSettlement = CARD_BILL_SETTLEMENT_PHRASES.any { lower.contains(it) }
+                return SmsIntentResult(
+                    intent = SmsIntent.LEDGER_DEBIT,
+                    senderInfo = senderInfo,
+                    amountPaise = amountPaise,
+                    isBillSettlement = isSettlement,
+                    isInternalTransfer = isSettlement,
+                    accountMask = accountMask,
+                    canonicalBiller = canonicalBiller,
+                )
+            }
+
+            if (isBankOrAccount && hasFirstPartyCredit) {
                 return SmsIntentResult(
                     intent = SmsIntent.LEDGER_CREDIT,
                     senderInfo = senderInfo,

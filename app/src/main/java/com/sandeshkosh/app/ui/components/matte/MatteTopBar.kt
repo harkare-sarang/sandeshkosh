@@ -24,7 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sandeshkosh.app.R
@@ -38,20 +42,33 @@ fun MatteSearchTopBar(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalMattePalette.current
+    val pillShadow = if (!palette.isAmoled) 8.dp else 0.dp
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(palette.canvas)
+            .background(Color.Transparent)
             .statusBarsPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
+                .shadow(
+                    elevation = pillShadow,
+                    shape = CircleShape,
+                    ambientColor = palette.glassShadowColor,
+                    spotColor = palette.glassShadowColor,
+                )
                 .clip(CircleShape)
-                .background(palette.surface)
-                .border(1.dp, palette.border, CircleShape)
+                .background(palette.glassSurface)
+                .border(
+                    width = 1.dp,
+                    brush = Brush.horizontalGradient(
+                        listOf(palette.glassBorderStart, palette.glassBorderEnd)
+                    ),
+                    shape = CircleShape,
+                )
                 .clickable(onClick = onSearchClick)
                 .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -83,7 +100,6 @@ fun MatteSearchTopBar(
                 )
             }
         }
-        MatteDivider()
     }
 }
 
@@ -100,7 +116,7 @@ fun MatteBackTopBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(palette.surface)
+            .background(Color.Transparent)
             .statusBarsPadding(),
     ) {
         Row(
@@ -120,7 +136,7 @@ fun MatteBackTopBar(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = palette.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
