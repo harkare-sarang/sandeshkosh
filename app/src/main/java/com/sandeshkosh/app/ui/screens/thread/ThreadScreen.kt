@@ -34,14 +34,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -67,12 +73,15 @@ import com.sandeshkosh.app.domain.model.SimSlot
 import com.sandeshkosh.app.domain.model.SmsCategory
 import com.sandeshkosh.app.domain.model.SmsDeliveryStatus
 import com.sandeshkosh.app.domain.model.SmsMessage
-import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
 import com.sandeshkosh.app.telephony.OtpClipboardHelper
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassDetailTopBar
+import com.sandeshkosh.app.ui.components.glass.GlassInputField
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
+import com.sandeshkosh.app.ui.components.matte.MatteMenuItem
 import com.sandeshkosh.app.ui.components.matte.MatteOtpCard
+import com.sandeshkosh.app.ui.components.matte.MatteOverflowMenu
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.components.matte.SimBadgePill
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
@@ -162,35 +171,36 @@ fun ThreadScreen(
     }
     val subtitle = uiState.thread?.let { "${it.address} • ${it.category.label}" }
 
-    MatteScreenContainer {
+    var showMenu by remember { mutableStateOf(false) }
+
+    AmbientGlassScaffold {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding(),
         ) {
-            MatteBackTopBar(
-                title = title,
-                subtitle = subtitle,
-                onBackClick = onBackClick,
-                actions = {
-                    if (!isNewMessage && uiState.thread != null) {
-                        var showMenu by remember { mutableStateOf(false) }
-                        IconButton(onClick = { viewModel.toggleThreadStar() }) {
-                            Icon(
-                                imageVector = if (uiState.thread?.isStarred == true) {
-                                    Icons.Rounded.Star
-                                } else {
-                                    Icons.Rounded.StarOutline
-                                },
-                                contentDescription = stringResource(R.string.thread_star_cd),
-                                tint = if (uiState.thread?.isStarred == true) {
-                                    palette.warning
-                                } else {
-                                    palette.onSurfaceMuted
-                                },
-                            )
-                        }
-                        Box {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                GlassDetailTopBar(
+                    title = title,
+                    subtitle = subtitle,
+                    onBackClick = onBackClick,
+                    actions = {
+                        if (!isNewMessage && uiState.thread != null) {
+                            IconButton(onClick = { viewModel.toggleThreadStar() }) {
+                                Icon(
+                                    imageVector = if (uiState.thread?.isStarred == true) {
+                                        Icons.Rounded.Star
+                                    } else {
+                                        Icons.Rounded.StarOutline
+                                    },
+                                    contentDescription = stringResource(R.string.thread_star_cd),
+                                    tint = if (uiState.thread?.isStarred == true) {
+                                        palette.warning
+                                    } else {
+                                        palette.onSurfaceMuted
+                                    },
+                                )
+                            }
                             IconButton(onClick = { showMenu = true }) {
                                 Icon(
                                     imageVector = Icons.Rounded.MoreVert,
@@ -198,113 +208,60 @@ fun ThreadScreen(
                                     tint = palette.onSurface,
                                 )
                             }
-                            DropdownMenu(
-                                expanded = showMenu,
-                                onDismissRequest = { showMenu = false },
-                                modifier = Modifier.background(palette.surfaceElevated),
-                            ) {
-                                SmsCategory.entries.forEach { category ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.thread_move_to, category.label),
-                                                color = palette.onSurface,
-                                            )
-                                        },
-                                        onClick = {
-                                            showMenu = false
-                                            viewModel.reclassifySender(category)
-                                        },
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.thread_archive_chat),
-                                            color = palette.onSurface,
-                                        )
-                                    },
-                                    onClick = {
-                                        showMenu = false
-                                        viewModel.archiveConversation(onArchived = onBackClick)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.thread_report_1909),
-                                            color = palette.onSurface,
-                                        )
-                                    },
-                                    onClick = {
-                                        showMenu = false
-                                        viewModel.reportSpam1909()
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.thread_block_sender),
-                                            color = palette.danger,
-                                        )
-                                    },
-                                    onClick = {
-                                        showMenu = false
-                                        viewModel.blockSender(onBlocked = onBackClick)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.thread_delete_chat),
-                                            color = palette.danger,
-                                        )
-                                    },
-                                    onClick = {
-                                        showMenu = false
-                                        viewModel.deleteConversation(onDeleted = onBackClick)
-                                    },
-                                )
-                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+
+                if (!isNewMessage && uiState.thread != null) {
+                    MatteOverflowMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false },
+                        groups = listOf(
+                            SmsCategory.entries.map { category ->
+                                MatteMenuItem(
+                                    label = stringResource(R.string.thread_move_to, category.label),
+                                    icon = Icons.Rounded.Label,
+                                    onClick = { viewModel.reclassifySender(category) },
+                                )
+                            },
+                            listOf(
+                                MatteMenuItem(
+                                    label = stringResource(R.string.thread_archive_chat),
+                                    icon = Icons.Rounded.Archive,
+                                    onClick = { viewModel.archiveConversation(onArchived = onBackClick) },
+                                ),
+                                MatteMenuItem(
+                                    label = stringResource(R.string.thread_report_1909),
+                                    icon = Icons.Rounded.Flag,
+                                    onClick = { viewModel.reportSpam1909() },
+                                ),
+                            ),
+                            listOf(
+                                MatteMenuItem(
+                                    label = stringResource(R.string.thread_block_sender),
+                                    icon = Icons.Rounded.Block,
+                                    isHighlighted = true,
+                                    onClick = { viewModel.blockSender(onBlocked = onBackClick) },
+                                ),
+                                MatteMenuItem(
+                                    label = stringResource(R.string.thread_delete_chat),
+                                    icon = Icons.Rounded.Delete,
+                                    isHighlighted = true,
+                                    onClick = { viewModel.deleteConversation(onDeleted = onBackClick) },
+                                ),
+                            ),
+                        ),
+                    )
+                }
+            }
 
             if (isNewMessage) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                        .clip(CircleShape)
-                        .background(palette.surface)
-                        .border(1.dp, palette.border, CircleShape)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.thread_to_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.onSurfaceMuted,
-                    )
-                    BasicTextField(
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    GlassInputField(
                         value = uiState.recipientAddress,
                         onValueChange = viewModel::updateRecipient,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.onSurface),
-                        cursorBrush = SolidColor(palette.primary),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        decorationBox = { inner ->
-                            if (uiState.recipientAddress.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.thread_recipient_hint),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = palette.onSurfaceMuted,
-                                )
-                            }
-                            inner()
-                        },
+                        placeholder = stringResource(R.string.thread_recipient_hint),
+                        shape = CircleShape,
                     )
                 }
             }
@@ -359,8 +316,8 @@ fun ThreadScreen(
                                         color = palette.onSurfaceMuted,
                                         modifier = Modifier
                                             .clip(CircleShape)
-                                            .background(palette.surface)
-                                            .border(1.dp, palette.border, CircleShape)
+                                            .background(palette.glassSurface)
+                                            .border(1.dp, palette.glassBorderStart, CircleShape)
                                             .padding(horizontal = 12.dp, vertical = 4.dp),
                                     )
                                 }
@@ -382,9 +339,15 @@ fun ThreadScreen(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(top = 8.dp)
+                            .shadow(
+                                elevation = if (!palette.isAmoled) 6.dp else 0.dp,
+                                shape = CircleShape,
+                                ambientColor = palette.glassShadowColor,
+                                spotColor = palette.glassShadowColor,
+                            )
                             .clip(CircleShape)
-                            .background(palette.surfaceElevated)
-                            .border(1.dp, palette.border, CircleShape)
+                            .background(palette.glassSurface)
+                            .border(1.dp, palette.glassBorderStart, CircleShape)
                             .padding(horizontal = 14.dp, vertical = 5.dp),
                     ) {
                         Text(
@@ -432,15 +395,30 @@ fun ThreadScreen(
                 }
             }
 
-            // Bottom Matte Compose Bar with Dual-SIM, Schedule, Voice Mic, and Send
+            // Bottom Warm Frosted Glass Compose Bar with Dual-SIM, Schedule, Voice Mic, and Gradient Send
+            val sendGradient = Brush.horizontalGradient(
+                listOf(palette.accentGradientStart, palette.accentGradientEnd)
+            )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .shadow(
+                        elevation = if (!palette.isAmoled) 10.dp else 0.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        ambientColor = palette.glassShadowColor,
+                        spotColor = palette.glassShadowColor,
+                    )
                     .clip(RoundedCornerShape(24.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(24.dp))
+                    .background(palette.glassSurface)
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.horizontalGradient(
+                            listOf(palette.glassBorderStart, palette.glassBorderEnd)
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                    )
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -555,8 +533,20 @@ fun ThreadScreen(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
+                            .shadow(
+                                elevation = if (!palette.isAmoled && canSend) 8.dp else 0.dp,
+                                shape = CircleShape,
+                                ambientColor = palette.accentGradientEnd.copy(alpha = 0.45f),
+                                spotColor = palette.accentGradientEnd.copy(alpha = 0.45f),
+                            )
                             .clip(CircleShape)
-                            .background(if (canSend) palette.primary else palette.surfaceElevated)
+                            .then(
+                                if (canSend) {
+                                    Modifier.background(sendGradient)
+                                } else {
+                                    Modifier.background(palette.iconBadgeBg)
+                                }
+                            )
                             .clickable(enabled = canSend) {
                                 viewModel.sendMessage {
                                     if (isNewMessage) onBackClick()
@@ -567,7 +557,7 @@ fun ThreadScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Send,
                             contentDescription = stringResource(R.string.thread_send_cd),
-                            tint = if (canSend) palette.onPrimary else palette.onSurfaceMuted,
+                            tint = if (canSend) Color.White else palette.onSurfaceMuted,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -639,8 +629,8 @@ private fun MessageBubble(
         bottomStart = if (message.isIncoming) 4.dp else SandeshRadius.lg,
         bottomEnd = if (message.isIncoming) SandeshRadius.lg else 4.dp,
     )
-    val fillColor = if (message.isIncoming) palette.surface else palette.accentContainer
-    val borderColor = if (message.isIncoming) palette.border else palette.primary.copy(alpha = 0.45f)
+    val fillColor = if (message.isIncoming) palette.glassSurface else palette.accentContainer
+    val borderColor = if (message.isIncoming) palette.glassBorderStart else palette.primary.copy(alpha = if (palette.isDark) 0.35f else 0.24f)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -649,6 +639,12 @@ private fun MessageBubble(
         Column(
             modifier = Modifier
                 .widthIn(max = 310.dp)
+                .shadow(
+                    elevation = if (!palette.isAmoled && !palette.isDark) 6.dp else 0.dp,
+                    shape = shape,
+                    ambientColor = palette.glassShadowColor,
+                    spotColor = palette.glassShadowColor,
+                )
                 .clip(shape)
                 .background(fillColor)
                 .border(1.dp, borderColor, shape)

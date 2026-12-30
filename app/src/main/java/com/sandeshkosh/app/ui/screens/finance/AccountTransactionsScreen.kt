@@ -111,6 +111,7 @@ import com.sandeshkosh.app.domain.parser.AccountType
 import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
 import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
 import com.sandeshkosh.app.ui.components.glass.GlassCard
+import com.sandeshkosh.app.ui.components.glass.GlassInputField
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MattePill
 import com.sandeshkosh.app.ui.components.matte.SimBadgePill
@@ -876,55 +877,46 @@ internal fun AccountTransactionsScreenContent(
         }
     }
 
-    // Set / Edit Manual Credit Limit Dialog (100% On-Device Room Storage)
+    // Set / Edit Manual Credit Limit Frosted Bottom Sheet (100% On-Device Room Storage)
     if (showLimitDialog) {
         val initialLimitRupees = uiState.creditCardLimitSummary?.effectiveTotalLimitPaise
             ?.let { (it / 100L).toString() }
             .orEmpty()
         var limitInput by remember(showLimitDialog) { mutableStateOf(initialLimitRupees) }
 
-        AlertDialog(
+        MatteBottomSheet(
             onDismissRequest = { showLimitDialog = false },
-            containerColor = palette.surfaceElevated,
-            title = {
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = SandeshSpacing.xl, vertical = SandeshSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
+            ) {
                 Text(
                     text = stringResource(R.string.detail_set_limit_dialog_title),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = palette.onSurface,
                 )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md)) {
-                    OutlinedTextField(
-                        value = limitInput,
-                        onValueChange = { raw -> limitInput = raw.filter { it.isDigit() || it == '.' } },
-                        label = { Text(stringResource(R.string.detail_set_limit_dialog_hint)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(
-                        text = stringResource(R.string.detail_set_limit_on_device_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.onSurfaceMuted,
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val parsed = limitInput.toDoubleOrNull()
-                        if (parsed != null && parsed > 0.0) {
-                            onSaveManualCreditLimit(parsed)
-                        }
-                        showLimitDialog = false
-                    },
+                GlassInputField(
+                    value = limitInput,
+                    onValueChange = { raw -> limitInput = raw.filter { it.isDigit() || it == '.' } },
+                    placeholder = stringResource(R.string.detail_set_limit_dialog_hint),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                Text(
+                    text = stringResource(R.string.detail_set_limit_on_device_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceMuted,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = SandeshSpacing.xs, bottom = SandeshSpacing.md),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.detail_save_limit), color = palette.primary)
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.xs)) {
                     if (uiState.hasManualCreditLimit) {
                         TextButton(
                             onClick = {
@@ -934,13 +926,30 @@ internal fun AccountTransactionsScreenContent(
                         ) {
                             Text(stringResource(R.string.detail_clear_limit), color = palette.danger)
                         }
+                    } else {
+                        Spacer(modifier = Modifier.size(1.dp))
                     }
-                    TextButton(onClick = { showLimitDialog = false }) {
-                        Text(stringResource(R.string.action_cancel), color = palette.onSurfaceMuted)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(onClick = { showLimitDialog = false }) {
+                            Text(stringResource(R.string.action_cancel), color = palette.onSurfaceMuted)
+                        }
+                        AccentGradientPillButton(
+                            text = stringResource(R.string.detail_save_limit),
+                            onClick = {
+                                val parsed = limitInput.toDoubleOrNull()
+                                if (parsed != null && parsed > 0.0) {
+                                    onSaveManualCreditLimit(parsed)
+                                }
+                                showLimitDialog = false
+                            },
+                        )
                     }
                 }
-            },
-        )
+            }
+        }
     }
 
     // Raw SMS Inspection Bottom Sheet

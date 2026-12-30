@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Payment
 import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Train
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +65,11 @@ import com.sandeshkosh.app.domain.model.formatInrFromPaise
 import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
 import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
 import com.sandeshkosh.app.ui.components.glass.GlassCard
+import com.sandeshkosh.app.ui.components.glass.GlassGroupedListCard
+import com.sandeshkosh.app.ui.components.glass.GlassIconBadge
+import com.sandeshkosh.app.ui.components.glass.GlassInputField
+import com.sandeshkosh.app.ui.components.glass.GlassSectionHeader
+import com.sandeshkosh.app.ui.components.glass.GlassTabHeader
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MattePill
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
@@ -118,40 +123,25 @@ internal fun RemindersScreenContent(
                 verticalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
             ) {
                 item(key = "reminders_header") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.reminders_title),
-                                style = MaterialTheme.typography.headlineLarge.copy(
-                                    fontSize = 26.sp,
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                color = palette.onSurface,
+                    GlassTabHeader(
+                        title = stringResource(R.string.reminders_title),
+                        subtitle = stringResource(R.string.reminders_subtitle_count, uiState.reminders.size),
+                        actions = {
+                            MattePill(
+                                text = stringResource(R.string.ai_ask_pill),
+                                selected = true,
+                                onClick = onOpenAskAi,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = palette.primary,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                },
                             )
-                            Text(
-                                text = stringResource(R.string.reminders_subtitle_count, uiState.reminders.size),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.onSurfaceMuted,
-                            )
-                        }
-                        MattePill(
-                            text = stringResource(R.string.ai_ask_pill),
-                            selected = true,
-                            onClick = onOpenAskAi,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = palette.primary,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            },
-                        )
-                    }
+                        },
+                    )
                 }
 
                 item(key = "reminders_tabs") {
@@ -199,32 +189,64 @@ internal fun RemindersScreenContent(
                         }
                     }
                 } else {
-                    items(
-                        items = uiState.reminders,
-                        key = { it.id },
-                    ) { item ->
-                        val forwardBillTitle = stringResource(R.string.reminders_forward_bill)
-                        ReminderCard(
-                            reminder = item,
-                            onToggleCompleted = { onSetCompleted(item.id, !item.isCompleted) },
-                            onCopyCode = { code, label ->
-                                val cb = context.getSystemService(ClipboardManager::class.java)
-                                cb?.setPrimaryClip(ClipData.newPlainText(label, code))
-                                Toast.makeText(context, "$label $code", Toast.LENGTH_SHORT).show()
-                            },
-                            onForwardBill = {
-                                val share = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.subtitle}")
-                                }
-                                context.startActivity(
-                                    Intent.createChooser(share, forwardBillTitle)
-                                )
-                            },
-                            onOpenSourceSms = {
-                                item.threadId?.let(onOpenThread)
-                            },
+                    val groupedSections = if (uiState.selectedTab == ReminderTab.PAST) {
+                        listOf(
+                            Triple("COMPLETED", Icons.Rounded.CheckCircle, uiState.reminders)
                         )
+                    } else {
+                        val bills = uiState.reminders.filter { it.reminderType == "BILL" }
+                        val travelDelivery = uiState.reminders.filter {
+                            it.reminderType in setOf("TRAIN", "FLIGHT", "DELIVERY")
+                        }
+                        val others = uiState.reminders.filter {
+                            it.reminderType !in setOf("BILL", "TRAIN", "FLIGHT", "DELIVERY")
+                        }
+                        buildList {
+                            if (bills.isNotEmpty()) add(Triple("UPCOMING BILLS", Icons.Rounded.ReceiptLong, bills))
+                            if (travelDelivery.isNotEmpty()) add(Triple("TRAVEL & DELIVERIES", Icons.Rounded.Train, travelDelivery))
+                            if (others.isNotEmpty()) add(Triple("OTHER REMINDERS", Icons.Rounded.NotificationsActive, others))
+                        }
+                    }
+
+                    groupedSections.forEach { (sectionTitle, sectionIcon, sectionItems) ->
+                        item(key = "rem_section_$sectionTitle") {
+                            val forwardBillTitle = stringResource(R.string.reminders_forward_bill)
+                            Column(verticalArrangement = Arrangement.spacedBy(SandeshSpacing.sm)) {
+                                GlassSectionHeader(title = sectionTitle, icon = sectionIcon)
+                                GlassGroupedListCard {
+                                    sectionItems.forEachIndexed { idx, item ->
+                                        ReminderGlassRow(
+                                            reminder = item,
+                                            onToggleCompleted = { onSetCompleted(item.id, !item.isCompleted) },
+                                            onCopyCode = { code, label ->
+                                                val cb = context.getSystemService(ClipboardManager::class.java)
+                                                cb?.setPrimaryClip(ClipData.newPlainText(label, code))
+                                                Toast.makeText(context, "$label $code", Toast.LENGTH_SHORT).show()
+                                            },
+                                            onForwardBill = {
+                                                val share = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(Intent.EXTRA_TEXT, "${item.title}\n${item.subtitle}")
+                                                }
+                                                context.startActivity(
+                                                    Intent.createChooser(share, forwardBillTitle)
+                                                )
+                                            },
+                                            onOpenSourceSms = {
+                                                item.threadId?.let(onOpenThread)
+                                            },
+                                        )
+                                        if (idx < sectionItems.lastIndex) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = SandeshSpacing.lg),
+                                                thickness = 0.5.dp,
+                                                color = palette.glassHairline,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -261,17 +283,17 @@ internal fun RemindersScreenContent(
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.onSurface,
                 )
-                SheetInputField(
+                GlassInputField(
                     value = title,
                     onValueChange = { title = it },
                     placeholder = stringResource(R.string.reminders_field_title),
                 )
-                SheetInputField(
+                GlassInputField(
                     value = note,
                     onValueChange = { note = it },
                     placeholder = stringResource(R.string.reminders_field_note),
                 )
-                SheetInputField(
+                GlassInputField(
                     value = due,
                     onValueChange = { due = it },
                     placeholder = stringResource(R.string.reminders_field_due),
@@ -282,9 +304,8 @@ internal fun RemindersScreenContent(
                         .padding(bottom = 16.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    MattePill(
+                    AccentGradientPillButton(
                         text = stringResource(R.string.reminders_save),
-                        selected = true,
                         onClick = {
                             if (title.isNotBlank()) {
                                 onAddCustomReminder(title, note, due)
@@ -299,7 +320,7 @@ internal fun RemindersScreenContent(
 }
 
 @Composable
-private fun ReminderCard(
+private fun ReminderGlassRow(
     reminder: ReminderEntity,
     onToggleCompleted: () -> Unit,
     onCopyCode: (code: String, label: String) -> Unit,
@@ -316,52 +337,44 @@ private fun ReminderCard(
         else -> Icons.Rounded.NotificationsActive to palette.primary
     }
 
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        cornerRadius = SandeshCorner.card,
-        elevation = 8.dp,
-        onClick = if (reminder.threadId != null) onOpenSourceSms else null,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (reminder.threadId != null) Modifier.clickable(onClick = onOpenSourceSms) else Modifier)
+            .padding(horizontal = SandeshSpacing.lg, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(palette.iconBadgeBg),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                GlassIconBadge(
+                    icon = icon,
+                    size = 38.dp,
+                    cornerRadius = 10.dp,
+                    iconSize = 18.dp,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = reminder.title,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.onSurface,
+                    )
+                    if (!reminder.dueDateText.isNullOrBlank()) {
                         Text(
-                            text = reminder.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = palette.onSurface,
+                            text = reminder.dueDateText,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                            color = accent,
                         )
-                        if (!reminder.dueDateText.isNullOrBlank()) {
-                            Text(
-                                text = reminder.dueDateText,
-                                style = SandeshMonoType.small,
-                                color = accent,
-                            )
-                        }
                     }
                 }
+            }
 
                 Column(horizontalAlignment = Alignment.End) {
                     reminder.amountPaise?.let { paise ->
@@ -456,13 +469,13 @@ private fun ReminderCard(
                     } else {
                         stringResource(R.string.reminders_mark_done)
                     },
-                    selected = !reminder.isCompleted,
+                    selected = !reminder.isCompleted && reminder.reminderType != "BILL",
                     onClick = onToggleCompleted,
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = palette.primary,
+                            tint = if (!reminder.isCompleted && reminder.reminderType != "BILL") palette.primary else palette.onSurfaceMuted,
                             modifier = Modifier.size(15.dp),
                         )
                     },
@@ -584,42 +597,5 @@ private fun ReminderCard(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SheetInputField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-) {
-    val palette = LocalMattePalette.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
-            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.onSurface),
-            cursorBrush = SolidColor(palette.primary),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            decorationBox = { inner ->
-                if (value.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.onSurfaceMuted,
-                    )
-                }
-                inner()
-            },
-        )
     }
 }

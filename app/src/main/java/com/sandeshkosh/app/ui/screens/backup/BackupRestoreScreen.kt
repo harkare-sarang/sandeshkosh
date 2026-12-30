@@ -14,19 +14,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,9 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -50,12 +48,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.ui.components.brand.SandeshKoshVaultHeader
-import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassCard
+import com.sandeshkosh.app.ui.components.glass.GlassDetailTopBar
+import com.sandeshkosh.app.ui.components.glass.GlassInputField
+import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.components.matte.SandeshKoshSwitch
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
+import com.sandeshkosh.app.ui.theme.SandeshCorner
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
 import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
 
@@ -96,9 +99,9 @@ fun BackupRestoreScreen(
         }
     }
 
-    MatteScreenContainer {
+    AmbientGlassScaffold {
         Column(modifier = Modifier.fillMaxSize()) {
-            MatteBackTopBar(
+            GlassDetailTopBar(
                 title = stringResource(R.string.backup_title),
                 onBackClick = onBackClick,
             )
@@ -109,9 +112,10 @@ fun BackupRestoreScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
-                    MatteCard(
+                    GlassCard(
                         modifier = Modifier.fillMaxWidth(),
-                        containerColor = palette.surface,
+                        cornerRadius = SandeshCorner.hero,
+                        elevation = 14.dp,
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             SandeshKoshVaultHeader(
@@ -147,37 +151,26 @@ fun BackupRestoreScreen(
                                 )
                             }
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(CircleShape)
-                                    .background(palette.primary)
-                                    .clickable(enabled = !uiState.isBusy) {
-                                        pendingAction = VaultActionMode.DRIVE_SHARE
-                                    }
-                                    .padding(vertical = 13.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (uiState.isBusy) {
+                            if (uiState.isBusy) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
                                     CircularProgressIndicator(
-                                        modifier = Modifier.size(18.dp),
-                                        strokeWidth = 2.dp,
-                                        color = palette.onPrimary,
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Backup,
-                                        contentDescription = null,
-                                        tint = palette.onPrimary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                    Text(
-                                        text = "  ${stringResource(R.string.backup_now_btn)}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = palette.onPrimary,
+                                        modifier = Modifier.size(22.dp),
+                                        strokeWidth = 2.5.dp,
+                                        color = palette.primary,
                                     )
                                 }
+                            } else {
+                                AccentGradientPillButton(
+                                    text = stringResource(R.string.backup_now_btn),
+                                    leadingIcon = Icons.Rounded.Backup,
+                                    onClick = { pendingAction = VaultActionMode.DRIVE_SHARE },
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                )
                             }
                         }
                     }
@@ -308,108 +301,90 @@ fun BackupRestoreScreen(
     }
 
     pendingAction?.let { mode ->
-        AlertDialog(
+        MatteBottomSheet(
             onDismissRequest = {
                 pendingAction = null
                 passphraseInput = ""
             },
-            containerColor = palette.surfaceElevated,
-            title = {
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.backup_enter_passphrase),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = palette.onSurface,
                 )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.backup_encryption_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.onSurfaceMuted,
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(palette.surface)
-                            .border(1.dp, palette.border, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                Text(
+                    text = stringResource(R.string.backup_encryption_label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceMuted,
+                )
+                GlassInputField(
+                    value = passphraseInput,
+                    onValueChange = { passphraseInput = it },
+                    placeholder = stringResource(R.string.backup_enter_passphrase),
+                    visualTransformation = PasswordVisualTransformation(),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = {
+                            pendingAction = null
+                            passphraseInput = ""
+                        }
                     ) {
-                        BasicTextField(
-                            value = passphraseInput,
-                            onValueChange = { passphraseInput = it },
-                            visualTransformation = PasswordVisualTransformation(),
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.onSurface),
-                            cursorBrush = SolidColor(palette.primary),
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            decorationBox = { inner ->
-                                if (passphraseInput.isEmpty()) {
-                                    Text(
-                                        text = stringResource(R.string.backup_enter_passphrase),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = palette.onSurfaceMuted,
-                                    )
+                        Text(
+                            text = stringResource(R.string.action_cancel),
+                            color = palette.onSurfaceMuted,
+                        )
+                    }
+                    if (passphraseInput.length >= 4) {
+                        AccentGradientPillButton(
+                            text = stringResource(R.string.action_save),
+                            onClick = {
+                                val pass = passphraseInput
+                                passphraseInput = ""
+                                pendingAction = null
+                                when (mode) {
+                                    VaultActionMode.DRIVE_SHARE -> {
+                                        viewModel.createShareFile(pass) { file ->
+                                            val uri = FileProvider.getUriForFile(
+                                                context,
+                                                "${context.packageName}.fileprovider",
+                                                file,
+                                            )
+                                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "application/octet-stream"
+                                                putExtra(Intent.EXTRA_STREAM, uri)
+                                                putExtra(Intent.EXTRA_SUBJECT, "SandeshKosh Encrypted Backup (.skvault)")
+                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            }
+                                            context.startActivity(Intent.createChooser(shareIntent, "SandeshKosh (.skvault)"))
+                                        }
+                                    }
+                                    VaultActionMode.EXPORT_LOCAL -> {
+                                        pendingUri?.let { viewModel.exportToUri(it, pass) }
+                                    }
+                                    VaultActionMode.RESTORE_LOCAL -> {
+                                        pendingUri?.let { viewModel.restoreFromUri(it, pass) }
+                                    }
                                 }
-                                inner()
                             },
                         )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = passphraseInput.length >= 4,
-                    onClick = {
-                        val pass = passphraseInput
-                        passphraseInput = ""
-                        pendingAction = null
-                        when (mode) {
-                            VaultActionMode.DRIVE_SHARE -> {
-                                viewModel.createShareFile(pass) { file ->
-                                    val uri = FileProvider.getUriForFile(
-                                        context,
-                                        "${context.packageName}.fileprovider",
-                                        file,
-                                    )
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "application/octet-stream"
-                                        putExtra(Intent.EXTRA_STREAM, uri)
-                                        putExtra(Intent.EXTRA_SUBJECT, "SandeshKosh Encrypted Backup (.skvault)")
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                    context.startActivity(Intent.createChooser(shareIntent, "SandeshKosh (.skvault)"))
-                                }
-                            }
-                            VaultActionMode.EXPORT_LOCAL -> {
-                                pendingUri?.let { viewModel.exportToUri(it, pass) }
-                            }
-                            VaultActionMode.RESTORE_LOCAL -> {
-                                pendingUri?.let { viewModel.restoreFromUri(it, pass) }
-                            }
-                        }
-                    },
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_save),
-                        color = palette.primary,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        pendingAction = null
-                        passphraseInput = ""
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_cancel),
-                        color = palette.onSurfaceMuted,
-                    )
-                }
-            },
-        )
+            }
+        }
     }
 }
 
@@ -419,8 +394,8 @@ private fun StatBadge(label: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(palette.surfaceElevated)
-            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+            .background(palette.glassInnerPillBg)
+            .border(1.dp, palette.glassInnerPillBorder, RoundedCornerShape(10.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {

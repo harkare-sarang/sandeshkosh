@@ -30,7 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.domain.model.SimSlot
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.GlassCard
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
+import com.sandeshkosh.app.ui.theme.SandeshCorner
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
 
 @Composable
@@ -157,11 +160,11 @@ fun MatteOtpCard(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalMattePalette.current
-    MatteCard(
+    GlassCard(
         modifier = modifier.fillMaxWidth(),
-        containerColor = palette.surfaceElevated,
-        borderColor = palette.primary,
+        cornerRadius = SandeshCorner.card,
         contentPadding = 16.dp,
+        elevation = 10.dp,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -175,13 +178,13 @@ fun MatteOtpCard(
                 ) {
                     MatteBadge(
                         text = "OTP",
-                        containerColor = palette.primary,
-                        contentColor = palette.onPrimary,
-                        borderColor = palette.primary,
+                        containerColor = palette.accentContainer,
+                        contentColor = palette.primary,
+                        borderColor = palette.primary.copy(alpha = 0.45f),
                     )
                     Text(
                         text = senderLabel,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = palette.onSurface,
                         maxLines = 1,
                     )
@@ -204,36 +207,20 @@ fun MatteOtpCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(palette.primary)
-                            .clickable { onCopyOtp(otpCode) }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ContentCopy,
-                            contentDescription = null,
-                            tint = palette.onPrimary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.thread_copy_otp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = palette.onPrimary,
-                        )
-                    }
+                    AccentGradientPillButton(
+                        text = stringResource(R.string.thread_copy_otp),
+                        leadingIcon = Icons.Rounded.ContentCopy,
+                        onClick = { onCopyOtp(otpCode) },
+                    )
 
                     if (onDeleteOtp != null) {
                         IconButton(
                             onClick = onDeleteOtp,
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(40.dp)
                                 .clip(CircleShape)
-                                .background(palette.surface)
-                                .border(1.dp, palette.border, CircleShape),
+                                .background(palette.glassInnerPillBg)
+                                .border(1.dp, palette.glassInnerPillBorder, CircleShape),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteOutline,

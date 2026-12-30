@@ -36,12 +36,13 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.MarkEmailUnread
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -65,7 +66,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -81,20 +84,24 @@ import com.sandeshkosh.app.R
 import com.sandeshkosh.app.data.parser.SmsIntent
 import com.sandeshkosh.app.data.parser.SmsIntentClassifier
 import com.sandeshkosh.app.domain.model.SmsCategory
-import com.sandeshkosh.app.domain.model.formatInrFromPaise
 import com.sandeshkosh.app.domain.model.SmsThread
 import com.sandeshkosh.app.domain.model.SwipeAction
+import com.sandeshkosh.app.domain.model.formatInrFromPaise
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassCard
+import com.sandeshkosh.app.ui.components.glass.GlassIconBadge
+import com.sandeshkosh.app.ui.components.glass.GlassSectionHeader
+import com.sandeshkosh.app.ui.components.glass.GlassTabHeader
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
-import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MatteMenuItem
 import com.sandeshkosh.app.ui.components.matte.MatteOverflowMenu
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
-import com.sandeshkosh.app.ui.components.matte.MatteSearchTopBar
 import com.sandeshkosh.app.ui.components.matte.SimBadgePill
 import com.sandeshkosh.app.ui.components.matte.SwipeableThreadRow
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
+import com.sandeshkosh.app.ui.theme.SandeshCorner
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
+import com.sandeshkosh.app.ui.theme.SandeshSpacing
 import com.sandeshkosh.app.ui.util.MessageDateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -231,7 +238,14 @@ internal fun InboxScreenContent(
     var showTopMenu by remember { mutableStateOf(false) }
     var actionTargetThread by remember { mutableStateOf<SmsThread?>(null) }
 
-    MatteScreenContainer {
+    val totalUnread = uiState.unreadCounts.values.sum()
+    val headerSubtitle = if (totalUnread > 0) {
+        "$totalUnread unread • 100% Offline"
+    } else {
+        stringResource(R.string.offline_privacy_footer)
+    }
+
+    AmbientGlassScaffold {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 if (uiState.selectedThreadIds.isNotEmpty()) {
@@ -287,11 +301,31 @@ internal fun InboxScreenContent(
                         }
                     }
                 } else {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        MatteSearchTopBar(
-                            placeholder = stringResource(R.string.inbox_search_hint),
-                            onSearchClick = onSearchClick,
-                            onMoreClick = { showTopMenu = true },
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(start = SandeshSpacing.lg, end = SandeshSpacing.sm, top = SandeshSpacing.md, bottom = SandeshSpacing.xs),
+                    ) {
+                        GlassTabHeader(
+                            title = stringResource(R.string.tab_messages),
+                            subtitle = headerSubtitle,
+                            actions = {
+                                IconButton(onClick = onSearchClick) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Search,
+                                        contentDescription = stringResource(R.string.action_search),
+                                        tint = palette.onSurface,
+                                    )
+                                }
+                                IconButton(onClick = { showTopMenu = true }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.MoreVert,
+                                        contentDescription = stringResource(R.string.action_more_options),
+                                        tint = palette.onSurface,
+                                    )
+                                }
+                            },
                         )
 
                         MatteOverflowMenu(
@@ -404,13 +438,14 @@ internal fun InboxScreenContent(
                 }
 
                 if (!uiState.hasSmsPermissions || !uiState.isDefaultSmsApp) {
-                    MatteCard(
+                    GlassCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = SandeshSpacing.lg, vertical = 4.dp),
+                        cornerRadius = SandeshCorner.innerPill,
                         containerColor = palette.accentContainer,
-                        borderColor = palette.primary,
                         contentPadding = 12.dp,
+                        elevation = 0.dp,
                         onClick = {
                             if (!uiState.hasSmsPermissions) {
                                 onRequestSmsPermissions()
@@ -432,11 +467,13 @@ internal fun InboxScreenContent(
                 }
 
                 if (uiState.showSyncProgressBanner) {
-                    MatteCard(
+                    GlassCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = SandeshSpacing.lg, vertical = 4.dp),
+                        cornerRadius = SandeshCorner.innerPill,
                         contentPadding = 12.dp,
+                        elevation = 4.dp,
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(
@@ -456,22 +493,25 @@ internal fun InboxScreenContent(
                                 )
                             }
                             LinearProgressIndicator(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(CircleShape),
                                 color = palette.primary,
-                                trackColor = palette.border,
+                                trackColor = palette.chartTrack,
                             )
                         }
                     }
                 }
 
                 uiState.statusMessage?.let { status ->
-                    MatteCard(
+                    GlassCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = SandeshSpacing.lg, vertical = 4.dp),
+                        cornerRadius = SandeshCorner.innerPill,
                         containerColor = palette.accentContainer,
-                        borderColor = palette.primary,
                         contentPadding = 10.dp,
+                        elevation = 0.dp,
                         onClick = onClearStatusMessage,
                     ) {
                         Text(
@@ -492,7 +532,10 @@ internal fun InboxScreenContent(
                             .padding(horizontal = 24.dp, vertical = 48.dp),
                         contentAlignment = Alignment.TopCenter,
                     ) {
-                        MatteCard(modifier = Modifier.fillMaxWidth()) {
+                        GlassCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = SandeshCorner.card,
+                        ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -515,11 +558,14 @@ internal fun InboxScreenContent(
                         }
                     }
                 } else {
+                    val todayWord = stringResource(R.string.date_today)
+                    val yesterdayWord = stringResource(R.string.date_yesterday)
+
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
                             top = 4.dp,
-                            bottom = 112.dp,
+                            bottom = 120.dp,
                         ),
                     ) {
                         items(
@@ -528,34 +574,100 @@ internal fun InboxScreenContent(
                         ) { index ->
                             val thread = lazyThreads[index] ?: return@items
                             val isSelected = thread.threadId in uiState.selectedThreadIds
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                SwipeableThreadRow(
-                                    thread = thread,
-                                    swipeRightAction = uiState.swipeRightAction,
-                                    swipeLeftAction = uiState.swipeLeftAction,
-                                    onExecuteSwipeAction = onExecuteSwipeAction,
-                                ) {
-                                    ThreadMatteRow(
-                                        thread = thread,
-                                        isSelected = isSelected,
-                                        onClick = {
-                                            if (uiState.selectedThreadIds.isNotEmpty()) {
-                                                onToggleSelection(thread.threadId)
-                                            } else {
-                                                onThreadClick(thread)
-                                            }
-                                        },
-                                        onAvatarClick = { onToggleSelection(thread.threadId) },
-                                        onLongClick = { actionTargetThread = thread },
-                                        onToggleStar = { onToggleThreadStar(thread.threadId) },
+                            val currDayKey = MessageDateTimeFormatter.dayKey(thread.lastMessageTimestamp)
+                            val prevDayKey = if (index > 0) {
+                                lazyThreads.peek(index - 1)?.let { MessageDateTimeFormatter.dayKey(it.lastMessageTimestamp) }
+                            } else {
+                                null
+                            }
+                            val nextDayKey = if (index < lazyThreads.itemCount - 1) {
+                                lazyThreads.peek(index + 1)?.let { MessageDateTimeFormatter.dayKey(it.lastMessageTimestamp) }
+                            } else {
+                                null
+                            }
+
+                            val isFirstInDay = prevDayKey != currDayKey
+                            val isLastInDay = nextDayKey != currDayKey
+                            val dayLabel = if (isFirstInDay) {
+                                MessageDateTimeFormatter.formatDayHeader(
+                                    timestampMillis = thread.lastMessageTimestamp,
+                                    todayWord = todayWord,
+                                    yesterdayWord = yesterdayWord,
+                                )
+                            } else {
+                                ""
+                            }
+
+                            val segmentShape = RoundedCornerShape(
+                                topStart = if (isFirstInDay) SandeshCorner.card else 0.dp,
+                                topEnd = if (isFirstInDay) SandeshCorner.card else 0.dp,
+                                bottomStart = if (isLastInDay) SandeshCorner.card else 0.dp,
+                                bottomEnd = if (isLastInDay) SandeshCorner.card else 0.dp,
+                            )
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = SandeshSpacing.lg),
+                            ) {
+                                if (isFirstInDay) {
+                                    GlassSectionHeader(
+                                        title = dayLabel,
+                                        modifier = Modifier.padding(
+                                            top = if (index == 0) SandeshSpacing.xs else SandeshSpacing.lg,
+                                            bottom = SandeshSpacing.sm,
+                                        ),
                                     )
                                 }
-                                if (index < lazyThreads.itemCount - 1) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-                                        thickness = 1.dp,
-                                        color = palette.border,
-                                    )
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(segmentShape)
+                                        .background(palette.glassSurface)
+                                        .drawBehind {
+                                            val stroke = 1.dp.toPx()
+                                            val borderColor = palette.glassBorderStart
+                                            // Side borders on every segment
+                                            drawLine(borderColor, Offset(0f, 0f), Offset(0f, size.height), stroke)
+                                            drawLine(borderColor, Offset(size.width, 0f), Offset(size.width, size.height), stroke)
+                                            if (isFirstInDay) {
+                                                drawLine(borderColor, Offset(0f, 0f), Offset(size.width, 0f), stroke)
+                                            }
+                                            if (isLastInDay) {
+                                                drawLine(palette.glassBorderEnd, Offset(0f, size.height), Offset(size.width, size.height), stroke)
+                                            }
+                                        },
+                                ) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        SwipeableThreadRow(
+                                            thread = thread,
+                                            swipeRightAction = uiState.swipeRightAction,
+                                            swipeLeftAction = uiState.swipeLeftAction,
+                                            onExecuteSwipeAction = onExecuteSwipeAction,
+                                        ) {
+                                            ThreadMatteRow(
+                                                thread = thread,
+                                                isSelected = isSelected,
+                                                onClick = {
+                                                    if (uiState.selectedThreadIds.isNotEmpty()) {
+                                                        onToggleSelection(thread.threadId)
+                                                    } else {
+                                                        onThreadClick(thread)
+                                                    }
+                                                },
+                                                onAvatarClick = { onToggleSelection(thread.threadId) },
+                                                onLongClick = { actionTargetThread = thread },
+                                            )
+                                        }
+                                        if (!isLastInDay) {
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(start = 68.dp, end = SandeshSpacing.lg),
+                                                thickness = 0.5.dp,
+                                                color = palette.glassHairline,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -778,7 +890,6 @@ private fun ThreadMatteRow(
     onClick: () -> Unit,
     onAvatarClick: () -> Unit,
     onLongClick: () -> Unit,
-    onToggleStar: () -> Unit,
 ) {
     val palette = LocalMattePalette.current
     val isUnread = thread.unreadCount > 0
@@ -793,12 +904,12 @@ private fun ThreadMatteRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+            .padding(horizontal = SandeshSpacing.lg, vertical = 13.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SandeshSpacing.md),
         ) {
             ThreadAvatar(
                 thread = thread,
@@ -808,7 +919,7 @@ private fun ThreadMatteRow(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -818,19 +929,19 @@ private fun ThreadMatteRow(
                     Row(
                         modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         if (thread.isPinned) {
                             Icon(
                                 imageVector = Icons.Rounded.PushPin,
                                 contentDescription = stringResource(R.string.inbox_pin),
                                 tint = palette.primary,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(13.dp),
                             )
                         }
                         Text(
                             text = thread.displayName,
-                            style = MaterialTheme.typography.titleMedium.copy(
+                            style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = if (isUnread) FontWeight.Bold else FontWeight.SemiBold
                             ),
                             color = palette.onSurface,
@@ -838,6 +949,14 @@ private fun ThreadMatteRow(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (thread.isStarred) {
+                            Icon(
+                                imageVector = Icons.Rounded.Star,
+                                contentDescription = stringResource(R.string.inbox_star),
+                                tint = palette.warning,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
                         SimBadgePill(simSlot = thread.lastSimSlot)
                     }
 
@@ -849,7 +968,9 @@ private fun ThreadMatteRow(
                             todayWord = todayWord,
                             yesterdayWord = yesterdayWord,
                         ),
-                        style = SandeshMonoType.small,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFeatureSettings = "tnum",
+                        ),
                         color = if (isUnread) palette.primary else palette.onSurfaceMuted,
                     )
                 }
@@ -861,9 +982,9 @@ private fun ThreadMatteRow(
                 ) {
                     Text(
                         text = thread.snippet,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = if (isUnread) palette.onSurface else palette.onSurfaceMuted,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
@@ -885,37 +1006,11 @@ private fun ThreadMatteRow(
                                 style = SandeshMonoType.small.copy(fontWeight = FontWeight.SemiBold),
                                 color = badgeColor,
                                 modifier = Modifier
-                                    .padding(start = 6.dp)
+                                    .padding(start = 8.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(badgeColor.copy(alpha = 0.12f))
                                     .padding(horizontal = 6.dp, vertical = 2.dp),
                                 maxLines = 1,
-                            )
-                        }
-                        if (isUnread) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(start = 6.dp)
-                                    .clip(CircleShape)
-                                    .background(palette.primary)
-                                    .padding(horizontal = 7.dp, vertical = 2.dp),
-                            ) {
-                                Text(
-                                    text = thread.unreadCount.toString(),
-                                    style = SandeshMonoType.small.copy(fontWeight = FontWeight.Bold),
-                                    color = palette.onPrimary,
-                                )
-                            }
-                        }
-                        IconButton(
-                            onClick = onToggleStar,
-                            modifier = Modifier.size(30.dp),
-                        ) {
-                            Icon(
-                                imageVector = if (thread.isStarred) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                                contentDescription = stringResource(R.string.inbox_star),
-                                tint = if (thread.isStarred) palette.warning else palette.onSurfaceMuted,
-                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
@@ -931,52 +1026,29 @@ private fun ThreadAvatar(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val palette = LocalMattePalette.current
-    val accent = when (thread.category) {
-        SmsCategory.PERSONAL -> palette.primary
-        SmsCategory.TRANSACTIONS -> palette.success
-        SmsCategory.PROMOTIONS -> palette.warning
+    val initial = thread.displayName.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
+    val monogram = when {
+        thread.hasActiveOtp -> "#"
+        thread.category == SmsCategory.TRANSACTIONS -> "₹"
+        thread.category == SmsCategory.PERSONAL && initial != null -> initial
+        else -> null
+    }
+    val icon = when (thread.category) {
+        SmsCategory.PERSONAL -> Icons.Rounded.Person
+        SmsCategory.TRANSACTIONS -> Icons.Rounded.AccountBalance
+        SmsCategory.PROMOTIONS -> Icons.Rounded.LocalOffer
     }
 
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .background(if (isSelected) palette.primary else accent.copy(alpha = 0.14f))
-            .border(1.dp, if (isSelected) palette.primary else accent.copy(alpha = 0.38f), CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = palette.onPrimary,
-                modifier = Modifier.size(22.dp),
-            )
-            return
-        }
-        val initial = thread.displayName.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()
-        if (thread.category == SmsCategory.PERSONAL && initial != null) {
-            Text(
-                text = initial.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                color = accent,
-            )
-        } else {
-            val icon = when (thread.category) {
-                SmsCategory.PERSONAL -> Icons.Rounded.Person
-                SmsCategory.TRANSACTIONS -> Icons.Rounded.AccountBalance
-                SmsCategory.PROMOTIONS -> Icons.Rounded.LocalOffer
-            }
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
+    GlassIconBadge(
+        icon = if (monogram == null) icon else null,
+        monogram = monogram,
+        size = 40.dp,
+        cornerRadius = 12.dp,
+        iconSize = 18.dp,
+        showUnreadDot = thread.unreadCount > 0,
+        isSelected = isSelected,
+        onClick = onClick,
+    )
 }
 
 private enum class IntentBadgeTone {
