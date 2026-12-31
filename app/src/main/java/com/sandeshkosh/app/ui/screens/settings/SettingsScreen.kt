@@ -42,13 +42,11 @@ import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.SwipeRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +59,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
@@ -73,11 +70,15 @@ import com.sandeshkosh.app.domain.model.AppLanguage
 import com.sandeshkosh.app.domain.model.AppThemeMode
 import com.sandeshkosh.app.domain.model.SwipeAction
 import com.sandeshkosh.app.ui.components.brand.SandeshKoshAboutFooter
-import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassDetailTopBar
+import com.sandeshkosh.app.ui.components.glass.GlassIconBadge
+import com.sandeshkosh.app.ui.components.glass.GlassSectionHeader
+import com.sandeshkosh.app.ui.components.glass.GlassSegmentedControl
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MatteDivider
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.components.matte.SandeshKoshSwitch
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
@@ -174,9 +175,9 @@ internal fun SettingsScreenContent(
     var activeSheet by remember { mutableStateOf<SettingsSheet?>(null) }
     var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
 
-    MatteScreenContainer {
+    AmbientGlassScaffold {
         Column(modifier = Modifier.fillMaxSize()) {
-            MatteBackTopBar(
+            GlassDetailTopBar(
                 title = stringResource(R.string.settings_title),
                 onBackClick = onBackClick,
             )
@@ -406,31 +407,39 @@ internal fun SettingsScreenContent(
     }
 
     if (showPrivacyPolicyDialog) {
-        AlertDialog(
+        MatteBottomSheet(
             onDismissRequest = { showPrivacyPolicyDialog = false },
-            containerColor = palette.surfaceElevated,
-            title = {
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.settings_privacy_policy),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = palette.onSurface,
                 )
-            },
-            text = {
                 Text(
                     text = stringResource(R.string.settings_privacy_dialog_body),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = palette.onSurfaceMuted,
                 )
-            },
-            confirmButton = {
-                TextButton(onClick = { showPrivacyPolicyDialog = false }) {
-                    Text(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    AccentGradientPillButton(
                         text = stringResource(R.string.action_close),
-                        color = palette.primary,
+                        onClick = { showPrivacyPolicyDialog = false },
                     )
                 }
-            },
-        )
+            }
+        }
     }
 
     activeSheet?.let { sheet ->
@@ -627,13 +636,7 @@ internal fun SettingsScreenContent(
 
 @Composable
 private fun SectionLabel(title: String) {
-    val palette = LocalMattePalette.current
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = palette.primary,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-    )
+    GlassSectionHeader(title = title)
 }
 
 @Composable
@@ -641,46 +644,17 @@ private fun ThemeSegmentedSelector(
     selected: AppThemeMode,
     onSelect: (AppThemeMode) -> Unit,
 ) {
-    val palette = LocalMattePalette.current
     val items = listOf(
         AppThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
         AppThemeMode.MATTE_DARK to stringResource(R.string.settings_theme_dark),
         AppThemeMode.MATTE_LIGHT to stringResource(R.string.settings_theme_light),
         AppThemeMode.AMOLED to stringResource(R.string.settings_theme_amoled),
     )
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(palette.surfaceElevated)
-            .border(1.dp, palette.border, CircleShape)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        items.forEach { (mode, label) ->
-            val isSelected = selected == mode
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(CircleShape)
-                    .background(if (isSelected) palette.primary else palette.surfaceElevated)
-                    .clickable { onSelect(mode) }
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isSelected) palette.onPrimary else palette.onSurfaceMuted,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-    }
+    GlassSegmentedControl(
+        labels = items.map { it.second },
+        selectedIndex = items.indexOfFirst { it.first == selected }.coerceAtLeast(0),
+        onSelect = { idx -> onSelect(items[idx].first) },
+    )
 }
 
 @Composable
@@ -700,16 +674,11 @@ private fun SettingsSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = palette.primary,
-            modifier = Modifier.size(20.dp),
-        )
+        GlassIconBadge(icon = icon)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = palette.onSurface,
             )
             if (!subtitle.isNullOrBlank()) {
@@ -743,16 +712,11 @@ private fun SettingsActionRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = palette.primary,
-            modifier = Modifier.size(20.dp),
-        )
+        GlassIconBadge(icon = icon)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = palette.onSurface,
             )
             if (!subtitle.isNullOrBlank()) {
@@ -788,23 +752,18 @@ private fun SettingsPillPickerRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = palette.primary,
-            modifier = Modifier.size(20.dp),
-        )
+        GlassIconBadge(icon = icon)
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = palette.onSurface,
             modifier = Modifier.weight(1f),
         )
         Row(
             modifier = Modifier
                 .clip(CircleShape)
-                .background(palette.surfaceElevated)
-                .border(1.dp, palette.border, CircleShape)
+                .background(palette.glassInnerPillBg)
+                .border(1.dp, palette.glassInnerPillBorder, CircleShape)
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),

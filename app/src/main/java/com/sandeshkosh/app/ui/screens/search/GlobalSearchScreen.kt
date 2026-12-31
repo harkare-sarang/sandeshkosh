@@ -35,8 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -53,9 +55,10 @@ import com.sandeshkosh.app.domain.model.SearchFilterChip
 import com.sandeshkosh.app.domain.model.SearchMessageResult
 import com.sandeshkosh.app.domain.model.SmsCategory
 import com.sandeshkosh.app.domain.model.SmsThread
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassSectionHeader
 import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.components.matte.SimBadgePill
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
@@ -75,17 +78,29 @@ fun GlobalSearchScreen(
         focusRequester.requestFocus()
     }
 
-    MatteScreenContainer {
+    AmbientGlassScaffold {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Flat Bordered Search Bar with High Contrast
+            // Frosted Glass Search Pill
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .shadow(
+                        elevation = if (!palette.isAmoled) 8.dp else 0.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.glassShadowColor,
+                        spotColor = palette.glassShadowColor,
+                    )
                     .clip(CircleShape)
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, CircleShape)
+                    .background(palette.glassSurface)
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.horizontalGradient(
+                            listOf(palette.glassBorderStart, palette.glassBorderEnd)
+                        ),
+                        shape = CircleShape,
+                    )
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -150,6 +165,7 @@ fun GlobalSearchScreen(
                     MattePill(
                         text = label,
                         selected = uiState.selectedFilter == chip,
+                        showSelectedDot = true,
                         onClick = { viewModel.selectFilter(chip) },
                     )
                 }
@@ -162,12 +178,7 @@ fun GlobalSearchScreen(
             ) {
                 if (uiState.matchingSenders.isNotEmpty()) {
                     item {
-                        Text(
-                            text = stringResource(R.string.search_matching_threads),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = palette.onSurfaceMuted,
-                            modifier = Modifier.padding(vertical = 2.dp),
-                        )
+                        GlassSectionHeader(title = stringResource(R.string.search_matching_threads))
                     }
                     item {
                         Row(
@@ -187,10 +198,8 @@ fun GlobalSearchScreen(
                 }
 
                 item {
-                    Text(
-                        text = stringResource(R.string.search_messages_heading, uiState.results.size),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.onSurfaceMuted,
+                    GlassSectionHeader(
+                        title = stringResource(R.string.search_messages_heading, uiState.results.size),
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }

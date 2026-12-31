@@ -53,13 +53,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.domain.model.HardwareBackend
 import com.sandeshkosh.app.domain.model.OfflineModelStatus
-import com.sandeshkosh.app.ui.components.matte.MatteBackTopBar
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassDetailTopBar
+import com.sandeshkosh.app.ui.components.glass.GlassIconBadge
+import com.sandeshkosh.app.ui.components.glass.GlassSectionHeader
+import com.sandeshkosh.app.ui.components.glass.GlassSegmentedControl
 import com.sandeshkosh.app.ui.components.matte.MatteBadge
 import com.sandeshkosh.app.ui.components.matte.MatteBottomSheet
 import com.sandeshkosh.app.ui.components.matte.MatteCard
 import com.sandeshkosh.app.ui.components.matte.MatteDivider
 import com.sandeshkosh.app.ui.components.matte.MattePill
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
 
@@ -123,9 +127,9 @@ internal fun OfflineModelManagerScreenContent(
     val palette = LocalMattePalette.current
     var showInfoSheet by remember { mutableStateOf(false) }
 
-    MatteScreenContainer {
+    AmbientGlassScaffold {
         Column(modifier = Modifier.fillMaxSize()) {
-            MatteBackTopBar(
+            GlassDetailTopBar(
                 title = stringResource(R.string.ai_models_title),
                 onBackClick = onBackClick,
                 actions = {
@@ -196,52 +200,22 @@ internal fun OfflineModelManagerScreenContent(
                                 color = palette.onSurfaceMuted,
                             )
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(CircleShape)
-                                    .background(palette.surfaceElevated)
-                                    .border(1.dp, palette.border, CircleShape)
-                                    .padding(4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                listOf(
-                                    HardwareBackend.AUTO_GPU_TO_CPU to stringResource(R.string.ai_hw_auto),
-                                    HardwareBackend.CPU_ONLY to stringResource(R.string.ai_hw_cpu),
-                                ).forEach { (backend, label) ->
-                                    val selected = uiState.hardwareBackend == backend
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(CircleShape)
-                                            .background(if (selected) palette.primary else palette.surfaceElevated)
-                                            .clickable { onSetHardwareBackend(backend) }
-                                            .padding(vertical = 8.dp, horizontal = 8.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                            color = if (selected) palette.onPrimary else palette.onSurfaceMuted,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
+                            val backends = listOf(
+                                HardwareBackend.AUTO_GPU_TO_CPU to stringResource(R.string.ai_hw_auto),
+                                HardwareBackend.CPU_ONLY to stringResource(R.string.ai_hw_cpu),
+                            )
+                            GlassSegmentedControl(
+                                labels = backends.map { it.second },
+                                selectedIndex = backends.indexOfFirst { it.first == uiState.hardwareBackend }.coerceAtLeast(0),
+                                onSelect = { idx -> onSetHardwareBackend(backends[idx].first) },
+                            )
                         }
                     }
                 }
 
                 // CHOOSE OFFLINE MODEL
                 item {
-                    Text(
-                        text = stringResource(R.string.ai_section_choose),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.primary,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                    )
+                    GlassSectionHeader(title = stringResource(R.string.ai_section_choose))
                 }
 
                 items(uiState.models, key = { it.spec.id }) { status ->
@@ -261,12 +235,7 @@ internal fun OfflineModelManagerScreenContent(
 
                 // CUSTOM MODEL
                 item {
-                    Text(
-                        text = stringResource(R.string.ai_section_custom),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.primary,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                    )
+                    GlassSectionHeader(title = stringResource(R.string.ai_section_custom))
                 }
 
                 item {
@@ -281,12 +250,7 @@ internal fun OfflineModelManagerScreenContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.FolderOpen,
-                                contentDescription = null,
-                                tint = palette.primary,
-                                modifier = Modifier.size(22.dp),
-                            )
+                            GlassIconBadge(icon = Icons.Rounded.FolderOpen)
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = stringResource(R.string.ai_import_custom_title),

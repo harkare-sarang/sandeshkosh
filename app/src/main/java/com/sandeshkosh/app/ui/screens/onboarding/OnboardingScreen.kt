@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -44,11 +45,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandeshkosh.app.R
 import com.sandeshkosh.app.ui.components.brand.SandeshKoshLogo
-import com.sandeshkosh.app.ui.components.matte.MatteCard
-import com.sandeshkosh.app.ui.components.matte.MatteScreenContainer
+import com.sandeshkosh.app.ui.components.glass.AccentGradientPillButton
+import com.sandeshkosh.app.ui.components.glass.AmbientGlassScaffold
+import com.sandeshkosh.app.ui.components.glass.GlassCard
+import com.sandeshkosh.app.ui.components.glass.GlassGroupedListCard
+import com.sandeshkosh.app.ui.components.glass.GlassIconBadge
 import com.sandeshkosh.app.ui.theme.LocalMattePalette
 import com.sandeshkosh.app.ui.theme.SandeshMonoType
-import com.sandeshkosh.app.ui.theme.SandeshRadius
+import com.sandeshkosh.app.ui.theme.SandeshSpacing
 
 @Composable
 fun OnboardingScreen(
@@ -76,7 +80,7 @@ fun OnboardingScreen(
         }
     }
 
-    MatteScreenContainer {
+    AmbientGlassScaffold {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -124,18 +128,28 @@ fun OnboardingScreen(
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OnboardingFeatureCard(
+                GlassGroupedListCard {
+                    OnboardingFeatureRow(
                         icon = Icons.Rounded.AutoAwesome,
                         title = stringResource(R.string.inbox_tab_personal),
                         description = stringResource(R.string.inbox_empty_subtitle),
                     )
-                    OnboardingFeatureCard(
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = SandeshSpacing.lg),
+                        thickness = 0.5.dp,
+                        color = palette.glassHairline,
+                    )
+                    OnboardingFeatureRow(
                         icon = Icons.Rounded.AccountBalanceWallet,
                         title = stringResource(R.string.finance_title),
                         description = stringResource(R.string.finance_empty_subtitle),
                     )
-                    OnboardingFeatureCard(
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = SandeshSpacing.lg),
+                        thickness = 0.5.dp,
+                        color = palette.glassHairline,
+                    )
+                    OnboardingFeatureRow(
                         icon = Icons.Rounded.Shield,
                         title = stringResource(R.string.settings_privacy_policy),
                         description = stringResource(R.string.offline_privacy_footer),
@@ -143,7 +157,7 @@ fun OnboardingScreen(
                 }
 
                 if (uiState.isSyncing) {
-                    MatteCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 text = stringResource(
@@ -187,50 +201,26 @@ fun OnboardingScreen(
                     else -> stringResource(R.string.onboarding_continue)
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(CircleShape)
-                        .background(palette.primary)
-                        .clickable {
-                            when {
-                                !uiState.isDefaultSmsApp -> {
-                                    val intent = viewModel.getRequestDefaultSmsIntent()
-                                    if (intent != null) {
-                                        roleLauncher.launch(intent)
-                                    } else {
-                                        permissionLauncher.launch(viewModel.requiredRuntimePermissions())
-                                    }
-                                }
-                                !uiState.hasSmsPermissions -> {
+                AccentGradientPillButton(
+                    text = primaryLabel,
+                    leadingIcon = if (uiState.isDefaultSmsApp && uiState.hasSmsPermissions) Icons.Rounded.CheckCircle else null,
+                    onClick = {
+                        when {
+                            !uiState.isDefaultSmsApp -> {
+                                val intent = viewModel.getRequestDefaultSmsIntent()
+                                if (intent != null) {
+                                    roleLauncher.launch(intent)
+                                } else {
                                     permissionLauncher.launch(viewModel.requiredRuntimePermissions())
                                 }
-                                else -> viewModel.completeOnboarding(onFinished)
                             }
+                            !uiState.hasSmsPermissions -> {
+                                permissionLauncher.launch(viewModel.requiredRuntimePermissions())
+                            }
+                            else -> viewModel.completeOnboarding(onFinished)
                         }
-                        .padding(vertical = 15.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (uiState.isDefaultSmsApp && uiState.hasSmsPermissions) {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                tint = palette.onPrimary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                        Text(
-                            text = primaryLabel,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = palette.onPrimary,
-                        )
-                    }
-                }
+                    },
+                )
 
                 Text(
                     text = stringResource(R.string.onboarding_skip),
@@ -248,48 +238,36 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun OnboardingFeatureCard(
+private fun OnboardingFeatureRow(
     icon: ImageVector,
     title: String,
     description: String,
 ) {
     val palette = LocalMattePalette.current
-    MatteCard(
-        modifier = Modifier.fillMaxWidth(),
-        cornerRadius = SandeshRadius.card,
-        contentPadding = 14.dp,
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SandeshSpacing.lg, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(palette.accentContainer)
-                    .border(1.dp, palette.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = palette.primary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = palette.onSurface,
-                )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.onSurfaceMuted,
-                )
-            }
+        GlassIconBadge(
+            icon = icon,
+            size = 40.dp,
+            cornerRadius = 12.dp,
+            iconSize = 20.dp,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = palette.onSurface,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.onSurfaceMuted,
+            )
         }
     }
 }
